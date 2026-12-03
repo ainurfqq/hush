@@ -10,12 +10,12 @@ What it does and how to use it: `README.md`. Who it is for and the brand rules: 
 - Release (Homebrew): `scripts/release.sh X.Y.Z`. DMG + Sparkle appcast: `scripts/dmg-deps.sh`, then `scripts/make-dmg.sh`.
 - Code: `Sources/Core` (shared), `Sources/App`, `Sources/CLI`. Speech engine pins: `scripts/engines.lock`.
 - Website, landing media and `appcast.xml`: `docs/`. Waitlist backend: `waitlist/`. Homebrew formula: `packaging/homebrew/`.
-- Drive the real app and capture proof: the `verify-hush` skill (`.claude/skills/verify-hush/`, local only, not in git).
-- Release and signing keys live outside the repo in `~/.config/airo/secrets/hush/`. Never copy them into the repo.
+- Drive the real app and capture proof: the `verify-hush` skill, when installed locally.
+- Release and signing keys are kept outside the repo by the maintainer. Never commit keys or certificates.
 
 ## Agent skills
 
-Feature work in this repo runs `grill-with-docs` → `to-spec` → `to-tickets` → `implement` / `implement-spec` (AIRO standard since 2026-12-03); bugs and tiny changes go straight to a fix. There is no CI: before any merge run `scripts/test.sh` and, for UI or capture changes, `verify-hush`; paste both results in the PR.
+Feature work in this repo runs `grill-with-docs` → `to-spec` → `to-tickets` → `implement` / `implement-spec`; bugs and tiny changes go straight to a fix. There is no CI: before any merge run `scripts/test.sh` and, for UI or capture changes, `verify-hush`; paste both results in the PR.
 
 ### Issue tracker
 
