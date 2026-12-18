@@ -98,7 +98,7 @@ public final class MCPServer {
     public func call(_ name: String, _ args: [String: Any]) throws -> String {
         switch name {
         case "list_meetings":
-            let limit = (args["limit"] as? Int) ?? 20
+            let limit = max(0, (args["limit"] as? Int) ?? 20)
             let f = ISO8601DateFormatter()
             let list: [[String: Any]] = Store.all().prefix(limit).map { m in
                 ["id": m.id, "title": m.title, "date": f.string(from: m.createdAt), "duration": formatTime(m.duration),
@@ -122,7 +122,7 @@ public final class MCPServer {
             return json(items)
         case "search":
             guard let q = args["query"] as? String, !q.isEmpty else { throw RPCError(code: -32602, message: "query is required") }
-            let limit = (args["limit"] as? Int) ?? 10
+            let limit = max(0, (args["limit"] as? Int) ?? 10)
             let res: [[String: Any]] = Store.search(q).map { ["meeting_id": $0.meeting.id, "title": $0.meeting.title, "hits": Array($0.hits.prefix(limit))] }
             return res.isEmpty ? "No matches for \"\(q)\"." : json(res)
         default:

@@ -305,6 +305,11 @@ test("Config decodes old/partial files with defaults") {
     expect(bad.provider == Config.defaults.provider, "bad enum → default")
 }
 
+test("Config: an old file with the removed keepAudio and acknowledgedAINotice keys still loads") {
+    let c = try JSONDecoder().decode(Config.self, from: Data(#"{"provider":"gemini","keepAudio":false,"acknowledgedAINotice":true,"acknowledgedConsent":true}"#.utf8))
+    expect(c.provider == .gemini && c.acknowledgedConsent, "\(c)")
+}
+
 test("Config.aiStaysOnMac: only AI off or a server on this Mac counts as local") {
     var c = Config(); c.provider = .none
     expect(c.aiStaysOnMac, "none")
@@ -478,6 +483,20 @@ test("MCP server: initialize, tools/list, tools/call, errors, notifications") {
     expect((missing?["result"] as? [String: Any])?["isError"] as? Bool == true, "missing meeting → isError")
     expect(((call(#"{"jsonrpc":"2.0","id":8,"method":"bogus"}"#)?["error"] as? [String: Any])?["code"] as? Int) == -32601, "unknown method")
     expect(((call("not json")?["error"] as? [String: Any])?["code"] as? Int) == -32700, "parse error")
+}
+
+test("MCP server: a negative limit returns an empty result, no crash") {
+    let s = MCPServer()
+    func result(_ json: String) -> [String: Any]? {
+        guard let d = s.handle(Data(json.utf8)) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: d) as? [String: Any])?["result"] as? [String: Any]
+    }
+    func text(_ r: [String: Any]?) -> String { ((r?["content"] as? [[String: Any]])?.first?["text"] as? String) ?? "" }
+    let list = result(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_meetings","arguments":{"limit":-1}}}"#)
+    expect(list?["isError"] as? Bool == false && text(list).filter { !$0.isWhitespace } == "[]", "\(String(describing: list))")
+    let search = result(#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search","arguments":{"query":"brand guidelines","limit":-1}}}"#)
+    let hits = (try? JSONSerialization.jsonObject(with: Data(text(search).utf8)) as? [[String: Any]])?.map { ($0["hits"] as? [Any])?.count ?? -1 }
+    expect(search?["isError"] as? Bool == false && hits?.isEmpty == false && hits?.allSatisfy { $0 == 0 } == true, text(search))
 }
 
 test("Keyterms: word list first, then names from notes, common words skipped, capped") {
