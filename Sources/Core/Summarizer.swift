@@ -10,10 +10,19 @@ public enum Summarizer {
     "action_items": [{"owner": "name or null", "task": "...", "due": "as said, or null"}], "open_questions": ["..."]}
     """
 
+    public static let cutMarker = "[... middle of the meeting left out: transcript too long ...]"
+    public static let cutNote = "Note: this meeting was too long to summarize in full. Part of the middle was not summarized."
+
+    /// Over the limit, keeps the start (1/3 of it) and the end (2/3), where decisions often are, and drops the middle.
     public static func transcriptText(_ m: Meeting, limit: Int = 120_000) -> String {
-        var s = m.segments.map { "[\(formatTime($0.start))] \(m.displayName($0.speaker)): \($0.text)" }.joined(separator: "\n")
-        if s.count > limit { s = String(s.prefix(limit)) + "\n[transcript truncated]" }
-        return s
+        let lines = m.segments.map { "[\(formatTime($0.start))] \(m.displayName($0.speaker)): \($0.text)" }
+        let s = lines.joined(separator: "\n")
+        guard s.count > limit else { return s }
+        var head: [String] = [], tail: [String] = [], used = 0
+        for l in lines { if used + l.count + 1 > limit / 3 { break }; head.append(l); used += l.count + 1 }
+        used = 0
+        for l in lines[head.count...].reversed() { if used + l.count + 1 > limit - limit / 3 { break }; tail.append(l); used += l.count + 1 }
+        return (head + [cutMarker] + tail.reversed()).joined(separator: "\n")
     }
 
     /// AI summary when a provider is set, otherwise (or on failure, if `fallback`) local rules.
@@ -24,10 +33,12 @@ public enum Summarizer {
                 if let n = m.userNotes, !n.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     prompt += "The user's own notes from the meeting (treat as important hints, not as transcript):\n\(n)\n\n"
                 }
-                prompt += "Transcript:\n\(transcriptText(m))"
+                let text = transcriptText(m)
+                prompt += "Transcript:\n\(text)"
                 let raw = try p.complete(system: system, user: prompt, fast: false)
                 if var s = parse(raw, provider: p.name) {
                     s.actionItems = s.actionItems.filter { !$0.task.isEmpty }
+                    if text.contains(cutMarker) { s.summary += "\n\n" + cutNote }
                     return (s, parseTitle(raw))
                 }
                 throw HushError.provider("could not read JSON from the model reply")

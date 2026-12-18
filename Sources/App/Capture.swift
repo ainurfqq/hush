@@ -89,8 +89,13 @@ final class SystemAudioTap {
 final class MicCapture {
     private let engine = AVAudioEngine()
     private(set) var sampleRate: Double = 48000
-    var onSamples: (([Float]) -> Void)?
+    /// Called on the audio thread with mono Float samples and their rate (it can change when the input device changes).
+    var onSamples: (([Float], Double) -> Void)?
     var echoCancel = true
+    private var configObserver: NSObjectProtocol?
+    private var running = false
+    /// Audio thread only: host time where the next buffer should start.
+    private var nextHost: UInt64 = 0
 
     func start() throws {
         let input = engine.inputNode
@@ -103,22 +108,66 @@ final class MicCapture {
                 }
             } catch { Log.write("voice processing unavailable, plain mic: \(error)") }
         }
-        let fmt = input.outputFormat(forBus: 0)
+        try startTap()
+        running = true
+        // A headset plugged in or removed (or a new default input) stops the engine: start it again with the new format.
+        configObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            self?.restart()
+        }
+    }
+
+    private func startTap() throws {
+        let input = engine.inputNode
+        // Without voice processing, the output format keeps the old device's rate after a switch to a device with
+        // another rate, and the tap then gets no audio: use the device's own format. Voice processing converts the
+        // rate itself, and its input format is not one a tap accepts.
+        let fmt = input.isVoiceProcessingEnabled ? input.outputFormat(forBus: 0) : input.inputFormat(forBus: 0)
+        // Just after a device change the format can be empty; installTap would then crash the app.
+        guard fmt.sampleRate > 0, fmt.channelCount > 0 else { throw HushError.engine("no microphone input format yet") }
         sampleRate = fmt.sampleRate
-        input.installTap(onBus: 0, bufferSize: 4096, format: fmt) { [weak self] buf, _ in
+        input.installTap(onBus: 0, bufferSize: 4096, format: fmt) { [weak self] buf, when in
             guard let d = buf.floatChannelData else { return }
             let n = Int(buf.frameLength), ch = Int(buf.format.channelCount)
             var mono = [Float](repeating: 0, count: n)
             for c in 0..<ch { let p = d[c]; for i in 0..<n { mono[i] += p[i] } }
             if ch > 1 { let k = Float(ch); for i in 0..<n { mono[i] /= k } }
-            self?.onSamples?(mono)
+            self?.deliver(mono, rate: buf.format.sampleRate, at: when)
         }
         engine.prepare()
         try engine.start()
         Log.write("mic started \(sampleRate) Hz, voice processing \(input.isVoiceProcessingEnabled)")
     }
 
+    /// Audio thread. After a restart the first buffer starts later than the last one ended: write silence for the gap,
+    /// so mic.wav stays in step with system.wav (the pipeline merges the two by time).
+    private func deliver(_ mono: [Float], rate: Double, at when: AVAudioTime) {
+        if when.isHostTimeValid {
+            if nextHost > 0, when.hostTime > nextHost {
+                let gap = AVAudioTime.seconds(forHostTime: when.hostTime - nextHost)
+                if gap > 0.05, gap < 30 { onSamples?([Float](repeating: 0, count: Int(gap * rate)), rate) }
+            }
+            nextHost = when.hostTime + AVAudioTime.hostTime(forSeconds: Double(mono.count) / rate)
+        }
+        onSamples?(mono, rate)
+    }
+
+    /// On the main queue, after an audio configuration change. Safe to run again for each change in a burst.
+    private func restart(attempt: Int = 1) {
+        guard running else { return }
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        do { try startTap(); Log.write("mic restarted after an audio device change") }
+        catch {
+            engine.inputNode.removeTap(onBus: 0)
+            if attempt < 5 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.restart(attempt: attempt + 1) }
+            } else { Log.write("mic restart after an audio device change failed: \(error)") }
+        }
+    }
+
     func stop() {
+        running = false
+        if let o = configObserver { NotificationCenter.default.removeObserver(o); configObserver = nil }
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
     }

@@ -30,7 +30,7 @@ public enum Pipeline {
         var cur = (try? Store.load(done.id)) ?? done
         cur.segments = done.segments; cur.duration = done.duration
         cur.error = nil
-        try Store.save(cur)
+        try Store.saveExisting(cur)   // deleted while this ran: do not bring it back
         return cur
     }
 

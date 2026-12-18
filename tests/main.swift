@@ -136,6 +136,20 @@ test("Notes finish in order: launch resumes queued meetings, ready only after th
     try Store.delete(m.id)   // later tests read the "latest" meeting
 }
 
+test("A meeting deleted while it was processed is not saved again") {
+    var m = Meeting(id: "2026-11-16-000002-deleted", title: "Delete me", source: "mic", audioFiles: ["mic.wav"], status: .processing)
+    _ = try Store.create(m)
+    try Store.delete(m.id)   // the user deletes it during transcription
+    m.segments = [Segment(start: 0, end: 2, speaker: "me", text: "We ship on Friday.")]
+    expect((try? Pipeline.saveTranscript(m)) == nil, "transcript save stops")
+    expect(!FileManager.default.fileExists(atPath: Store.folder(m.id).path), "transcript save did not make the folder again")
+    m.summary = Rules.summarize(m)
+    expect((try? Store.saveExisting(m)) == nil, "summary save stops")
+    expect((try? Pipeline.finish(m.id)) == nil, "finish stops")
+    expect(!FileManager.default.fileExists(atPath: Store.folder(m.id).path), "folder still gone after summary save and finish")
+    expect(!Store.exists(m.id), "Store.exists is false")
+}
+
 test("Per-speaker language lock engages after 3 agreeing turns, releases on change") {
     var l = Pipeline.SpeakerLanguages()
     expect(l.language(for: "spk1", configured: "auto") == "auto", "starts auto")
@@ -238,6 +252,32 @@ test("Summarizer falls back to local rules when the provider fails") {
     let (s, _) = try Summarizer.summarize(sampleMeeting(), provider: Broken())
     expect(s.provider.hasPrefix("local rules") && !s.actionItems.isEmpty, s.provider)
     expect((try? Summarizer.summarize(sampleMeeting(), provider: Broken(), fallback: false)) == nil, "no fallback → throws")
+}
+
+test("A long transcript keeps its start and end, drops the middle, and the summary says so") {
+    final class Recorded: AIProvider {
+        var name = "recorded"; var user = ""
+        func complete(system: String, user: String, fast: Bool) throws -> String {
+            self.user = user
+            return "{\"title\":\"T\",\"summary\":\"S\",\"decisions\":[],\"action_items\":[],\"open_questions\":[]}"
+        }
+    }
+    var long = sampleMeeting()
+    long.segments = (0..<3000).map { Segment(start: Double($0), end: Double($0) + 1, speaker: "spk1", text: "line \($0) " + String(repeating: "x", count: 60)) }
+    let p = Recorded()
+    let (s, _) = try Summarizer.summarize(long, provider: p)
+    expect(p.user.contains("line 0 ") && p.user.contains("line 2999 "), "first and last lines are in the prompt")
+    expect(!p.user.contains("line 1000 "), "a middle line is left out")
+    expect(p.user.contains(Summarizer.cutMarker), "marker where the cut is")
+    expect(Summarizer.transcriptText(long).count <= 120_000 + Summarizer.cutMarker.count + 1, "limit kept: \(Summarizer.transcriptText(long).count)")
+    expect(s.summary.hasPrefix("S") && s.summary.contains(Summarizer.cutNote), "note in the summary: \(s.summary)")
+    long.summary = s
+    expect(Markdown.summary(long).contains(Summarizer.cutNote), "note in summary.md")
+    let short = sampleMeeting()
+    let full = short.segments.map { "[\(formatTime($0.start))] \(short.displayName($0.speaker)): \($0.text)" }.joined(separator: "\n")
+    expect(Summarizer.transcriptText(short) == full, "short transcript unchanged")
+    let (s2, _) = try Summarizer.summarize(short, provider: p)
+    expect(s2.summary == "S" && !p.user.contains(Summarizer.cutMarker), "no note, no marker when short")
 }
 
 test("Store saves, loads, searches and writes Markdown") {
