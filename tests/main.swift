@@ -119,6 +119,23 @@ test("Pipeline.dropEchoes keeps a short 'me' reply with only short words (no ech
     expect(kept.map(\.text) == ["Can we move the launch to next Monday", "Ya, ok."], "\(kept.map(\.text))")
 }
 
+test("Notes finish in order: launch resumes queued meetings, ready only after the summary is saved") {
+    expect(MeetingStatus.recorded.unfinished && MeetingStatus.recording.unfinished && MeetingStatus.processing.unfinished, "resume recording, recorded, processing")
+    expect(!MeetingStatus.ready.unfinished && !MeetingStatus.failed.unfinished, "do not resume ready or failed")
+    var m = Meeting(id: "2026-11-16-000001-resume", title: "Resume me", source: "mic", audioFiles: ["mic.wav"], status: .recorded)
+    _ = try Store.create(m)
+    expect(Store.all().filter { $0.status.unfinished }.map(\.id).contains(m.id), "a queued (recorded) meeting is picked on launch")
+    m.status = .processing; try Store.save(m)
+    m.segments = [Segment(start: 0, end: 2, speaker: "me", text: "We ship on Friday.")]
+    let t = try Pipeline.saveTranscript(m)
+    expect(t.status == .processing && (try? Store.load(m.id))?.status == .processing, "transcript saved, summary not yet: still processing")
+    var cur = try Store.load(m.id); cur.summary = Rules.summarize(cur); try Store.save(cur)
+    let done = try Pipeline.finish(m.id)
+    expect(done.status == .ready && done.summary != nil && done.segments.count == 1, "ready after the summary is saved")
+    expect((try? Store.load(m.id))?.status == .ready, "ready is stored")
+    try Store.delete(m.id)   // later tests read the "latest" meeting
+}
+
 test("Per-speaker language lock engages after 3 agreeing turns, releases on change") {
     var l = Pipeline.SpeakerLanguages()
     expect(l.language(for: "spk1", configured: "auto") == "auto", "starts auto")

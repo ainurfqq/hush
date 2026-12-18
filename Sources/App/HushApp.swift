@@ -85,11 +85,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// A crash mid-recording leaves status .recording with valid WAVs (headers are rewritten on every write).
+    /// A meeting still queued (.recorded) or being summarized (.processing) is resumed too.
     private func recoverInterrupted() {
         var resume: [String] = []
-        for var m in Store.all() where m.status == .recording || m.status == .processing {
-            m.status = .recorded; m.error = "Recovered after Hush quit during recording or processing."
-            try? Store.save(m); resume.append(m.id)
+        for var m in Store.all() where m.status.unfinished {
+            if m.status != .recorded {
+                m.status = .recorded; m.error = "Recovered after Hush quit during recording or processing."
+                try? Store.save(m)
+            }
+            resume.append(m.id)
         }
         Self.model.reload()
         // Finish the notes the quit interrupted (QA runs with -- flags keep their own flow).

@@ -15,19 +15,32 @@ public enum Pipeline {
         m.status = .processing; m.error = nil
         try Store.save(m)
         do {
-            let done = try run(m, config: config, progress: progress)
-            // Re-read: a title, notes or speaker names edited while this ran must not be overwritten.
-            var cur = (try? Store.load(meetingID)) ?? done
-            cur.segments = done.segments; cur.duration = done.duration
-            cur.status = .ready; cur.error = nil
-            try Store.save(cur)
-            return cur
+            return try saveTranscript(try run(m, config: config, progress: progress))
         } catch {
             Log.write("processing failed for \(meetingID): \(error)")
             // Fresh copy: keep edits made meanwhile, and do not bring back a meeting deleted while this ran.
             if var cur = try? Store.load(meetingID) { cur.status = .failed; cur.error = "\(error)"; try? Store.save(cur) }
             throw error
         }
+    }
+
+    /// Stores the transcript. The meeting stays .processing until `finish`: a quit before the summary resumes on launch.
+    static func saveTranscript(_ done: Meeting) throws -> Meeting {
+        // Re-read: a title, notes or speaker names edited while this ran must not be overwritten.
+        var cur = (try? Store.load(done.id)) ?? done
+        cur.segments = done.segments; cur.duration = done.duration
+        cur.error = nil
+        try Store.save(cur)
+        return cur
+    }
+
+    /// The last step, after the summary is saved (or none was asked for): only now is the meeting ready.
+    @discardableResult
+    public static func finish(_ meetingID: String) throws -> Meeting {
+        var cur = try Store.load(meetingID)
+        cur.status = .ready; cur.error = nil
+        try Store.save(cur)
+        return cur
     }
 
     static func run(_ meeting: Meeting, config: Config, progress: Progress) throws -> Meeting {

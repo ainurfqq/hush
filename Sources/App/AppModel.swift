@@ -384,8 +384,11 @@ final class AppModel: ObservableObject {
                 cur.summary = s
                 if let title, cur.title.hasPrefix("Meeting ") || cur.source == "import" { cur.title = title }
                 try Store.save(cur)
+                try Pipeline.finish(id)
             } catch {
                 Log.write("process/summary failed for \(id): \(error)")
+                // The transcript is saved but the summary step failed: the meeting still opens, as before.
+                if (try? Store.load(id))?.status == .processing { _ = try? Pipeline.finish(id) }
                 DispatchQueue.main.async { self.lastError = "\(error)" }
             }
             DispatchQueue.main.async {
