@@ -17,7 +17,7 @@ USAGE
   hush mcp                                                run the MCP server on stdio (for Claude Code etc.)
   hush doctor                                             check engines, models and AI provider
   hush config [get | set <key> <value>]                   e.g. hush config set provider claude-cli
-  hush key <openai|anthropic> <value>                     store an API key in the macOS Keychain ("" deletes)
+  hush key <openai|anthropic|gemini> <value>              store an API key in the macOS Keychain ("" deletes)
   hush setup                                              download engines + models (pinned SHA-256)
   hush open                                               start the Hush app
 
@@ -179,7 +179,7 @@ case "config":
     print(String(decoding: try! enc.encode(c), as: UTF8.self))
 
 case "key":
-    guard args.count >= 2, ["openai", "anthropic"].contains(args[0]) else { fail("usage: hush key <openai|anthropic> <value>") }
+    guard args.count >= 2, ["openai", "anthropic", "gemini"].contains(args[0]) else { fail("usage: hush key <openai|anthropic|gemini> <value>") }
     Keychain.set(args[0], args[1])
     print(args[1].isEmpty ? "deleted \(args[0]) key" : "stored \(args[0]) key in Keychain (service app.airo.hush)")
 
