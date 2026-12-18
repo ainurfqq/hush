@@ -61,14 +61,30 @@ public enum Shell {
         }
         DispatchQueue.global().async { errData = errPipe.fileHandleForReading.readDataToEndOfFile(); group.leave() }
         try p.run()
-        if let stdin { inPipe.fileHandleForWriting.write(Data(stdin.utf8)) }
-        try? inPipe.fileHandleForWriting.close()
+        // Write stdin on another thread so the timeout below covers it. A child that exits without reading
+        // all of it gives EPIPE instead of a SIGPIPE that would kill Hush.
+        let inHandle = inPipe.fileHandleForWriting
+        _ = fcntl(inHandle.fileDescriptor, F_SETNOSIGPIPE, 1)
+        var writeError: Error?
+        let writer = DispatchGroup()
+        writer.enter()
+        DispatchQueue.global().async {
+            if let stdin { do { try inHandle.write(contentsOf: Data(stdin.utf8)) } catch { writeError = error } }
+            try? inHandle.close()
+            writer.leave()
+        }
         let deadline = Date().addingTimeInterval(timeout)
         while p.isRunning && Date() < deadline { usleep(20_000) }
         if p.isRunning { p.terminate(); usleep(300_000); if p.isRunning { kill(p.processIdentifier, SIGKILL) } }
         p.waitUntilExit()
         group.wait()
         if Date() >= deadline { throw HushError.engine("\((exe as NSString).lastPathComponent) timed out after \(Int(timeout)) s") }
+        // A grandchild could still hold the pipe open; do not wait for the writer forever.
+        let writeFailure = writer.wait(timeout: .now() + 2) == .timedOut ? HushError.engine("stdin write did not finish") as Error : writeError
+        // A non-zero exit already fails the call, with the child's own message; only report the write if it exited 0.
+        if let writeFailure, p.terminationStatus == 0 {
+            throw HushError.engine("\((exe as NSString).lastPathComponent) did not read all its input: \(writeFailure)")
+        }
         return ShellResult(status: p.terminationStatus,
                            stdout: String(decoding: outData, as: UTF8.self),
                            stderr: String(decoding: errData, as: UTF8.self))

@@ -239,6 +239,17 @@ test("Config decodes old/partial files with defaults") {
     expect(bad.provider == Config.defaults.provider, "bad enum → default")
 }
 
+test("Config.aiStaysOnMac: only AI off or a server on this Mac counts as local") {
+    var c = Config(); c.provider = .none
+    expect(c.aiStaysOnMac, "none")
+    c.provider = .openAICompatible; c.openAIBaseURL = "http://127.0.0.1:11434/v1"
+    expect(c.aiStaysOnMac, "Ollama on localhost")
+    c.openAIBaseURL = "https://api.openai.com/v1"; expect(!c.aiStaysOnMac, "OpenAI")
+    c.openAIBaseURL = ""; expect(!c.aiStaysOnMac, "empty URL → not local")
+    c.provider = .claudeCLI; expect(!c.aiStaysOnMac, "claude CLI")
+    c.provider = .none; c.prompterProvider = .gemini; expect(!c.aiStaysOnMac, "cloud prompter")
+}
+
 // MARK: AI connectors
 
 test("Claude CLI arguments: print mode, no tools, no session, fast → haiku") {
@@ -304,6 +315,15 @@ final class MockServer {
     }
     var port: Int { Int(listener.port!.rawValue) }
     deinit { listener.cancel() }
+}
+
+test("Shell.run survives a child that exits without reading stdin, and the timeout covers the write") {
+    let big = String(repeating: "x", count: 300_000)
+    let r = try? Shell.run("/usr/bin/false", [], stdin: big, timeout: 10)
+    expect(r == nil || r!.status != 0, "false → error or non-zero, got \(String(describing: r?.status))")
+    let t0 = Date()
+    expect((try? Shell.run("/bin/sleep", ["5"], stdin: big, timeout: 1)) == nil, "child that never reads → timeout error")
+    expect(Date().timeIntervalSince(t0) < 3, "timeout covers the write, took \(Date().timeIntervalSince(t0)) s")
 }
 
 test("OpenAI-compatible provider: request shape + reply parsing against a mock server") {

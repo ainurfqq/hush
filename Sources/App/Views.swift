@@ -882,7 +882,7 @@ struct SettingsView: View {
                 Text("Meetings are stored in \(Paths.meetings.path)").font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
             }
             Section("Consent") {
-                Text(AppModel.consentMessage).font(.callout)
+                Text(model.consentMessage).font(.callout)
                 Button("Copy consent message") { model.copyConsent() }
                 Text("You are responsible for telling people they are being recorded and for following the rules of each meeting, interview or exam.")
                     .font(.caption).foregroundStyle(.secondary)

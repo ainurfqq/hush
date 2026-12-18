@@ -443,10 +443,14 @@ final class AppModel: ObservableObject {
 
     func saveConfig() { try? config.save() }
 
-    static let consentMessage = "Heads-up: I'm using Hush to take notes of this meeting. It transcribes locally on my Mac, and nothing is uploaded or shared. Tell me if you'd rather I didn't."
+    var consentMessage: String {
+        config.aiStaysOnMac
+            ? "Heads-up: I'm using Hush to take notes of this meeting. It transcribes locally on my Mac, and nothing is uploaded or shared. Tell me if you'd rather I didn't."
+            : "Heads-up: I'm using Hush to take notes of this meeting. It transcribes locally, so the audio stays on my Mac; the transcript text may go to an AI service for the summary. Tell me if you'd rather I didn't."
+    }
     func copyConsent() {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(Self.consentMessage, forType: .string)
+        NSPasteboard.general.setString(consentMessage, forType: .string)
     }
 }
 
