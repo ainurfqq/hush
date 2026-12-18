@@ -44,7 +44,7 @@ func summarize(_ m: inout Meeting) {
         let (s, title) = try Summarizer.summarize(m, provider: p)
         m.summary = s
         if let title, m.source == "import" || m.title.hasPrefix("Meeting ") { m.title = title }
-        try Store.save(m)
+        try Store.saveExisting(m)
     } catch { fail("\(error)") }
 }
 

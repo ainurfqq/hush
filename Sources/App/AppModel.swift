@@ -383,13 +383,14 @@ final class AppModel: ObservableObject {
                 var cur = (try? Store.load(id)) ?? m
                 cur.summary = s
                 if let title, cur.title.hasPrefix("Meeting ") || cur.source == "import" { cur.title = title }
-                try Store.save(cur)
+                try Store.saveExisting(cur)
                 try Pipeline.finish(id)
             } catch {
                 Log.write("process/summary failed for \(id): \(error)")
                 // The transcript is saved but the summary step failed: the meeting still opens, as before.
                 if (try? Store.load(id))?.status == .processing { _ = try? Pipeline.finish(id) }
-                DispatchQueue.main.async { self.lastError = "\(error)" }
+                // Deleted while it was processed: nothing to tell the user.
+                if Store.exists(id) { DispatchQueue.main.async { self.lastError = "\(error)" } }
             }
             DispatchQueue.main.async {
                 self.busy[id] = nil; self.reload()
@@ -409,9 +410,12 @@ final class AppModel: ObservableObject {
         DispatchQueue.global().async {
             do {
                 let (s, _) = try Summarizer.summarize(m, provider: AI.provider(cfg))
-                var cur = (try? Store.load(id)) ?? m; cur.summary = s; try Store.save(cur)
+                var cur = (try? Store.load(id)) ?? m; cur.summary = s; try Store.saveExisting(cur)
             }
-            catch { Log.write("summary failed for \(id): \(error)"); DispatchQueue.main.async { self.lastError = "\(error)" } }
+            catch {
+                Log.write("summary failed for \(id): \(error)")
+                if Store.exists(id) { DispatchQueue.main.async { self.lastError = "\(error)" } }
+            }
             DispatchQueue.main.async { self.busy[id] = nil; self.reload() }
         }
     }

@@ -47,6 +47,17 @@ public enum Store {
         }
     }
 
+    public static func exists(_ id: String) -> Bool {
+        isValidID(id) && FileManager.default.fileExists(atPath: folder(id).appendingPathComponent("meeting.json").path)
+    }
+
+    /// For saves after a long step (transcription, summary): the user may have deleted the meeting meanwhile.
+    /// Then nothing is written (the folder is not made again) and this throws.
+    public static func saveExisting(_ m: Meeting) throws {
+        guard exists(m.id) else { throw HushError.missing("meeting \(m.id) (deleted while it was processed)") }
+        try save(m)
+    }
+
     public static func load(_ id: String) throws -> Meeting {
         guard isValidID(id) else { throw HushError.missing("meeting \(id)") }
         let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
