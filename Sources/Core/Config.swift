@@ -77,6 +77,18 @@ public struct Config: Codable, Equatable {
 
     public init() {}
 
+    /// True only when transcript text cannot leave this Mac: AI is off, or an OpenAI-compatible server on
+    /// this Mac (e.g. Ollama). Checks the prompter's provider too. An unclear base URL counts as not local.
+    public var aiStaysOnMac: Bool {
+        [provider, prompterProvider ?? provider].allSatisfy { kind in
+            switch kind {
+            case .none: return true
+            case .openAICompatible: return ["127.0.0.1", "localhost", "::1", "[::1]"].contains(URL(string: openAIBaseURL)?.host ?? "")
+            default: return false
+            }
+        }
+    }
+
     enum CodingKeys: String, CodingKey {
         case provider, prompterProvider, model, prompterModel, openAIBaseURL, claudePath, codexPath, claudeConfigDir, codexHome, asrModel, liveAsrModel, language, languages, storageDir,
              prompterOpacity, prompterAutoAnswer, prompterStyle, contextFile, vocabulary, userName, keepAudio, acknowledgedAINotice, acknowledgedConsent, setupDone, maskSecrets, lastHiddenCheck

@@ -25,7 +25,7 @@ function doPost(e) {
     const last = sh.getLastRow();
     const known = last > 1 ? sh.getRange(2, 2, last - 1, 1).getValues().map(r => String(r[0])) : [];
     if (known.indexOf(email) === -1) {          // one email per address, ever: a repeat sign-up sends nothing
-      sh.appendRow([new Date(), email, cell_(p.os), cell_(p.apps), cell_(p.use, 500), cell_(p.source), 'yes', mac ? 'pending' : '']);
+      sh.appendRow([new Date(), cell_(email, 200), cell_(p.os), cell_(p.apps), cell_(p.use, 500), cell_(p.source), 'yes', mac ? 'pending' : '']);
       row = sh.getLastRow();
     }
   } finally {
