@@ -89,8 +89,11 @@ final class SystemAudioTap {
 final class MicCapture {
     private let engine = AVAudioEngine()
     private(set) var sampleRate: Double = 48000
-    var onSamples: (([Float]) -> Void)?
+    /// Called on the audio thread with mono Float samples and their rate (it can change when the input device changes).
+    var onSamples: (([Float], Double) -> Void)?
     var echoCancel = true
+    private var configObserver: NSObjectProtocol?
+    private var running = false
 
     func start() throws {
         let input = engine.inputNode
@@ -103,7 +106,19 @@ final class MicCapture {
                 }
             } catch { Log.write("voice processing unavailable, plain mic: \(error)") }
         }
+        try startTap()
+        running = true
+        // A headset plugged in or removed (or a new default input) stops the engine: start it again with the new format.
+        configObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            self?.restart()
+        }
+    }
+
+    private func startTap() throws {
+        let input = engine.inputNode
         let fmt = input.outputFormat(forBus: 0)
+        // Just after a device change the format can be empty; installTap would then crash the app.
+        guard fmt.sampleRate > 0, fmt.channelCount > 0 else { throw HushError.engine("no microphone input format yet") }
         sampleRate = fmt.sampleRate
         input.installTap(onBus: 0, bufferSize: 4096, format: fmt) { [weak self] buf, _ in
             guard let d = buf.floatChannelData else { return }
@@ -111,14 +126,30 @@ final class MicCapture {
             var mono = [Float](repeating: 0, count: n)
             for c in 0..<ch { let p = d[c]; for i in 0..<n { mono[i] += p[i] } }
             if ch > 1 { let k = Float(ch); for i in 0..<n { mono[i] /= k } }
-            self?.onSamples?(mono)
+            self?.onSamples?(mono, buf.format.sampleRate)
         }
         engine.prepare()
         try engine.start()
         Log.write("mic started \(sampleRate) Hz, voice processing \(input.isVoiceProcessingEnabled)")
     }
 
+    /// On the main queue, after an audio configuration change. Safe to run again for each change in a burst.
+    private func restart(attempt: Int = 1) {
+        guard running else { return }
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        do { try startTap(); Log.write("mic restarted after an audio device change") }
+        catch {
+            engine.inputNode.removeTap(onBus: 0)
+            if attempt < 5 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.restart(attempt: attempt + 1) }
+            } else { Log.write("mic restart after an audio device change failed: \(error)") }
+        }
+    }
+
     func stop() {
+        running = false
+        if let o = configObserver { NotificationCenter.default.removeObserver(o); configObserver = nil }
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
     }

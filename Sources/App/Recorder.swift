@@ -43,7 +43,7 @@ final class Recorder {
         let dir = Store.folder(meetingID)
         micWriter = try WAVStreamWriter(url: dir.appendingPathComponent("mic.wav"))
         mic.echoCancel = echoCancel && mode == .call && ProcessInfo.processInfo.environment["HUSH_NO_AEC"] != "1"
-        mic.onSamples = { [weak self] s in self?.q.async { self?.ingest(s, system: false) } }
+        mic.onSamples = { [weak self] s, rate in self?.q.async { self?.ingest(s, system: false, rate: rate) } }
         try mic.start()
         micDS = Downsampler(inRate: mic.sampleRate)
         if mode == .call {
@@ -56,13 +56,15 @@ final class Recorder {
         if warmASR { DispatchQueue.global().async { _ = try? WhisperServer.shared.ensureRunning(live: true) } }
     }
 
-    private func ingest(_ s: [Float], system: Bool) {
+    private func ingest(_ s: [Float], system: Bool, rate: Double = 0) {
         if system {
             guard var ds = sysDS else { return }
             let x = ds.process(s); sysDS = ds
             sysWriter?.append(x); sysLevel = WAV.rms(x[...])
             for (t, chunk) in sysChunker.push(x) { transcribe(chunk, at: t, who: "them") }
         } else {
+            // A new input device (headset) can bring a new rate: the file stays 16 kHz, so resample from the new rate.
+            if let old = micDS, rate > 0, old.inRate != rate { micDS = Downsampler(inRate: rate) }
             guard var ds = micDS else { return }
             let x = ds.process(s); micDS = ds
             micWriter?.append(x); micLevel = WAV.rms(x[...])
