@@ -50,7 +50,11 @@ public struct MeetingSummary: Codable, Equatable {
     }
 }
 
-public enum MeetingStatus: String, Codable { case recording, recorded, processing, ready, failed }
+public enum MeetingStatus: String, Codable {
+    case recording, recorded, processing, ready, failed
+    /// Notes not finished yet: still recording, queued, or being transcribed or summarized. Launch resumes these.
+    public var unfinished: Bool { self == .recording || self == .recorded || self == .processing }
+}
 
 public struct Meeting: Codable, Equatable {
     public var id: String

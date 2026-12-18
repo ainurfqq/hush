@@ -81,6 +81,7 @@ case "process":
         FileHandle.standardError.write(Data("  meeting \(m0.id)\n".utf8))
         var m = try Pipeline.process(m0.id, progress: progress)
         if !noSummary { summarize(&m) }
+        m = try Pipeline.finish(m.id)
         WhisperServer.shared.stop()
         print(Store.folder(m.id).path)
         FileHandle.standardError.write(Data(String(format: "  done in %.1f s: %d segments, %d speakers\n", Date().timeIntervalSince(t0), m.segments.count, m.speakers.count).utf8))
@@ -88,7 +89,7 @@ case "process":
 
 case "reprocess":
     guard let id = args.first else { fail("reprocess needs a meeting id") }
-    do { var m = try Pipeline.process(resolve(id).id, progress: progress); summarize(&m); WhisperServer.shared.stop(); print(Store.folder(m.id).path) }
+    do { var m = try Pipeline.process(resolve(id).id, progress: progress); summarize(&m); m = try Pipeline.finish(m.id); WhisperServer.shared.stop(); print(Store.folder(m.id).path) }
     catch { WhisperServer.shared.stop(); fail("\(error)") }
 
 case "summarize":

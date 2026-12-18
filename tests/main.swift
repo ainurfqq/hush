@@ -20,6 +20,8 @@ func test(_ name: String, _ body: () throws -> Void) {
 let home = FileManager.default.temporaryDirectory.appendingPathComponent("hush-tests-\(UUID().uuidString)")
 try! FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
 setenv("HUSH_HOME", home.path, 1)
+// A fake Gemini key: building the Gemini provider must never read the real Keychain (macOS prompt, test hangs).
+setenv("HUSH_GEMINI_KEY", "test-gemini-key", 1)
 // (cleaned up at the end)
 
 func sine(_ secs: Double, freq: Float = 440, amp: Float = 0.3, rate: Double = 16000) -> [Float] {
@@ -108,6 +110,30 @@ test("Pipeline.dropEchoes removes speaker leak into the mic, keeps real 'me' spe
                 Segment(start: 6, end: 9, speaker: "me", text: "We can launch on the fifth of January")]
     let kept = Pipeline.dropEchoes(segs)
     expect(kept.count == 2 && kept.last?.speaker == "me", "\(kept.map(\.text))")
+}
+
+test("Pipeline.dropEchoes keeps a short 'me' reply with only short words (no echo)") {
+    let segs = [Segment(start: 0, end: 4, speaker: "spk1", text: "Can we move the launch to next Monday"),
+                Segment(start: 1, end: 2, speaker: "me", text: "Ya, ok.")]
+    let kept = Pipeline.dropEchoes(segs)
+    expect(kept.map(\.text) == ["Can we move the launch to next Monday", "Ya, ok."], "\(kept.map(\.text))")
+}
+
+test("Notes finish in order: launch resumes queued meetings, ready only after the summary is saved") {
+    expect(MeetingStatus.recorded.unfinished && MeetingStatus.recording.unfinished && MeetingStatus.processing.unfinished, "resume recording, recorded, processing")
+    expect(!MeetingStatus.ready.unfinished && !MeetingStatus.failed.unfinished, "do not resume ready or failed")
+    var m = Meeting(id: "2026-11-16-000001-resume", title: "Resume me", source: "mic", audioFiles: ["mic.wav"], status: .recorded)
+    _ = try Store.create(m)
+    expect(Store.all().filter { $0.status.unfinished }.map(\.id).contains(m.id), "a queued (recorded) meeting is picked on launch")
+    m.status = .processing; try Store.save(m)
+    m.segments = [Segment(start: 0, end: 2, speaker: "me", text: "We ship on Friday.")]
+    let t = try Pipeline.saveTranscript(m)
+    expect(t.status == .processing && (try? Store.load(m.id))?.status == .processing, "transcript saved, summary not yet: still processing")
+    var cur = try Store.load(m.id); cur.summary = Rules.summarize(cur); try Store.save(cur)
+    let done = try Pipeline.finish(m.id)
+    expect(done.status == .ready && done.summary != nil && done.segments.count == 1, "ready after the summary is saved")
+    expect((try? Store.load(m.id))?.status == .ready, "ready is stored")
+    try Store.delete(m.id)   // later tests read the "latest" meeting
 }
 
 test("Per-speaker language lock engages after 3 agreeing turns, releases on change") {
@@ -355,6 +381,7 @@ test("OpenAI-compatible streaming (Gemini, Ollama): partial text in order, [DONE
     let g = AI.baseProvider({ var c = Config(); c.provider = .gemini; c.model = ""; return c }(), forPrompter: false) as? OpenAICompatibleProvider
     expect(g?.baseURL == Gemini.baseURL && g?.model == Gemini.defaultModel, "gemini preset")
     expect(g?.fastModel == Gemini.fastModel && g?.fallbackModels == [Gemini.fastModel], "gemini: lite model for the prompter and as fallback")
+    expect(g?.apiKey == "test-gemini-key", "gemini key comes from the test env, not the real Keychain")
     let busy = try MockServer { req in req.contains("\"model\":\"main\"") ? (503, #"[{"error":{"code":503,"message":"high demand"}}]"#) : (200, sse) }
     var fb = OpenAICompatibleProvider(baseURL: "http://127.0.0.1:\(busy.port)/v1", model: "main"); fb.fallbackModels = ["lite"]
     expect((try? fb.stream(system: "", user: "", fast: false) { _ in }) == "Halo, apa kabar?", "503 on the main model → fallback answers (stream)")
