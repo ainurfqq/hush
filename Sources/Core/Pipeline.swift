@@ -239,7 +239,7 @@ public enum Pipeline {
         return segs.filter { s in
             guard s.speaker == "me" else { return true }
             let w = words(s.text)
-            guard !w.isEmpty else { return false }
+            guard !w.isEmpty else { return true }   // only short words ("Ya, ok."): nothing to compare, keep it
             for o in others where o.start < s.end && s.start < o.end {
                 let ow = words(o.text)
                 let overlap = Double(w.intersection(ow).count) / Double(min(w.count, max(ow.count, 1)))
