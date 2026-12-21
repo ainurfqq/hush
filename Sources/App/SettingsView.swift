@@ -288,7 +288,7 @@ struct SettingsView: View {
                 }.labelsHidden().frame(width: Self.field, alignment: .trailing)
             }
             RowDivider()
-            SettingsRow(label: "Hidden from screen sharing", marked: true) { hiddenState }
+            SettingsRow(marked: true, leading: { ShareCheckLabel() }, trailing: { ShareCheckActions() })   // views in PrompterCheck.swift
             RowDivider()
             SettingsRow(label: "Answer questions from others automatically") {
                 Toggle("", isOn: $model.config.prompterAutoAnswer).toggleStyle(.switch).labelsHidden()
@@ -312,25 +312,6 @@ struct SettingsView: View {
                     if p.runModal() == .OK, let u = p.url { model.config.contextFile = u.path; model.saveConfig() }
                 }.buttonStyle(OutlineButton())
             }
-        }
-    }
-
-    /// The saved screen-share check ("hidden|15 Dec 2026"), a check in progress, or a button to run one.
-    @ViewBuilder var hiddenState: some View {
-        let parts = model.config.lastHiddenCheck.split(separator: "|").map(String.init)
-        let day = parts.count == 2 ? parts[1].split(separator: " ").prefix(2).joined(separator: " ") : ""
-        if model.needsScreenPermission {
-            Text("Needs Screen Recording permission").font(Theme.ui(12)).foregroundStyle(Theme.ink3)
-            Button("Open Settings") { model.openScreenRecordingSettings() }.buttonStyle(LinkStyle()).font(Theme.ui(13))
-        } else if let h = model.hiddenCheck, h.hasPrefix("Checking") {
-            Text(h).font(Theme.ui(12)).foregroundStyle(Theme.ink3).lineLimit(1)
-        } else if parts.count == 2 {
-            if parts[0] == "hidden" { Pill(text: "Hidden · \(day)", fg: Theme.ok, bg: Theme.okSoft) }
-            else { Pill(text: "Visible · \(day)", fg: Theme.warningTitle, bg: Theme.warningBg) }
-            Button("Check again") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(Theme.ui(13))
-        } else {
-            if let h = model.hiddenCheck { Text(h).font(Theme.ui(12)).foregroundStyle(Theme.ink3).lineLimit(2) }
-            Button("Check now") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(Theme.ui(13))
         }
     }
 

@@ -155,29 +155,8 @@ struct MenuContent: View {
                    kind: .warning, link: setup.downloading ? nil : "Finish the download") { setup.downloadModels() }
     }
 
-    @ViewBuilder var hiddenStatus: some View {
-        let parts = model.config.lastHiddenCheck.split(separator: "|").map(String.init)
-        if model.needsScreenPermission {
-            HStack(spacing: Theme.Space.s6) {
-                Text("Needs Screen Recording permission").font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3)
-                Button("Open Settings") { model.openScreenRecordingSettings() }.buttonStyle(LinkStyle()).font(Theme.ui(Theme.TextSize.small))
-            }
-        } else if let h = model.hiddenCheck {
-            Text(h).font(Theme.ui(Theme.TextSize.caption)).foregroundStyle(h.hasPrefix("Hidden") ? Theme.ok : Theme.rec).lineLimit(3)
-        } else if parts.count == 2 {
-            // One text with the link inline, so a wrap keeps "Check again" after the date.
-            let status: AttributedString = {
-                var s = AttributedString(parts[0] == "hidden" ? "Hidden from screen sharing · checked \(parts[1]) " : "Last check (\(parts[1])): visible in screen sharing ")
-                s.foregroundColor = parts[0] == "hidden" ? Theme.ok : Theme.rec
-                var link = AttributedString("Check again"); link.link = URL(string: "hush-menu:check-again"); link.foregroundColor = Theme.indigo
-                return s + link
-            }()
-            Text(status).font(Theme.ui(Theme.TextSize.small)).fixedSize(horizontal: false, vertical: true)
-                .environment(\.openURL, OpenURLAction { _ in model.checkPrompterHidden(); return .handled })
-        } else {
-            Button("Run screen-share check") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(Theme.ui(Theme.TextSize.small))
-        }
-    }
+    /// The screen-share check line: same words as Settings → Prompter (ShareCheckMenuLine, PrompterCheck.swift).
+    var hiddenStatus: some View { ShareCheckMenuLine() }
 
     @ViewBuilder var recording: some View {
         HStack(spacing: Theme.Space.s10) {

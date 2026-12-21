@@ -124,6 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 ///   HUSH_QA_SEARCH, HUSH_QA_BUSY, HUSH_QA_CLOCK   Library search text, busy rows, and the home's clock (LibraryQA, LibraryView.swift)
 ///   HUSH_QA_LIVE=<state>, HUSH_QA_USER=<name>   Live window states for screenshots (LiveQA, LiveWindow.swift)
 ///   HUSH_QA_SETUP=<states>, HUSH_QA_SETUP_SNAPSHOT=<file>  first-run and AI guide states and pictures (OnboardingQA, Onboarding.swift)
+///   HUSH_QA_NOTCH, HUSH_QA_PROMPTER, HUSH_QA_SHARECHECK, HUSH_QA_PEOPLE  notch, prompter and screen-share check states (PrompterQA, Prompter.swift)
 ///   (the HUSH_* values are read only with --qa; a dropped live final logs its text only with --qa)
 /// Flags that work without --qa:
 ///   --show-prompter <seconds> "<text>"      show the prompter with text, then quit
@@ -164,6 +165,7 @@ enum TestHooks {
         LibraryQA.run(m)
         OnboardingQA.run(m)
         LiveQA.run(m)
+        PrompterQA.run(m)
         if argv.contains("--demo") { demo(m); if argv.contains("--prompter") { m.showPrompter() } }
         if let i = argv.firstIndex(of: "--notch"), i + 1 < argv.count {     // QA: --notch collapsed|hover|question
             demo(m); m.isRecording = true; m.elapsed = 768; m.sysLevel = 0.06
