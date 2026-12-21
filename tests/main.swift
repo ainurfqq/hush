@@ -641,8 +641,8 @@ test("Calendar: the fake needs --qa; the event that overlaps the recording most 
     expect(CalendarService(fake: true).upcoming(now: day).count == 3, "today and tomorrow")
 }
 
-test("Delete meeting asks first: only the \"Delete meeting\" button deletes; Cancel is the default") {
-    expect(DeleteConfirm.buttons.first == "Cancel", "Cancel first (Return and Escape)")
+test("Delete meeting asks first: only the \"Delete meeting\" button deletes; Cancel answers Escape") {
+    expect(DeleteConfirm.buttons.first == "Cancel", "Cancel first (Escape)")
     expect(!DeleteConfirm.shouldDelete(clicked: 0), "Cancel keeps it")
     expect(DeleteConfirm.shouldDelete(clicked: 1), "Delete meeting deletes")
     expect(!DeleteConfirm.shouldDelete(clicked: 2) && !DeleteConfirm.shouldDelete(clicked: -1000), "anything else keeps it")

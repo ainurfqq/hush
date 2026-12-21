@@ -79,7 +79,8 @@ public struct ErrorNote: Equatable {
     }
 }
 
-/// The alert before "Delete meeting" removes a meeting folder. Cancel is the first button, so Return and Escape keep it.
+/// The alert before "Delete meeting" removes a meeting folder. Cancel is the first button and answers Escape; macOS gives
+/// a destructive alert no Return button, so a stray Return never deletes.
 public enum DeleteConfirm {
     public static func message(title: String) -> String { "Delete “\(title)”?" }
     public static let info = "The recording, transcript, summary and your notes are removed from this Mac. This cannot be undone."

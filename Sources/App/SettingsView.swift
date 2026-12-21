@@ -68,13 +68,13 @@ struct SettingsView: View {
     var apiKey: String { model.settingsKey }
 
     var body: some View {
-        ScrollView {
+        ScrollViewReader { proxy in ScrollView {
             VStack(alignment: .leading, spacing: Theme.Space.s8) {
                 notes
                 aiSection
-                prompter
-                transcription
-                consent
+                prompter.id("prompter")
+                transcription.id("transcription")
+                consent.id("consent")
                 HStack {
                     Button("Open the welcome guide again") { OnboardingState.shared.step = 0; model.openWindowAction?("setup") }
                         .buttonStyle(LinkStyle()).font(Theme.ui(13))
@@ -85,6 +85,9 @@ struct SettingsView: View {
             }
             .padding(.horizontal, Theme.Space.s20).padding(.vertical, Theme.Space.s16)
         }
+        .onAppear {   // QA screenshots of the lower sections
+            if let id = QA.env("HUSH_QA_SETTINGS_SCROLL") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(id, anchor: .top) } }
+        } }
         .textFieldStyle(.roundedBorder)
         .background(Theme.paper)
         .tint(Theme.indigo)
@@ -92,6 +95,11 @@ struct SettingsView: View {
         .sheet(isPresented: $ui.choosingAI) { aiChooser }
         .onAppear {
             ai.refresh()
+            switch QA.env("HUSH_QA_SETTINGS_OPEN") {   // QA screenshots
+            case "advanced": ui.showAdvanced = true
+            case "choose": ui.choosingAI = true
+            default: break
+            }
             if model.config.calendarNames { ui.calendarAccess = CalendarService.shared.access }   // reads the state, never asks
         }
         .onDisappear { model.saveConfig() }
@@ -105,9 +113,9 @@ struct SettingsView: View {
                 HStack(spacing: Theme.Space.s4) {
                     ForEach(NotesLanguage.choices, id: \.code) { c in
                         SegmentButton(title: c.label, on: model.config.notesLanguage == c.code) { model.config.notesLanguage = c.code; model.saveConfig() }
-                            .fixedSize()
                     }
                 }
+                .frame(width: 290)
                 .padding(Theme.Space.s3).background(Theme.chip, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
                 .accessibilityElement(children: .contain).accessibilityLabel("Notes language")
             }
@@ -202,7 +210,7 @@ struct SettingsView: View {
             SettingsRow(label: "Provider") {
                 Picker("", selection: $model.config.provider) {
                     ForEach(ProviderKind.allCases, id: \.self) { Text($0.label).tag($0) }
-                }.labelsHidden().frame(width: Self.field)
+                }.labelsHidden().frame(width: Self.field, alignment: .trailing)
             }
             RowDivider()
             SettingsRow(label: "Model") { field($model.config.model, "default") }
@@ -213,7 +221,7 @@ struct SettingsView: View {
                 Picker("", selection: $model.config.prompterProvider) {
                     Text("Same as summaries").tag(ProviderKind?.none)
                     ForEach(ProviderKind.allCases.filter { $0 != .none }, id: \.self) { Text($0.label).tag(ProviderKind?.some($0)) }
-                }.labelsHidden().frame(width: Self.field)
+                }.labelsHidden().frame(width: Self.field, alignment: .trailing)
             }
             providerRows
             RowDivider()
@@ -280,7 +288,7 @@ struct SettingsView: View {
                 Picker("", selection: $model.config.prompterStyle) {
                     Text("Notch bar (while recording)").tag("notch")
                     Text("Floating panel").tag("panel")
-                }.labelsHidden().frame(width: Self.field)
+                }.labelsHidden().frame(width: Self.field, alignment: .trailing)
             }
             RowDivider()
             SettingsRow(label: "Hidden from screen sharing", marked: true) { hiddenState }
@@ -336,7 +344,7 @@ struct SettingsView: View {
             SettingsRow(label: "Spoken languages") {
                 Picker("", selection: $model.config.language) {
                     Text("Auto (mixed languages)").tag("auto"); Text("Indonesian").tag("id"); Text("English").tag("en")
-                }.labelsHidden().frame(width: Self.field)
+                }.labelsHidden().frame(width: Self.field, alignment: .trailing)
             }
             if model.config.language == "auto" {
                 RowDivider()
@@ -362,14 +370,14 @@ struct SettingsView: View {
                 Picker("", selection: $model.config.asrModel) {
                     Text("Large v3 turbo (best, 574 MB)").tag("ggml-large-v3-turbo-q5_0.bin")
                     Text("Small (faster, 190 MB)").tag("ggml-small-q5_1.bin")
-                }.labelsHidden().frame(width: Self.field)
+                }.labelsHidden().frame(width: Self.field, alignment: .trailing)
             }
             RowDivider()
             SettingsRow(label: "Live model (captions + prompter)") {
                 Picker("", selection: $model.config.liveAsrModel) {
                     Text("Small (fast, 8 GB Macs)").tag("ggml-small-q5_1.bin")
                     Text("Same as after the meeting (slower)").tag("")
-                }.labelsHidden().frame(width: Self.field)
+                }.labelsHidden().frame(width: Self.field, alignment: .trailing)
             }
             RowDivider()
             SettingsRow(label: "Show rough text while people speak") {
