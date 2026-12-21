@@ -172,7 +172,15 @@ extension HushGlyph {
 }
 
 /// Menu bar image: one-color template when idle, red dot while recording.
+/// The recording image cannot be a template (a template is tinted in one color, so the dot would lose its red).
+/// Its bars take the menu bar's own color instead: the drawing handler runs again for each appearance it is drawn in,
+/// so they are black on a light menu bar and white on a dark one. Only the dot is red (`Theme.rec`).
 enum MenuBarGlyph {
+    /// The bar color for the appearance being drawn (the status button's, not the app's: the app forces light).
+    static func barColor(_ appearance: NSAppearance) -> NSColor {
+        appearance.bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark]).map { $0 == .darkAqua || $0 == .vibrantDark } == true ? .white : .black
+    }
+
     static func image(recording: Bool) -> NSImage {
         let size = NSSize(width: 20, height: 18)
         let img = NSImage(size: size, flipped: true) { rect in
@@ -182,11 +190,13 @@ enum MenuBarGlyph {
                 let r = NSRect(x: ox + x * s, y: oy + y * s, width: w * s, height: h * s)
                 return NSBezierPath(roundedRect: r, xRadius: min(r.width, r.height) / 2, yRadius: min(r.width, r.height) / 2)
             }
-            NSColor.black.setFill()
+            // Idle: black, and macOS tints the template. Recording: the menu bar's color, drawn as it is.
+            let bars = recording ? barColor(NSAppearance.currentDrawing()) : .black
+            bars.setFill()
             rr(24, 58, 42, 172).fill(); rr(107, 4, 43, 280).fill(); rr(190, 80, 43, 126).fill()
-            NSColor.black.withAlphaComponent(0.45).setFill(); rr(3, 121, 165, 42).fill()
+            bars.withAlphaComponent(0.45).setFill(); rr(3, 121, 165, 42).fill()
             let r: CGFloat = recording ? 34 : 23
-            (recording ? NSColor(Theme.rec) : NSColor.black).setFill()
+            (recording ? NSColor(Theme.rec) : bars).setFill()
             NSBezierPath(ovalIn: NSRect(x: ox + (290 - r) * s, y: oy + (143 - r) * s, width: 2 * r * s, height: 2 * r * s)).fill()
             return true
         }

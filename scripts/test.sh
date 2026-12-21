@@ -13,10 +13,12 @@ build/hush-tests
 
 [ "${1:-}" = "--unit" ] && exit 0
 
-if ! build/Hush.app/Contents/MacOS/hush-cli doctor >/dev/null 2>&1; then
+# Fake Keychain: doctor only needs the engines; reading the real AI key would stop at a macOS Keychain prompt.
+if ! HUSH_QA_FAKE_KEYCHAIN=1 build/Hush.app/Contents/MacOS/hush-cli --qa doctor >/dev/null 2>&1; then
   echo "==> e2e skipped: engines/models missing (run: hush setup)"; exit 0
 fi
-if [ ! -f tests/fixtures/meeting1.wav ]; then
+# The audio and its timings (.ref.tsv) are made together and are not committed, so a run leaves git status clean.
+if [ ! -f tests/fixtures/meeting1.wav ] || [ ! -f tests/fixtures/meeting1.ref.tsv ]; then
   if say -v '?' | grep -q '^Damayanti' && say -v '?' | grep -q '^Daniel'; then
     echo "==> generating the fixture audio with macOS voices (not committed: redistribution rights of system-voice audio unverified)"
     (cd tests/fixtures && ./make_meeting.sh meeting1.tsv Damayanti Daniel)

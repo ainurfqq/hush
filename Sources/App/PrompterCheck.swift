@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import ScreenCaptureKit
 
 /// Self-test: "Is the prompter hidden from screen capture on THIS Mac?"
@@ -13,6 +14,10 @@ enum PrompterCheck {
             guard valid else { return String(format: "Check inconclusive: the control capture did not differ from the background (%.1f). Try again on a still screen.", control) }
             return hidden ? String(format: "Hidden ✓  ScreenCaptureKit did not see the prompter (difference %.1f vs noise %.1f; control %.1f).", shown, noise, control)
                           : String(format: "VISIBLE ✗  ScreenCaptureKit captured the prompter (difference %.1f vs noise %.1f). Share a single window, not the whole screen.", shown, noise)
+        }
+        /// The capture numbers, shown behind "Details" in Settings.
+        var details: String {
+            String(format: "ScreenCaptureKit test pictures: prompter area %.1f, background noise %.1f, visible control %.1f (mean pixel difference, 0–255).", shown, noise, control)
         }
     }
 
@@ -87,5 +92,91 @@ enum PrompterCheck {
             acc += abs(Int(p[i]) - Int(q[i])) + abs(Int(p[i + 1]) - Int(q[i + 1])) + abs(Int(p[i + 2]) - Int(q[i + 2]))
         }
         return Double(acc) / Double(w * h * 3)
+    }
+}
+
+// MARK: the check in Settings and the menu bar (Cape row "Prompter, screen-share check")
+
+/// Settings → Prompter → "Hidden from screen sharing": the title, one plain line, and "Details" with the capture numbers.
+struct ShareCheckLabel: View {
+    @EnvironmentObject var model: AppModel
+    @StateObject private var open = ToggleBox()
+    var body: some View {
+        let c = model.shareCheck
+        VStack(alignment: .leading, spacing: Theme.Space.s3) {
+            Text(ShareCheck.title).font(Theme.ui(Theme.TextSize.bodyS)).foregroundStyle(Theme.ink)
+            // One text with "Details" inline, so the link stays at the end of the sentence when it wraps.
+            Text(line(c)).font(Theme.ui(Theme.TextSize.small)).fixedSize(horizontal: false, vertical: true)
+                .environment(\.openURL, OpenURLAction { _ in open.on.toggle(); return .handled })
+            if open.on, let d = model.hiddenDetails {
+                Text(d).font(Theme.ui(Theme.TextSize.caption)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+extension ShareCheckLabel {
+    func line(_ c: ShareCheck) -> AttributedString {
+        var s = AttributedString(c.detail); s.foregroundColor = Theme.ink3
+        guard model.hiddenDetails != nil, c != .checking, c != .needsPermission else { return s }
+        var link = AttributedString("Details"); link.link = URL(string: "hush-settings:share-check-details"); link.foregroundColor = Theme.indigo
+        return s + AttributedString(" ") + link
+    }
+}
+
+/// The right side of that row: spinner, dated chip, and the one action.
+struct ShareCheckActions: View {
+    @EnvironmentObject var model: AppModel
+    var body: some View {
+        let c = model.shareCheck
+        HStack(spacing: Theme.Space.s10) {
+            if c == .checking { ProgressView().controlSize(.small) }
+            if let chip = c.chip { ShareCheckChip(check: c, text: chip) }
+            if let a = c.action {
+                switch c {
+                case .hidden, .visible:
+                    Button(a) { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(Theme.ui(Theme.TextSize.bodyS))
+                case .needsPermission:
+                    Button(a) { model.openScreenRecordingSettings() }.buttonStyle(OutlineButton())
+                default:
+                    Button(a) { model.checkPrompterHidden() }.buttonStyle(OutlineButton())
+                }
+            }
+        }
+    }
+}
+
+/// "Hidden · 15 Dec" green, "Visible · 15 Dec" red, "Not sure" amber.
+struct ShareCheckChip: View {
+    let check: ShareCheck
+    let text: String
+    var body: some View {
+        switch check {
+        case .hidden: Pill(text: text, fg: Theme.ok, bg: Theme.okSoft)
+        case .visible: Pill(text: text, fg: Theme.rec, bg: Theme.rec.opacity(0.1))
+        default: Pill(text: text, fg: Theme.warningTitle, bg: Theme.warningBg).overlay(Capsule().stroke(Theme.warningLine))
+        }
+    }
+}
+
+/// The menu bar popover line under "Prompter": a short status with the same words as Settings.
+struct ShareCheckMenuLine: View {
+    @EnvironmentObject var model: AppModel
+    var body: some View {
+        let c = model.shareCheck
+        let line = c.menuLine
+        let color: Color = { switch c { case .hidden: return Theme.ok; case .visible: return Theme.rec; default: return Theme.ink3 } }()
+        // One text with the link inline, so a wrap keeps the link after the status.
+        let text: AttributedString = {
+            var s = AttributedString(line.text); s.foregroundColor = color
+            guard let l = line.link else { return s }
+            var link = AttributedString(l); link.link = URL(string: "hush-menu:share-check"); link.foregroundColor = Theme.indigo
+            return s + link
+        }()
+        Text(text).font(Theme.ui(Theme.TextSize.small)).fixedSize(horizontal: false, vertical: true)
+            .environment(\.openURL, OpenURLAction { _ in
+                if c == .needsPermission { model.openScreenRecordingSettings() } else { model.checkPrompterHidden() }
+                return .handled
+            })
     }
 }

@@ -26,6 +26,8 @@
 	<true/>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>Hush records the call audio (Zoom, Meet, Teams…) to transcribe the other people locally. Nothing is uploaded.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Hush reads who is invited to your meetings to suggest speaker names. Only when you turn this on in Settings.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>MIT License</string>
 	<key>NSMicrophoneUsageDescription</key>

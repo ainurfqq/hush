@@ -20,11 +20,11 @@ struct HushApp: App {
             .defaultSize(width: 640, height: 780)
         Window("Welcome to Hush", id: "setup") { OnboardingView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
-        Window("Free AI with ChatGPT", id: "codex") { CodexGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
+        Window("ChatGPT, free account", id: "codex") { CodexGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
-        Window("Free AI with Google Gemini", id: "gemini") { GeminiGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
+        Window("Google Gemini, free key", id: "gemini") { GeminiGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
-        Window("Free AI on this Mac", id: "ollama") { OllamaGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
+        Window("Only on this Mac", id: "ollama") { OllamaGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
         Window("Hush Settings", id: "settings") { SettingsView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
@@ -67,15 +67,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         TestHooks.run(Self.model, CommandLine.arguments)
     }
 
-    /// Quitting mid-meeting or while notes are made would stop that work: ask first.
+    /// Quitting mid-meeting, with notes typed before Start, or while notes are made would stop or lose that: ask first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let m = Self.model
-        guard m.isRecording || !m.busy.isEmpty else { return .terminateNow }
+        guard let t = QuitConfirm.text(recording: m.isRecording, writingNotes: !m.busy.isEmpty, typedNotes: m.liveNotes) else { return .terminateNow }
         let a = NSAlert()
-        a.messageText = m.isRecording ? "Hush is recording a meeting." : "Hush is still writing your notes."
-        a.informativeText = m.isRecording ? "If you quit now, the recording stops. Hush finishes the notes the next time it opens."
-                                          : "If you quit now, Hush finishes the notes the next time it opens."
-        a.addButton(withTitle: "Keep Hush open"); a.addButton(withTitle: "Quit")
+        a.messageText = t.title
+        a.informativeText = t.info
+        QuitConfirm.buttons.forEach { a.addButton(withTitle: $0) }
         NSApp.activate(ignoringOtherApps: true)
         return a.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
     }
@@ -111,6 +110,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 ///   HUSH_QA_NOTCH_OPEN=1                    the notch bar opens in its hover view without a pointer
 ///   HUSH_QA_NOTCH_SNAPSHOT=<folder>         the notch bar saves its own drawing there every second (notch-<n>.png)
 ///   HUSH_LIVE_PARTIALS=0|1                  overrides the "rough text while people speak" setting
+///   HUSH_QA_FAKE_KEYCHAIN=1                 API keys live in memory, never the real Keychain (also hush-cli --qa);
+///   HUSH_QA_FAKE_KEYS=gemini,anthropic        seeds dummy keys. hush.log gets KEYCHAIN_FAKE / KEYCHAIN_REAL lines
+///   HUSH_QA_FAKE_CALENDAR=1                 Calendar access is "allowed" and returns fixed fake events; EventKit is never called
+///   HUSH_QA_ERROR=mic|disk|start|notes|summary|import   the menu bar shows that error banner (with --open menupreview)
+///   HUSH_QA_SNAPSHOT=<folder>              every visible window (alerts too) saves its own drawing there each second
+///                                           (<title>.png, alert.png): screenshots without Screen Recording permission
+///   HUSH_QA_SETTINGS_SCROLL=prompter|transcription|consent, HUSH_QA_SETTINGS_OPEN=advanced|choose   Settings opens scrolled, expanded, or on the AI cards
+///   --qa --confirm-delete <meeting id>      show the delete confirmation; prints DELETE_CONFIRM deleted|kept
+///   --qa --quit-alert recording|notes|typed ask to quit while recording, writing notes, or with notes typed before Start
+///   HUSH_QA_MENU=<states>, HUSH_QA_MENU_SNAPSHOT=<folder>  menu bar popover states and pictures (MenuQA, MenuView.swift)
+///   HUSH_QA_SEARCH, HUSH_QA_BUSY, HUSH_QA_CLOCK   Library search text, busy rows, and the home's clock (LibraryQA, LibraryView.swift)
+///   HUSH_QA_LIVE=<state>, HUSH_QA_USER=<name>   Live window states for screenshots (LiveQA, LiveWindow.swift)
+///   HUSH_QA_SETUP=<states>, HUSH_QA_SETUP_SNAPSHOT=<file>  first-run and AI guide states and pictures (OnboardingQA, Onboarding.swift)
+///   HUSH_QA_NOTCH, HUSH_QA_PROMPTER, HUSH_QA_SHARECHECK, HUSH_QA_PEOPLE  notch, prompter and screen-share check states (PrompterQA, Prompter.swift)
 ///   (the HUSH_* values are read only with --qa; a dropped live final logs its text only with --qa)
 /// Flags that work without --qa:
 ///   --show-prompter <seconds> "<text>"      show the prompter with text, then quit
@@ -129,7 +142,33 @@ enum TestHooks {
         if QA.on, argv.contains("--mic-status") {   // QA: reads the mic permission without asking for it
             print("MIC_STATUS \(AVCaptureDevice.authorizationStatus(for: .audio).rawValue) (3 = authorized, 0 = not asked yet)"); fflush(stdout); exit(0)
         }
+        if let kind = QA.env("HUSH_QA_ERROR") { m.lastError = demoError(kind) }
+        if let dir = QA.env("HUSH_QA_SNAPSHOT") { snapshotWindows(to: URL(fileURLWithPath: dir)) }
+        if QA.on, let i = argv.firstIndex(of: "--confirm-delete"), i + 1 < argv.count {
+            let id = argv[i + 1]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                guard let mt = m.meetings.first(where: { $0.id == id }) else { print("DELETE_CONFIRM no meeting \(id)"); fflush(stdout); return }
+                print("DELETE_CONFIRM \(m.confirmDelete(mt) ? "deleted" : "kept")"); fflush(stdout)
+            }
+        }
+        if QA.on, let i = argv.firstIndex(of: "--quit-alert"), i + 1 < argv.count {
+            switch argv[i + 1] {
+            case "notes": m.busy["qa"] = "Summarizing…"
+            case "typed": m.liveNotes = "Ask Daniel: TikTok split, approval flow"
+            default: m.isRecording = true
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                let quit = NSApp.delegate?.applicationShouldTerminate?(NSApp) == .terminateNow
+                print("QUIT_ALERT \(quit ? "quit" : "kept open")"); fflush(stdout)
+                m.isRecording = false; m.busy["qa"] = nil; m.liveNotes = ""
+            }
+        }
         if argv.contains("--check-updates") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { Updater.shared.checkNow() } }   // QA: Sparkle flow
+        MenuQA.run(m)
+        LibraryQA.run(m)
+        OnboardingQA.run(m)
+        LiveQA.run(m)
+        PrompterQA.run(m)
         if argv.contains("--demo") { demo(m); if argv.contains("--prompter") { m.showPrompter() } }
         if let i = argv.firstIndex(of: "--notch"), i + 1 < argv.count {     // QA: --notch collapsed|hover|question
             demo(m); m.isRecording = true; m.elapsed = 768; m.sysLevel = 0.06
@@ -207,12 +246,38 @@ enum TestHooks {
         m.prompterStatus = "Answered in 5.0 s · claude-cli"
     }
 
+    /// QA: one sample of each error banner in the Cape row "Alerts and errors".
+    static func demoError(_ kind: String) -> ErrorNote {
+        let id = Store.all().first?.id ?? "qa"
+        switch kind {
+        case "mic": return .micOff
+        case "disk": return .diskFull(meetingID: id)
+        case "start": return .startFailed(HushError.missing("whisper-server not found"))
+        case "notes": return .notesFailed(HushError.missing("ASR model at models/ggml-large-v3-turbo-q5_0.bin"), title: "Campaign kickoff", meetingID: id)
+        case "summary": return .summaryFailed(provider: .claudeCLI, raw: "AI provider error: claude exit 1: Not logged in · Please run /login", meetingID: id)
+        default: return .importFailed(file: "Rapat Q4.m4a", HushError.badAudio("cannot convert Rapat Q4.m4a"))
+        }
+    }
+
+    /// QA: draws each visible window into a PNG every second, in the modal run loop too (alerts).
+    static func snapshotWindows(to dir: URL) {
+        let t = Timer(timeInterval: 1, repeats: true) { _ in
+            for w in NSApp.windows where w.isVisible && w.frame.width > 120 {
+                guard let v = w.contentView?.superview ?? w.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { continue }
+                v.cacheDisplay(in: v.bounds, to: rep)
+                let name = w.title.isEmpty ? (w.className.contains("Panel") ? "alert" : "window-\(w.windowNumber)") : w.title
+                try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent(name + ".png"))
+            }
+        }
+        RunLoop.main.add(t, forMode: .common)
+    }
+
     static func waitIdle(_ m: AppModel) {
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { t in
             if m.busy.isEmpty {
                 t.invalidate()
                 if let latest = Store.all().first { print("MEETING \(Store.folder(latest.id).path)") }
-                if let e = m.lastError { print("ERROR \(e)") }
+                if let e = m.lastError { print("ERROR \(e.details ?? e.title)") }
                 fflush(stdout); exit(0)
             }
         }

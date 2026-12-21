@@ -1,14 +1,26 @@
 import Foundation
 
 public enum Summarizer {
-    public static let system = """
+    /// `language`: the line from `NotesLanguage.rule`.
+    public static func system(language: String) -> String { """
     You turn meeting transcripts into notes. The transcript may mix Indonesian and English. \
-    Write the summary in the main language of the meeting. Use only facts said in the transcript; never invent \
+    \(language) Use only facts said in the transcript; never invent \
     owners, dates or numbers. If a due date is relative ("hari Jumat", "by Wednesday"), keep the words as said. \
+    Use the speaker names exactly as the transcript gives them. Each transcript line starts with its time, [mm:ss]: \
+    for every point, copy the time of the line where it was said into "at", or null if no single line says it. \
     Reply with ONLY one JSON object, no markdown fences, with exactly these keys:
-    {"title": "short meeting title", "summary": "3-6 sentences", "decisions": ["..."], \
-    "action_items": [{"owner": "name or null", "task": "...", "due": "as said, or null"}], "open_questions": ["..."]}
-    """
+    {"title": "short meeting title", "tldr": [{"text": "one short point, most important first", "at": "mm:ss"}], \
+    "decisions": [{"text": "...", "at": "mm:ss"}], \
+    "action_items": [{"owner": "name or null", "task": "...", "due": "as said, or null", "at": "mm:ss"}], \
+    "open_questions": [{"text": "...", "at": "mm:ss"}]}
+    Give 2-5 tldr points.
+    """ }
+
+    static let aiFailedPrefix = "local rules (AI failed: "
+    /// The AI's error text when the summary fell back to local rules, else nil.
+    public static func aiFailure(_ s: MeetingSummary) -> String? {
+        s.provider.hasPrefix(aiFailedPrefix) ? String(s.provider.dropFirst(aiFailedPrefix.count).dropLast()) : nil
+    }
 
     public static let cutMarker = "[... middle of the meeting left out: transcript too long ...]"
     public static let cutNote = "Note: this meeting was too long to summarize in full. Part of the middle was not summarized."
@@ -26,7 +38,8 @@ public enum Summarizer {
     }
 
     /// AI summary when a provider is set, otherwise (or on failure, if `fallback`) local rules.
-    public static func summarize(_ m: Meeting, provider: AIProvider?, fallback: Bool = true) throws -> (MeetingSummary, String?) {
+    /// `notesLanguage`: the Notes language setting ("follow", "id", "en").
+    public static func summarize(_ m: Meeting, provider: AIProvider?, notesLanguage: String = "follow", fallback: Bool = true) throws -> (MeetingSummary, String?) {
         if let p = provider {
             do {
                 var prompt = "Meeting: \(m.title)\nSpeakers: \(m.speakers.map(m.displayName).joined(separator: ", "))\n\n"
@@ -35,7 +48,8 @@ public enum Summarizer {
                 }
                 let text = transcriptText(m)
                 prompt += "Transcript:\n\(text)"
-                let raw = try p.complete(system: system, user: prompt, fast: false)
+                let rule = NotesLanguage.rule(notesLanguage, spoken: m.segments.compactMap(\.language))
+                let raw = try p.complete(system: system(language: rule), user: prompt, fast: false)
                 if var s = parse(raw, provider: p.name) {
                     s.actionItems = s.actionItems.filter { !$0.task.isEmpty }
                     if text.contains(cutMarker) { s.summary += "\n\n" + cutNote }
@@ -46,7 +60,7 @@ public enum Summarizer {
                 if !fallback { throw error }
                 Log.write("summary via \(p.name) failed, using local rules: \(error)")
                 var s = Rules.summarize(m)
-                s.provider = "local rules (AI failed: \(error))"
+                s.provider = aiFailedPrefix + "\(error))"
                 return (s, nil)
             }
         }
@@ -58,14 +72,28 @@ public enum Summarizer {
         return (try? JSONSerialization.jsonObject(with: Data(raw[a...b].utf8))) as? [String: Any]
     }
 
+    /// Reads the model reply. Takes the structured shape (tldr, points as {"text", "at"}) and the older one
+    /// (a "summary" string, points as plain strings); a missing or unreadable "at" just gives no time.
     public static func parse(_ raw: String, provider: String) -> MeetingSummary? {
         guard let j = jsonObject(raw) else { return nil }
-        func strs(_ k: String) -> [String] { (j[k] as? [Any])?.compactMap { $0 as? String } ?? [] }
-        let items: [ActionItem] = ((j["action_items"] as? [[String: Any]]) ?? []).map {
-            ActionItem(owner: nonEmpty($0["owner"] as? String), task: ($0["task"] as? String) ?? "", due: nonEmpty($0["due"] as? String))
+        var times: [String: Double] = [:]
+        func points(_ k: String) -> [String] {
+            ((j[k] as? [Any]) ?? []).compactMap { v -> String? in
+                if let s = nonEmpty(v as? String) { return s }
+                guard let o = v as? [String: Any], let t = nonEmpty(o["text"] as? String) else { return nil }
+                if let at = Stamp.seconds(o["at"]) { times[t] = at }
+                return t
+            }
         }
-        return MeetingSummary(summary: (j["summary"] as? String) ?? "", decisions: strs("decisions"), actionItems: items,
-                              openQuestions: strs("open_questions"), provider: provider)
+        let items: [ActionItem] = ((j["action_items"] as? [[String: Any]]) ?? []).map {
+            ActionItem(owner: nonEmpty($0["owner"] as? String), task: ($0["task"] as? String) ?? "", due: nonEmpty($0["due"] as? String),
+                       at: Stamp.seconds($0["at"]))
+        }
+        let tldr = points("tldr")
+        let decisions = points("decisions"), questions = points("open_questions")
+        let summary = nonEmpty(j["summary"] as? String) ?? tldr.joined(separator: " ")
+        return MeetingSummary(summary: summary, decisions: decisions, actionItems: items, openQuestions: questions, provider: provider,
+                              tldr: tldr.isEmpty ? nil : tldr, times: times.isEmpty ? nil : times)
     }
 
     static func parseTitle(_ raw: String) -> String? { nonEmpty(jsonObject(raw)?["title"] as? String) }
@@ -109,7 +137,7 @@ public enum Rules {
                     let tail = sentence[r.lowerBound...]
                     return String(tail.prefix(40)).trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
                 }.first
-                out.append(ActionItem(owner: owner, task: sentence.trimmingCharacters(in: .whitespaces), due: due))
+                out.append(ActionItem(owner: owner, task: sentence.trimmingCharacters(in: .whitespaces), due: due, at: s.start))
             }
         }
         return out
@@ -125,7 +153,10 @@ public enum Rules {
         let text = "\(formatTime(m.duration)) meeting with \(who). \(m.segments.count) turns" +
             (langs.isEmpty ? "." : ", languages: " + langs.sorted { $0.value > $1.value }.map(\.key).joined(separator: ", ") + ".") +
             " Set an AI provider in Settings for a written summary."
-        return MeetingSummary(summary: text, decisions: decisions(m), actionItems: actionItems(m), openQuestions: [], provider: "local rules")
+        var times: [String: Double] = [:]
+        for s in m.segments { for d in sentences(s.text) where decisionCues.contains(where: { d.lowercased().contains($0) }) && times[d] == nil { times[d] = s.start } }
+        return MeetingSummary(summary: text, decisions: decisions(m), actionItems: actionItems(m), openQuestions: [], provider: "local rules",
+                              times: times.isEmpty ? nil : times)
     }
 
     static func sentences(_ t: String) -> [String] {
@@ -163,23 +194,26 @@ public enum QuestionDetector {
 
 /// "What did I miss?" and "Ask anything" during a live meeting.
 public enum LiveHelp {
-    public static let catchUpSystem = """
+    /// `language`: the line from `NotesLanguage.rule`.
+    public static func catchUpSystem(language: String) -> String { """
     You help someone who lost focus for a moment in a meeting. From the recent transcript, write at most 4 short bullet \
-    points: decisions, numbers, questions aimed at them, and new tasks with owner and date. Use the meeting's main \
-    language. Facts from the transcript only. Start each line with "- ". No intro.
-    """
-    public static let askSystem = """
-    Answer a question about an ongoing meeting using only the transcript given. At most 3 short sentences, in the \
-    language of the question. If the transcript does not say, answer that it was not said.
-    """
+    points: decisions, numbers, questions aimed at them, and new tasks with owner and date. \(language) \
+    Facts from the transcript only. Start each line with "- ". No intro.
+    """ }
+    /// `language` is the notes-language rule (`NotesLanguage.rule`): answers use the same one language as the catch-up.
+    public static func askSystem(language: String) -> String { """
+    Answer a question about an ongoing meeting using only the transcript given. At most 3 short sentences. \(language) \
+    If the transcript does not say, answer that it was not said.
+    """ }
 }
 
 /// Short answers for the prompter.
 public enum Answerer {
-    public static func system(userName: String) -> String {
+    /// `language`: the line from `NotesLanguage.rule`.
+    public static func system(userName: String, language: String) -> String {
         """
         You are a discreet meeting prompter for \(userName.isEmpty ? "the user" : userName). Someone in the meeting just asked \
-        a question. Draft what the user could say next. Rules: answer in the language of the question; at most 60 words; \
+        a question. Draft what the user could say next. \(language) Rules: at most 60 words; \
         start with the direct answer; then 1-3 short bullet points the user can glance at; use facts from the context and \
         transcript only, and if the answer is not in them, give a safe, honest way to respond (for example, offer to follow up). \
         No preamble, no markdown headers.

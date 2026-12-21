@@ -247,6 +247,91 @@ test("Summarizer.parse accepts fenced JSON and nulls") {
     expect(Summarizer.parse("no json here", provider: "t") == nil, "garbage → nil")
 }
 
+test("Summarizer.parse reads the structured summary: tldr, points with times, task times") {
+    let raw = """
+    {"title":"Kickoff","tldr":[{"text":"Launch 5 Januari.","at":"03:12"},{"text":"Budget Rp45 juta.","at":"1:02:04"},"Plain point."],
+     "decisions":[{"text":"Tanggal tetap.","at":"21:15"},{"text":"No time.","at":null}],
+     "action_items":[{"owner":"Rina","task":"Kirim proposal","due":"Fri 19 Dec","at":"18:22"},{"owner":null,"task":"Finalisasi","due":null,"at":"soon"}],
+     "open_questions":[{"text":"Siapa approve?","at":"30:05"}]}
+    """
+    guard let s = Summarizer.parse(raw, provider: "t") else { expect(false, "parsed"); return }
+    expect(s.tldr == ["Launch 5 Januari.", "Budget Rp45 juta.", "Plain point."], "tldr: \(String(describing: s.tldr))")
+    expect(s.summary == "Launch 5 Januari. Budget Rp45 juta. Plain point.", "summary still filled for export/search: \(s.summary)")
+    expect(s.time(of: "Launch 5 Januari.") == 192 && s.time(of: "Budget Rp45 juta.") == 3724, "mm:ss and h:mm:ss")
+    expect(s.time(of: "Plain point.") == nil && s.time(of: "No time.") == nil, "plain string and null → no time")
+    expect(s.decisions == ["Tanggal tetap.", "No time."] && s.time(of: "Tanggal tetap.") == 1275, "decisions")
+    expect(s.actionItems[0].at == 1102 && s.actionItems[1].at == nil && s.actionItems[1].owner == nil, "task times; garbage → nil")
+    expect(s.openQuestions == ["Siapa approve?"] && s.time(of: "Siapa approve?") == 1805, "questions")
+}
+
+test("An old meeting.json (one summary paragraph, no times) still loads and shows as before") {
+    let json = """
+    {"id":"old","title":"Old","createdAt":"2026-11-01T10:00:00Z","duration":60,"source":"live","audioFiles":[],"speakerNames":{},
+     "segments":[],"status":"ready","summary":{"summary":"One paragraph.","decisions":["D"],"actionItems":[{"owner":"Rina","task":"T","due":null,"done":false}],
+     "openQuestions":["Q"],"provider":"rules","createdAt":"2026-11-01T10:00:00Z"}}
+    """
+    let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601
+    let m = try d.decode(Meeting.self, from: Data(json.utf8))
+    expect(m.summary?.tldr == nil && m.summary?.times == nil && m.summary?.actionItems.first?.at == nil, "new fields absent → nil")
+    expect(m.summary?.summary == "One paragraph." && m.summary?.time(of: "D") == nil, "old paragraph kept")
+    let md = Markdown.summary(m)
+    expect(md.contains("One paragraph.") && md.contains("- D\n") && !md.contains("TL;DR"), "old export unchanged: \(md)")
+    // and a new summary exports TL;DR bullets with their times
+    var n = m; n.summary = Summarizer.parse("{\"tldr\":[{\"text\":\"P\",\"at\":\"03:12\"}],\"decisions\":[],\"action_items\":[],\"open_questions\":[]}", provider: "t")
+    expect(Markdown.summary(n).contains("## TL;DR\n- P [03:12]\n"), Markdown.summary(n))
+}
+
+test("Stamp: times and the transcript line they open") {
+    expect(Stamp.seconds("03:12") == 192 && Stamp.seconds("[12:04]") == 724 && Stamp.seconds("1:00:00") == 3600, "formats")
+    expect(Stamp.seconds(nil) == nil && Stamp.seconds("") == nil && Stamp.seconds("12") == nil && Stamp.seconds("3:75") == nil && Stamp.seconds("a:b") == nil, "garbage")
+    expect(Stamp.seconds(90) == 90 && Stamp.seconds(-1) == nil, "numbers")
+    expect(Stamp.seconds("999999999999999999:00") == nil && Stamp.seconds("153722867280912930:07") == nil, "huge times: nil, no overflow trap")
+    expect(Stamp.seconds(1e300) == nil && Stamp.seconds(Double.nan) == nil && Stamp.seconds(Int.max) == nil && Stamp.seconds("100:00:00") == 360000, "caps")
+    let segs = [Segment(start: 10, end: 20, speaker: "me", text: "a"), Segment(start: 20, end: 30, speaker: "spk1", text: "b"), Segment(start: 40, end: 50, speaker: "me", text: "c")]
+    expect(Stamp.segmentIndex(segs, at: 2) == 0, "before the first line → first")
+    expect(Stamp.segmentIndex(segs, at: 25) == 1 && Stamp.segmentIndex(segs, at: 40) == 2, "the line that holds it")
+    expect(Stamp.segmentIndex(segs, at: 999) == 2, "after the last → last")
+    expect(Stamp.segmentIndex([], at: 5) == nil, "no transcript")
+}
+
+test("Local rules give tasks and decisions a time") {
+    let s = Rules.summarize(sampleMeeting())
+    expect(s.actionItems.first?.at == 9, "task said in the turn at 0:09")
+    expect(s.decisions.first.flatMap { s.time(of: $0) } == 15, "decision at 0:15")
+}
+
+test("Calendar names: you, the only other guest, or a guess to check") {
+    let one = CalendarNames.suggest(speakers: ["me", "spk1"], attendees: ["Daniel Hart"], me: "Rina Wijaya")
+    expect(one["me"]?.name == "Rina" && one["me"]?.certain == true, "me → your name")
+    expect(one["spk1"] == CalendarNames.Suggestion(name: "Daniel", certain: true, note: "The only other guest"), "one guest, one voice: certain")
+    let many = CalendarNames.suggest(speakers: ["me", "spk1", "spk2"], attendees: ["Sari Putri", "budi@x.com", "Daniel Hart"], me: "")
+    expect(many["me"] == nil, "no name in Settings → Me stays")
+    expect(many["spk1"]?.name == "Sari" && many["spk2"]?.name == "budi" && many["spk1"]?.certain == false, "more guests: a guess")
+    expect(CalendarNames.suggest(speakers: ["spk1", "spk2"], attendees: [], me: "Rina").isEmpty, "no guests, no me → nothing")
+    let withMe = CalendarNames.suggest(speakers: ["me", "spk1"], attendees: ["Rina Wijaya", "Daniel Hart"], me: "Rina Wijaya")
+    expect(withMe["spk1"]?.name == "Daniel" && withMe["spk1"]?.certain == true, "you on the guest list are skipped: \(String(describing: withMe["spk1"]))")
+    expect(CalendarNames.fromCalendar(speaker: "me", name: "Rina", attendees: ["Daniel Hart"], me: "Rina W"), "you on me: mark")
+    expect(CalendarNames.fromCalendar(speaker: "spk1", name: "Daniel", attendees: ["Daniel Hart"], me: "Rina W"), "guest on a voice: mark")
+    expect(!CalendarNames.fromCalendar(speaker: "spk2", name: "Rina", attendees: ["Rina W", "Daniel Hart"], me: "Rina W"), "your name on another voice: no mark")
+    expect(!CalendarNames.fromCalendar(speaker: "spk1", name: "Ayu", attendees: ["Daniel Hart"], me: ""), "typed name: no mark")
+}
+
+test("Meeting page texts: steps, failure, notes language, WhatsApp, live captions") {
+    func p(_ busy: String) -> NotesProgress { NotesProgress.pick(busy: ["x": busy], order: ["x"])! }
+    expect(DetailText.step(p("Starting…")).index == 0 && DetailText.step(p("Finding speakers (5%)")).index == 0, "step 1")
+    expect(DetailText.step(p("Transcribing 2/5 (53%)")) == (1, 53), "step 2 with percent")
+    expect(DetailText.step(p("Summarizing…")).index == 2, "step 3")
+    expect(DetailText.failedBody("Engine error: whisper exited 1").hasPrefix("The speech engine did not start. Your recording is safe"), "engine")
+    expect(DetailText.failedBody("Missing: model").hasPrefix("A speech file is missing.") && DetailText.failedBody(nil).hasPrefix("Hush could not transcribe it."), "other errors")
+    expect(DetailText.notesLanguage("en", spoken: ["id"]) == "English" && DetailText.notesLanguage("follow", spoken: ["id", "en", "id"]) == "Indonesian", "language")
+    expect(DetailText.notesLanguage("follow", spoken: []) == nil, "unknown yet")
+    let wa = DetailText.whatsApp(title: "Kickoff", items: [ActionItem(owner: "Rina", task: "Kirim", due: "Jumat"), ActionItem(task: "Cek"), ActionItem(task: "Done", done: true)])
+    expect(wa == "*Kickoff*\n• Kirim — Rina, Jumat\n• Cek — no owner said", wa)
+    let live = "# Live log\n\n[00:05] Them: Budget kita 45 juta.\n[00:09] QUESTION caught: Berapa?\n[00:12] Me: Oke.\n[00:13] ANSWER after 1.2 s (x): hi\n[00:20] Room: Halo.\n[00:21] Them: \n"
+    expect(DetailText.captions(live) == [.init(time: "00:05", who: "Others", text: "Budget kita 45 juta."), .init(time: "00:12", who: "You", text: "Oke."),
+                                        .init(time: "00:20", who: "Room", text: "Halo.")], "\(DetailText.captions(live))")
+}
+
 test("Summarizer falls back to local rules when the provider fails") {
     struct Broken: AIProvider { var name = "broken"; func complete(system: String, user: String, fast: Bool) throws -> String { throw HushError.provider("down") } }
     let (s, _) = try Summarizer.summarize(sampleMeeting(), provider: Broken())
@@ -452,10 +537,28 @@ test("Anthropic provider: headers, body, text parsing, refusal handling (mock se
 }
 
 test("Keychain stores, reads and deletes a key; env override wins") {
-    let acct = "test-\(UUID().uuidString.prefix(6))"
-    Keychain.set(acct, "secret-1"); expect(Keychain.get(acct) == "secret-1", "stored")
-    Keychain.set(acct, ""); expect(Keychain.get(acct) == nil, "deleted")
+    // The fake store, so no test touches the real login Keychain.
+    let saved = Keychain.fake
+    Keychain.fake = [:]
+    Keychain.set("test-acct", "secret-1"); expect(Keychain.get("test-acct") == "secret-1", "stored")
+    Keychain.set("test-acct", ""); expect(Keychain.get("test-acct") == nil, "deleted")
+    Keychain.fake = saved
+    // Without the fake, the env override answers before the Keychain is asked.
     setenv("HUSH_ENVTEST_KEY", "from-env", 1); expect(Keychain.get("envtest") == "from-env", "env override")
+}
+
+test("Fake Keychain: only with --qa and HUSH_QA_FAKE_KEYCHAIN=1; seeds, sets and deletes in memory") {
+    expect(Keychain.fakeStore(qa: false, env: ["HUSH_QA_FAKE_KEYCHAIN": "1"]) == nil, "off without --qa")
+    expect(Keychain.fakeStore(qa: true, env: [:]) == nil, "off without the env switch")
+    expect(Keychain.fakeStore(qa: true, env: ["HUSH_QA_FAKE_KEYCHAIN": "1"]) == [:], "on, empty")
+    expect(Keychain.fakeStore(qa: true, env: ["HUSH_QA_FAKE_KEYCHAIN": "1", "HUSH_QA_FAKE_KEYS": "gemini, anthropic"])
+           == ["gemini": "qa-fake-gemini-key", "anthropic": "qa-fake-anthropic-key"], "seeded with dummy values")
+    let saved = Keychain.fake; defer { Keychain.fake = saved }
+    Keychain.fake = ["gemini": "g"]
+    expect(Keychain.get("gemini") == "g", "fake wins over the HUSH_GEMINI_KEY env override")
+    expect(Keychain.get("anthropic") == nil, "unseeded account is empty")
+    Keychain.set("anthropic", "a"); expect(Keychain.get("anthropic") == "a", "set in memory")
+    Keychain.set("anthropic", ""); expect(Keychain.get("anthropic") == nil, "\"\" deletes")
 }
 
 // MARK: MCP
@@ -600,6 +703,202 @@ test("Live partials setting: on by default, kept when off; QA values ignored wit
     expect(d.livePartials && !off.livePartials, "default \(d.livePartials), off \(off.livePartials)")
     setenv("HUSH_LIVE_PARTIALS", "0", 1); defer { unsetenv("HUSH_LIVE_PARTIALS") }
     expect(!QA.on && QA.env("HUSH_LIVE_PARTIALS") == nil, "QA.env must be nil without --qa")
+}
+
+test("Live window labels: Calendar names replace You and Them; subtitle names the notes language") {
+    let cal = ["Rina Wijaya", "Daniel Hart"]
+    expect(LiveLabels.speaker("me", userName: "", attendees: cal) == "You", "me without a name")
+    expect(LiveLabels.speaker("me", userName: "Rina Wijaya", attendees: cal) == "Rina", "me: first name")
+    expect(LiveLabels.speaker("them", userName: "Rina", attendees: cal) == "Daniel", "them: the one other attendee")
+    expect(LiveLabels.speaker("them", userName: "", attendees: cal) == "Them", "two others: no guess")
+    expect(LiveLabels.speaker("them", userName: "", attendees: []) == "Them", "no calendar")
+    expect(LiveLabels.speaker("room", userName: "Rina", attendees: ["Daniel"]) == "Room", "room stays Room")
+    expect(LiveLabels.people(["Rina", "Ayu Lestari", "Bimo"]) == "Rina, Ayu, Bimo", "three names")
+    expect(LiveLabels.notesLanguage("en", transcription: "id") == "English", "setting wins")
+    expect(LiveLabels.notesLanguage("follow", transcription: "id") == "Indonesian", "follow: transcription language")
+    expect(LiveLabels.notesLanguage("follow", transcription: "auto") == "the meeting's language", "follow + auto")
+    let s = LiveLabels.subtitle(call: true, attendees: ["Daniel Hart"], userName: "Rina", language: "Indonesian")
+    expect(s == "Rina and Daniel · notes in Indonesian · stay on this Mac", "user's name goes first: \(s)")
+    let twice = LiveLabels.subtitle(call: true, attendees: cal, userName: "Rina", language: "Indonesian")
+    expect(twice == s, "user already in the list: \(twice)")
+    let r = LiveLabels.subtitle(call: false, attendees: [], userName: "Rina", language: "English")
+    expect(r == "Everyone in the room · notes in English", r)
+    // Names when recording starts with the window open: the span around now finds the event that just began.
+    let day = Calendar.current.startOfDay(for: Date())
+    let span = LiveLabels.calendarSpan(now: day.addingTimeInterval(10 * 3600 + 5))
+    expect(CalendarService.bestOverlap(CalendarService.fakeEvents(now: day), start: span.from, end: span.to)?.title == "Campaign kickoff", "just started")
+}
+
+// MARK: settings: notes language, calendar, delete confirmation
+
+test("Notes language: each setting changes the summary, catch-up and prompter prompts; old files follow the meeting") {
+    let d = try! JSONDecoder().decode(Config.self, from: Data("{}".utf8))
+    expect(d.notesLanguage == "follow" && !d.calendarNames, "defaults: \(d.notesLanguage), calendar \(d.calendarNames)")
+    for (setting, want) in [("id", "Write everything in Indonesian."), ("en", "Write everything in English.")] {
+        let r = NotesLanguage.rule(setting, spoken: ["id", "en", "en"])
+        expect(r == want, "\(setting): \(r)")
+        for p in [Summarizer.system(language: r), LiveHelp.catchUpSystem(language: r), LiveHelp.askSystem(language: r), Answerer.system(userName: "Ainur", language: r)] {
+            expect(p.contains(want), "\(setting) missing in prompt")
+        }
+    }
+    expect(NotesLanguage.rule("follow", spoken: ["id", "en", "id"]).contains("Indonesian, the language spoken most"), "follow picks the most spoken")
+    expect(NotesLanguage.rule("follow").contains("spoken most in the transcript"), "follow without languages leaves it to the transcript")
+}
+
+test("Calendar: the fake needs --qa; the event that overlaps the recording most gives the attendees") {
+    expect(!CalendarService.fakeOn(qa: false, env: ["HUSH_QA_FAKE_CALENDAR": "1"]) && CalendarService.fakeOn(qa: true, env: ["HUSH_QA_FAKE_CALENDAR": "1"]), "fake switch")
+    let ev = CalendarService.fakeEvents(now: Date())
+    let kickoff = ev[0], day = Calendar.current.startOfDay(for: Date())
+    expect(CalendarService.bestOverlap(ev, start: kickoff.start.addingTimeInterval(600), end: kickoff.end.addingTimeInterval(900))?.title == "Campaign kickoff", "overlap")
+    expect(CalendarService.bestOverlap(ev, start: day.addingTimeInterval(3600), end: day.addingTimeInterval(7200)) == nil, "no overlap at 1-2 am")
+    expect(CalendarService(fake: true).upcoming(now: day).count == 3, "today and tomorrow")
+}
+
+test("Delete meeting asks first: only the \"Delete meeting\" button deletes; Cancel is the default") {
+    expect(DeleteConfirm.buttons.first == "Cancel", "Cancel first (the default)")
+    expect(!DeleteConfirm.shouldDelete(clicked: 0), "Cancel keeps it")
+    expect(DeleteConfirm.shouldDelete(clicked: 1), "Delete meeting deletes")
+    expect(!DeleteConfirm.shouldDelete(clicked: 2) && !DeleteConfirm.shouldDelete(clicked: -1000), "anything else keeps it")
+    expect(DeleteConfirm.message(title: "Campaign kickoff") == "Delete “Campaign kickoff”?", "title")
+    var m = sampleMeeting(); m.status = .ready
+    expect(DeleteConfirm.allowed(m, busy: false), "a finished meeting can be deleted")
+    expect(!DeleteConfirm.allowed(m, busy: true), "not while its notes are made")
+    m.status = .recording; expect(!DeleteConfirm.allowed(m, busy: false), "not while it records")
+}
+
+test("Quit asks first when it would stop a recording, lose typed notes, or stop notes being made") {
+    expect(QuitConfirm.text(recording: false, writingNotes: false, typedNotes: "") == nil, "nothing to lose: quit")
+    expect(QuitConfirm.text(recording: false, writingNotes: false, typedNotes: "  \n") == nil, "blank notes are nothing")
+    expect(QuitConfirm.text(recording: false, writingNotes: false, typedNotes: "Ask Daniel")?.title == "You have notes for your next meeting.", "typed notes before Start")
+    expect(QuitConfirm.text(recording: false, writingNotes: true, typedNotes: "Ask Daniel")?.title == "You have notes for your next meeting.", "typed notes win: they are the only thing lost")
+    expect(QuitConfirm.text(recording: true, writingNotes: true, typedNotes: "Ask Daniel")?.title == "Hush is recording a meeting.", "recording first (stopping saves its notes)")
+    expect(QuitConfirm.text(recording: false, writingNotes: true, typedNotes: "")?.title == "Hush is still writing your notes.", "notes being made")
+    expect(QuitConfirm.buttons == ["Keep Hush open", "Quit"], "buttons")
+}
+
+test("Error notes: engine missing offers the download; AI sign-in failure names the provider") {
+    let e = ErrorNote.notesFailed(HushError.missing("whisper-server"), title: "Kickoff", meetingID: "m1")
+    expect(e.action == .finishDownload(meetingID: "m1") && e.details == "Missing: whisper-server", "missing engine")
+    expect(ErrorNote.notesFailed(HushError.engine("x"), title: "Kickoff", meetingID: "m1").action == .transcribeAgain("m1"), "other failure")
+    let s = ErrorNote.summaryFailed(provider: .claudeCLI, raw: "claude exit 1: Not logged in", meetingID: "m1")
+    expect(s.body.hasPrefix("Claude Code is not signed in.") && s.action == .summarizeAgain("m1"), s.body)
+    let codex = ErrorNote.summaryFailed(provider: .codexCLI, raw: "codex exit 1: stream error: timeout. If it says you are not logged in, run: codex login", meetingID: "m1")
+    expect(codex.body.hasPrefix("ChatGPT did not answer."), "codex hint must not read as sign-in: \(codex.body)")
+    expect(ErrorNote.summaryFailed(provider: .openAICompatible, raw: "timeout", meetingID: "m1").body.hasPrefix("The AI did not answer."), "Ollama card name is not a name")
+    expect(ErrorNote.Action.summarizeAgain("m").label == "Write the summary again" && ErrorNote.Action.transcribeAgain("m").label == "Make the transcript again", "same retry labels as the meeting page")
+    var sum = MeetingSummary(summary: "", decisions: [], actionItems: [], openQuestions: [], provider: "local rules (AI failed: boom)")
+    expect(Summarizer.aiFailure(sum) == "boom", "aiFailure \(Summarizer.aiFailure(sum) ?? "nil")")
+    sum.provider = "claude-cli"; expect(Summarizer.aiFailure(sum) == nil, "AI worked")
+}
+
+test("Menu bar: notes progress card and short AI names") {
+    let busy = ["old": "Summarizing…", "new": "Transcribing 2/5 (53%)"]
+    expect(NotesProgress.pick(busy: busy, order: ["new", "old"]) == NotesProgress(id: "new", step: "Writing the transcript", percent: 53), "newest busy first")
+    expect(NotesProgress.pick(busy: busy, order: ["old", "new"]) == NotesProgress(id: "old", step: "Writing the summary", percent: nil), "summary step has no percent")
+    expect(NotesProgress.pick(busy: ["x": "Starting…"], order: []) == NotesProgress(id: "x", step: "Starting", percent: nil), "a meeting not yet in the list still shows")
+    expect(NotesProgress.pick(busy: ["x": "Finding speakers (5%)"], order: ["x"])?.step == "Finding speakers", "other steps keep their words")
+    expect(NotesProgress.pick(busy: [:], order: ["a"]) == nil, "nothing busy, no card")
+    expect(ProviderKind.claudeCLI.shortName == "Claude Code" && ProviderKind.gemini.shortName == "Google Gemini" && ProviderKind.none.shortName == nil, "short names")
+    expect(ProviderKind.codexCLI.shortName == "ChatGPT", "a ChatGPT user never reads Codex")
+    expect(ProviderKind.openAICompatible.menuName(baseURL: "http://127.0.0.1:11434/v1") == "Only on this Mac", "Ollama on this Mac")
+    expect(ProviderKind.openAICompatible.menuName(baseURL: "https://openrouter.ai/api/v1") == "OpenAI-compatible server", "a remote server is never called on this Mac")
+    expect(ProviderKind.codexCLI.menuName(baseURL: "https://openrouter.ai/api/v1") == "ChatGPT" && ProviderKind.none.menuName(baseURL: "") == nil, "other kinds keep their name")
+    for k in ProviderKind.allCases where k != .none { expect(AIChoiceText.name(k).hasPrefix(k.shortName ?? "?"), "menu name is the card name: \(k)") }
+}
+
+test("Library: open tasks, home line, people and search line") {
+    var a = sampleMeeting(); a.id = "a"; a.title = "Newer"
+    a.summary = MeetingSummary(summary: "Budget agreed.", decisions: [], actionItems: [ActionItem(owner: "Rina", task: "Kirim akses brand kit", done: false),
+        ActionItem(task: "Done one", done: true), ActionItem(owner: "Sari", task: "Tiga draft konten")], openQuestions: [], provider: "rules")
+    var b = sampleMeeting(); b.id = "b"; b.summary = MeetingSummary(summary: "", decisions: [], actionItems: [ActionItem(task: "Brand guide")], openQuestions: [], provider: "rules")
+    let open = LibraryText.openTasks([a, b])
+    expect(open.map(\.item.task) == ["Kirim akses brand kit", "Tiga draft konten", "Brand guide"], "ticked tasks drop out, newest meeting first")
+    expect(open[1].index == 2 && open[1].meetingID == "a" && open[2].meetingTitle == "Demo kickoff", "keeps where each task lives")
+    var t = a
+    expect(t.setTask(index: 2, task: "Tiga draft konten", done: true) && t.summary?.actionItems[2].done == true, "tick: same text at that place")
+    expect(!t.setTask(index: 0, task: "Tiga draft konten", done: true) && t.summary?.actionItems[0].done == false, "tick: another task there now, nothing written")
+    expect(!t.setTask(index: 9, task: "Tiga draft konten", done: true), "tick: the task is gone")
+    expect(LibraryText.homeSubline(meetingsLeft: 2, openTasks: 5, hasNotes: true) == "2 meetings left today · 5 open tasks", "full line")
+    expect(LibraryText.homeSubline(meetingsLeft: 1, openTasks: 0, hasNotes: false) == "1 meeting left today · no notes yet", "first day")
+    expect(LibraryText.homeSubline(meetingsLeft: nil, openTasks: 1, hasNotes: true) == "1 open task", "calendar off")
+    expect(LibraryText.homeSubline(meetingsLeft: 0, openTasks: 0, hasNotes: true) == "No more meetings today · no open tasks", "quiet day")
+    expect(LibraryText.people(a) == "Daniel", "named speakers")
+    var c = a; c.speakerNames = [:]; expect(LibraryText.people(c) == "2 speakers", "no names: a count")
+    c.segments = []; expect(LibraryText.people(c) == "", "no transcript yet: nothing")
+    let hit = LibraryText.searchLine(a, query: "PROPOSAL revisi", around: 8)
+    expect(hit?.who == "Speaker 1" && hit?.text == "…kirim proposal revisi paling…", "transcript line: \(String(describing: hit))")
+    expect(LibraryText.searchLine(a, query: "draft konten")?.who == "Speaker 1", "transcript wins over tasks")
+    expect(LibraryText.searchLine(a, query: "akses brand")?.who == "Rina", "task line names its owner")
+    expect(LibraryText.searchLine(a, query: "Newer") == nil, "title only: no line")
+    expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Finding speakers in call audio", percent: 5)) == "Finding who spoke · 5%", "plain step words")
+    expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Writing the summary", percent: nil)) == "Writing the summary…", "no percent")
+}
+
+test("AI choice names: Settings uses the first-run names; the caption names the company") {
+    expect(AIChoiceText.name(.codexCLI) == "ChatGPT, free account" && AIChoiceText.name(.openAICompatible) == "Only on this Mac", "card names")
+    let c = AIChoiceText.caption(.codexCLI, local: false)
+    expect(c.hasPrefix("Only text you summarize or ask about goes to ChatGPT."), c)
+    expect(AIChoiceText.caption(.openAICompatible, local: true).contains("goes to Ollama on this Mac."), "Ollama")
+    expect(AIChoiceText.caption(.openAICompatible, local: false).contains("goes to the server you set."), "remote server")
+    expect(AIChoiceText.caption(.none, local: false).hasPrefix("Summaries use local rules."), "no AI")
+}
+
+test("First run: check cards, speech files, hidden check, AI test words, Ollama pull") {
+    let idle = FirstRunChecks(mic: .allowed)
+    expect(idle.callCard.actions == [.test] && idle.micCard.mark == .ok && !idle.ready, "idle: Test button, mic allowed")
+    expect(FirstRunChecks(mic: .allowed, running: true, secondsLeft: 7).callCard == CheckCard(mark: .listening, detail: "Listening… 7 s left. Keep the video playing."), "running")
+    let ready = FirstRunChecks(mic: .allowed, done: true, heardMic: true, heardCall: true)
+    expect(ready.ready && ready.callCard.actions == [.testAgainLink], "both heard")
+    let noCall = FirstRunChecks(mic: .allowed, done: true, heardMic: true)
+    expect(!noCall.ready && noCall.callCard.actions == [.openAudioPrivacy, .testAgain] && noCall.micCard.mark == .ok, "heard you, not the call")
+    let noMic = FirstRunChecks(mic: .allowed, done: true, heardCall: true)
+    expect(noMic.micCard.actions == [.openSound, .testAgain] && noMic.callCard.mark == .ok && noMic.callCard.actions.isEmpty, "heard the call, not you: one Test again")
+    expect(FirstRunChecks(mic: .allowed, done: true).callCard.actions == [.testAgain], "heard nothing")
+    expect(FirstRunChecks(mic: .off, done: true, heardMic: true, heardCall: true).micCard.actions == [.openMicPrivacy]
+           && !FirstRunChecks(mic: .off, done: true, heardMic: true, heardCall: true).ready, "mic off wins, not ready")
+    expect(!FirstRunChecks(mic: .allowed, error: "boom").callCard.detail.contains("✓"), "no check characters in sentences")
+
+    expect(SpeechFiles.percent("######################                    41.2%") == 41, "curl percent")
+    expect(SpeechFiles.percent("  get  ggml-large-v3-turbo.bin") == nil, "no percent between files")
+    expect(SpeechFiles.line(ready: false, downloading: true, log: "### 41.2%").text == "Speech files downloading in the background · 41%", "downloading line")
+    expect(SpeechFiles.line(ready: false, downloading: false, log: "Download failed. Check the internet connection and try again.") == .failed, "failed")
+    expect(SpeechFiles.line(ready: true, downloading: false, log: "") == .ready, "ready")
+
+    expect(HiddenCheckText.words("hidden|21 Dec 2026", today: "21 Dec 2026")?.text.hasPrefix("Checked on this Mac today.") == true, "today")
+    expect(HiddenCheckText.words("hidden|15 Dec 2026", today: "21 Dec 2026")?.text.hasPrefix("Checked on this Mac on 15 Dec 2026.") == true, "other day")
+    expect(HiddenCheckText.words("visible|15 Dec 2026", today: "x")?.hidden == false && HiddenCheckText.words("", today: "x") == nil, "visible, never")
+
+    // prompter: screen-share check states, who asked, answers without an AI
+    expect(ShareCheck.state(saved: "", running: false, notSure: false, needsPermission: false) == .never, "check: never")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: true, notSure: false, needsPermission: true) == .checking, "check: running wins")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: false, notSure: false, needsPermission: true) == .needsPermission, "check: permission")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: false, notSure: true, needsPermission: false).chip == "Not sure", "check: not sure is not saved")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: false, notSure: false, needsPermission: false).chip == "Hidden · 15 Dec", "check: dated chip")
+    expect(ShareCheck.state(saved: "visible|15 Dec 2026", running: false, notSure: false, needsPermission: false).menuLine.link == "Check again", "check: visible menu link")
+    expect(ShareCheck.checking.action == nil && ShareCheck.never.action == "Check now", "check: actions")
+    expect(Asker.name(["Daniel Hart"], me: "") == "Daniel" && Asker.name(["Rina Wijaya", "Daniel Hart"], me: "") == nil && Asker.name([], me: "") == nil, "asker: name only with one guest")
+    expect(Asker.name(["Rina Wijaya", "Daniel Hart"], me: "Rina Wijaya") == "Daniel" && Asker.name(["Rina Wijaya"], me: "Rina") == nil, "asker: never you")
+    expect(Asker.people(["Rina Wijaya", "daniel@x.com"], me: "") == "Rina, daniel" && Asker.people(["Rina Wijaya", "Daniel Hart"], me: "Rina") == "Daniel", "asker: first names, without you")
+    expect(Asker.pill(["Daniel Hart"], me: "") == "Daniel asked" && Asker.pill([], me: "") == "Question caught", "menu question card tag")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: false, notSure: false, needsPermission: false).menuLine.text == "Hidden from screen sharing · checked 15 Dec", "one wording for the hidden check")
+    expect(PrompterFallback.text(aiFailed: false, hasFile: false, match: nil).needsFile, "no AI, no file: button")
+    expect(PrompterFallback.text(aiFailed: true, hasFile: true, match: "Rp15 juta").status == "AI did not answer · from your notes", "AI failed: plain status")
+    expect(!PrompterFallback.text(aiFailed: true, hasFile: true, match: nil).status.contains("("), "AI failed: no raw error")
+    expect(PrompterFallback.text(aiFailed: false, hasFile: true, match: nil) == ("Nothing in your notes matches this question.", "Notes mode", false), "no match")
+
+    expect(AITestResult.works("Gemini", seconds: 1.42) == .works("It works. Gemini answered in 1.4 s."), "works text")
+    expect(AITestResult.failed("Gemini", error: "AI provider error: HTTP 400: API key not valid. Please pass a valid API key.").text
+           == "It didn’t work: the key was refused. Check it in AI Studio and paste it again.", "Gemini key refused")
+    expect(AITestResult.failed("ChatGPT", error: "AI provider error: codex exit 1: Error: not logged in. If it says you are not logged in, run: codex login").text?.contains("not signed in") == true, "Codex sign-in")
+    expect(AITestResult.failed("ChatGPT", error: "AI provider error: codex exit 1: stream error: timed out. If it says you are not logged in, run: codex login").text?.contains("not signed in") == false,
+           "Codex: the fixed sign-in hint alone does not mean signed out")
+    expect(AITestResult.failed("Ollama", error: "HTTP 404: model not found").text?.contains("step 3") == true, "Ollama model missing")
+    expect(AITestResult.failed("Gemini", error: "weird").text?.contains("weird") == false && !AITestResult.failed("Gemini", error: "x").passed, "no raw error")
+
+    expect(PullProgress.parse("pulling 5ee4f07cdb9b:  38% ▕███████          ▏ 722 MB/1.9 GB   25 MB/s     1m12s")
+           == PullProgress(fraction: 0.38, text: "Downloading · 722 MB of 1.9 GB · about 1 min left"), "pull line")
+    expect(PullProgress.parse("pulling 5ee4f07cdb9b:  97% ▕██████████████▏ 1.8 GB/1.9 GB   25 MB/s     4s")?.text.hasSuffix("less than a minute left") == true, "seconds left")
+    expect(PullProgress.parse("pulling manifest")?.fraction == nil && PullProgress.parse("gibberish") == nil, "steps without a number")
 }
 
 print("\n\(passed) passed, \(failed.count) failed")

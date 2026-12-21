@@ -24,7 +24,7 @@ final class AppModel: ObservableObject {
     @Published var prompterQuestion: String?
     @Published var prompterAnswer = ""
     @Published var prompterStatus = "Ready"
-    @Published var lastError: String?
+    @Published var lastError: ErrorNote?
     @Published var elapsed: TimeInterval = 0
     @Published var libSelection: String?
     @Published var libQuery = ""
@@ -35,10 +35,19 @@ final class AppModel: ObservableObject {
     @Published var catchUp: [String] = []
     @Published var catchUpBusy = false
     @Published var askText = ""
+    @Published var catchUpNote: String?        // Hush's own hint under the bullets (no AI, nothing said)
+    @Published var catchUpError: String?
     @Published var askAnswer: String?
+    @Published var askQuestion: String?
+    @Published var askNote: String?            // how a no-AI answer was found
+    @Published var askError: String?
     @Published var askBusy = false
     @Published var liveTitle = ""
     @Published var prompterAskedAt: Date?
+    /// The other people in the Calendar event of this recording (empty without the Calendar setting or an event).
+    @Published var liveAttendees: [String] = []
+    /// No AI answer and no answers file: the prompter offers "Add my answers file".
+    @Published var prompterNeedsFile = false
     var recentQuestions: [LiveLine] { Array(liveLines.filter { $0.question != nil }.suffix(3)) }
     /// Set by a SwiftUI view that has `openWindow` in its environment.
     var openWindowAction: ((String) -> Void)?
@@ -85,7 +94,7 @@ final class AppModel: ObservableObject {
     func startRecording(mode: Recorder.Mode, title: String? = nil) {
         guard !isRecording else { return }
         MicCapture.requestAccess { ok in
-            guard ok else { self.lastError = "Microphone access is off. Turn it on in System Settings → Privacy & Security → Microphone."; return }
+            guard ok else { self.lastError = .micOff; return }
             var made: Recorder?
             do {
                 let f = DateFormatter(); f.dateFormat = "d MMM HH:mm"
@@ -97,9 +106,11 @@ final class AppModel: ObservableObject {
                 self.recorder = r; self.isRecording = true; self.recordingMode = mode
                 if QA.on, CommandLine.arguments.contains("--record") { self.simStart = r.started; print("RECORD_STARTED"); fflush(stdout) }   // QA: audio-clock lines
                 self.liveLines = []; self.finalizedPhrases = []; self.prompterAnswer = ""; self.prompterQuestion = nil
-                self.liveNotes = ""; self.catchUp = []; self.askAnswer = nil; self.askText = ""
+                // Notes typed before Start (the Live window prepares the next meeting) join this meeting. The window
+                // opens only from "Open notes" (menu, notch), not by itself.
+                self.clearLiveHelp()
                 self.liveTitle = (try? Store.load(r.meetingID).title) ?? "Meeting"
-                self.openWindowAction?("live")
+                self.liveAttendees = self.config.calendarNames ? CalendarService.shared.attendees(from: r.started, to: r.started.addingTimeInterval(60)) : []
                 if self.notchStyle { self.notch.show() }
                 _ = self.styleWatch
                 self.lastSound = Date(); self.silentWarning = false
@@ -110,7 +121,7 @@ final class AppModel: ObservableObject {
             } catch {
                 if let r = made { try? Store.delete(r.meetingID); self.reload() }   // no empty "recording" left in the Library
                 Log.write("start recording failed: \(error)")
-                self.lastError = "\(error)"
+                self.lastError = .startFailed(error)
                 self.openWindowAction?("library")
             }
         }
@@ -128,6 +139,7 @@ final class AppModel: ObservableObject {
             if !liveTitle.isEmpty { mm.title = liveTitle }
             try? Store.save(mm); m = mm
         }
+        liveNotes = ""; clearLiveHelp()
         reload()
         if let m { libSelection = m.id; process(m.id) }
     }
@@ -135,8 +147,9 @@ final class AppModel: ObservableObject {
     private func tick() {
         guard let r = recorder else { return }
         if r.writeFailed {
+            let id = r.meetingID
             stopRecording()
-            lastError = "Your Mac's disk is full, so Hush stopped recording. The audio up to now is saved. Free some space, then open the meeting and click Transcribe."
+            lastError = .diskFull(meetingID: id)
             return
         }
         elapsed = Date().timeIntervalSince(r.started)
@@ -188,15 +201,15 @@ final class AppModel: ObservableObject {
 
     func answer(_ question: String) {
         guard !answering, Date().timeIntervalSince(lastQuestionAt) > 2 else { return }
-        guard let provider = AI.provider(config, forPrompter: true) else { answerFromNotes(question, reason: nil); return }
+        guard let provider = AI.provider(config, forPrompter: true) else { answerFromNotes(question, aiFailed: false); return }
         answering = true; liveASR?.holdPartials = true; lastQuestionAt = Date(); prompterAskedAt = liveLines.last(where: { $0.question != nil })?.heardAt ?? Date()
         recorder?.liveLog("QUESTION caught: \(question)")
-        prompterQuestion = question; prompterAnswer = ""; prompterStatus = "Drafting answer…"
+        prompterQuestion = question; prompterAnswer = ""; prompterStatus = "Drafting answer…"; prompterNeedsFile = false
         presentAnswer()
         let recent = finalLines.suffix(40).map { "\($0.who == "me" ? (config.userName.isEmpty ? "Me" : config.userName) : "Them"): \($0.text)" }.joined(separator: "\n")
         let ctxPath = (config.contextFile as NSString).expandingTildeInPath
         let ctx = config.contextFile.isEmpty ? "" : ((try? String(contentsOfFile: ctxPath, encoding: .utf8)) ?? "")
-        let sys = Answerer.system(userName: config.userName), user = Answerer.prompt(question: question, recent: recent, context: ctx)
+        let sys = Answerer.system(userName: config.userName, language: NotesLanguage.rule(config.notesLanguage)), user = Answerer.prompt(question: question, recent: recent, context: ctx)
         let t0 = Date()
         answerQ.async {
             var firstLogged = false
@@ -222,7 +235,7 @@ final class AppModel: ObservableObject {
                     }
                 case .failure(let e):
                     self.recorder?.liveLog("ANSWER failed: \(e)")
-                    self.answerFromNotes(question, reason: "AI failed (\(String(describing: e).prefix(60))…)")
+                    self.answerFromNotes(question, aiFailed: true)   // the raw error stays in the log above
                 }
             }
         }
@@ -235,20 +248,13 @@ final class AppModel: ObservableObject {
     }
 
     /// Notes mode: no AI needed. Shows the best matching pieces of the user's notes file.
-    func answerFromNotes(_ question: String, reason: String?) {
+    func answerFromNotes(_ question: String, aiFailed: Bool) {
         prompterQuestion = question; prompterAskedAt = Date()
         presentAnswer()
         let notes = notesText
-        if notes.isEmpty {
-            prompterAnswer = "No AI is set up, so Hush cannot write an answer. Add a notes file with prepared answers (Settings → Prompter → Context notes file) and Hush will show the matching points here."
-            prompterStatus = reason ?? "No AI · notes mode"
-        } else if let a = Retrieval.notesAnswer(question: question, notes: notes) {
-            prompterAnswer = a
-            prompterStatus = (reason.map { $0 + " · " } ?? "") + "From your notes · no AI"
-        } else {
-            prompterAnswer = "Nothing in your notes matches this question."
-            prompterStatus = (reason.map { $0 + " · " } ?? "") + "Notes mode"
-        }
+        let t = PrompterFallback.text(aiFailed: aiFailed, hasFile: !notes.isEmpty,
+                                      match: notes.isEmpty ? nil : Retrieval.notesAnswer(question: question, notes: notes))
+        prompterAnswer = t.answer; prompterStatus = t.status; prompterNeedsFile = t.needsFile
         recorder?.liveLog("NOTES ANSWER: " + prompterAnswer.replacingOccurrences(of: "\n", with: " / "))
         if let s0 = simStart { print(String(format: "NOTES_ANSWER_AT %.2f | Q: %@ | A: %@", Date().timeIntervalSince(s0), question, prompterAnswer.replacingOccurrences(of: "\n", with: " / "))); fflush(stdout) }
     }
@@ -259,50 +265,61 @@ final class AppModel: ObservableObject {
             .map { "\($0.who == "me" ? me : "Them"): \($0.text)" }.joined(separator: "\n")
     }
 
-    /// "What did I miss?": bullets for the last 5 minutes.
+    func clearLiveHelp() {
+        catchUp = []; catchUpNote = nil; catchUpError = nil
+        askText = ""; askQuestion = nil; askAnswer = nil; askNote = nil; askError = nil
+    }
+
+    /// "What did I miss?": bullets for the last 5 minutes, in the notes language.
+    /// Hush's own hints (no AI, nothing said) go in `catchUpNote`, a separate quiet line under the bullets.
     func whatDidIMiss() {
         guard !catchUpBusy else { return }
+        catchUp = []; catchUpNote = nil; catchUpError = nil
         guard let p = AI.provider(config, forPrompter: true) else {
             let cutoff = Date().addingTimeInterval(-300)
-            let lines = finalLines.filter { $0.heardAt >= cutoff }.map { (who: $0.who == "me" ? "You" : "Them", text: $0.text) }
-            let picked = Retrieval.catchUp(lines)
-            catchUp = picked.isEmpty ? ["Nothing important was said in the last 5 minutes."] : picked + ["(Key lines, no AI. Set up an AI for a real summary.)"]
+            let lines = finalLines.filter { $0.heardAt >= cutoff }.map { (who: $0.who == "me" ? "You" : $0.who == "room" ? "Room" : "Them", text: $0.text) }
+            catchUp = Retrieval.catchUp(lines)
+            catchUpNote = catchUp.isEmpty ? "Nothing important was said in the last 5 minutes." : "Key lines picked without AI. Set up AI in Settings for a real summary."
             return
         }
         let recent = liveTranscript(since: Date().addingTimeInterval(-300))
-        guard !recent.isEmpty else { catchUp = ["Nothing was said in the last 5 minutes."]; return }
+        guard !recent.isEmpty else { catchUpNote = "Nothing was said in the last 5 minutes."; return }
         catchUpBusy = true
+        let sys = LiveHelp.catchUpSystem(language: NotesLanguage.rule(config.notesLanguage))
         DispatchQueue.global().async {
-            let r = Result { try p.complete(system: LiveHelp.catchUpSystem, user: recent, fast: true) }
+            let r = Result { try p.complete(system: sys, user: recent, fast: true) }
             DispatchQueue.main.async {
                 self.catchUpBusy = false
                 switch r {
                 case .success(let t):
                     self.catchUp = t.split(separator: "\n").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "-•* ").union(.whitespaces)) }.filter { !$0.isEmpty }
                     self.recorder?.liveLog("CATCH-UP: " + self.catchUp.joined(separator: " / "))
-                case .failure(let e): self.catchUp = ["AI error: \(e)"]
+                case .failure(let e): self.catchUpError = "\(e)"
                 }
             }
         }
     }
 
-    /// "Ask anything" about the meeting so far.
+    /// "Ask anything" about the meeting so far. The answer follows the notes language; without AI, matching lines
+    /// and a quiet `askNote` that says how they were found.
     func askLive() {
         let q = askText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty, !askBusy else { return }
+        askQuestion = q; askText = ""; askAnswer = nil; askNote = nil; askError = nil
         guard let p = AI.provider(config, forPrompter: true) else {
-            let hits = Retrieval.best(q, in: finalLines.map { ($0.who == "me" ? "You: " : "Them: ") + $0.text }, k: 3)
-            askAnswer = hits.isEmpty ? "No line in this meeting matches that. (No AI: Hush searches the transcript by words.)"
-                                     : hits.joined(separator: "\n") + "\n(Matching lines, no AI.)"
+            let hits = Retrieval.best(q, in: finalLines.map { ($0.who == "me" ? "You: " : $0.who == "room" ? "Room: " : "Them: ") + $0.text }, k: 3)
+            askAnswer = hits.isEmpty ? "No line mentions that yet." : hits.joined(separator: "\n")
+            askNote = "Without AI, Hush searches the transcript by words."
             return
         }
-        askBusy = true; askAnswer = nil
+        askBusy = true
         let t = liveTranscript()
+        let sys = LiveHelp.askSystem(language: NotesLanguage.rule(config.notesLanguage))
         DispatchQueue.global().async {
-            let r = Result { try p.complete(system: LiveHelp.askSystem, user: "Transcript so far:\n\(t.suffix(12000))\n\nQuestion: \(q)", fast: true) }
+            let r = Result { try p.complete(system: sys, user: "Transcript so far:\n\(t.suffix(12000))\n\nQuestion: \(q)", fast: true) }
             DispatchQueue.main.async {
                 self.askBusy = false
-                switch r { case .success(let a): self.askAnswer = a; case .failure(let e): self.askAnswer = "AI error: \(e)" }
+                switch r { case .success(let a): self.askAnswer = a; case .failure(let e): self.askError = "\(e)" }
             }
         }
     }
@@ -321,6 +338,14 @@ final class AppModel: ObservableObject {
 
     @Published var hiddenCheck: String?
     @Published var needsScreenPermission = false
+    @Published var hiddenRunning = false
+    /// The last run in this session could not tell (inconclusive or failed); such a run is never saved.
+    @Published var hiddenNotSure = false
+    /// The capture numbers of the last run, behind "Details".
+    @Published var hiddenDetails: String?
+    var shareCheck: ShareCheck {
+        .state(saved: config.lastHiddenCheck, running: hiddenRunning, notSure: hiddenNotSure, needsPermission: needsScreenPermission)
+    }
     @Published var aiDetect: String?
 
     /// First run: pick the AI that is actually on this Mac (Claude Code, Codex, Ollama) or none.
@@ -343,9 +368,12 @@ final class AppModel: ObservableObject {
     func checkPrompterHidden(_ done: ((PrompterCheck.Result?) -> Void)? = nil) {
         showPrompter()
         guard let p = panel else { return }
-        hiddenCheck = "Checking… (the prompter blinks twice)"
+        hiddenCheck = "Checking… (the prompter blinks twice)"; hiddenRunning = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             PrompterCheck.run(panel: p) { r, err in
+                self.hiddenRunning = false
+                self.hiddenNotSure = err != nil ? err != PrompterCheck.needsPermission : r?.valid == false
+                self.hiddenDetails = r?.details
                 if err == PrompterCheck.needsPermission {
                     self.hiddenCheck = "Hush needs Screen Recording permission for this check (only to take the test screenshots). Turn on Hush in System Settings, then run the check again."
                     self.needsScreenPermission = true
@@ -354,7 +382,7 @@ final class AppModel: ObservableObject {
                     self.needsScreenPermission = false
                 }
                 // QA runs (deliberately capturable panel) must never overwrite the user's saved result.
-                if let r, r.valid, ProcessInfo.processInfo.environment["HUSH_QA_CAPTURABLE"] != "1" {
+                if let r, r.valid, QA.env("HUSH_QA_CAPTURABLE") != "1" {
                     let f = DateFormatter(); f.dateFormat = "d MMM yyyy"
                     self.config.lastHiddenCheck = (r.hidden ? "hidden" : "visible") + "|" + f.string(from: Date())
                     self.saveConfig()
@@ -395,19 +423,24 @@ final class AppModel: ObservableObject {
                     DispatchQueue.main.async { self.busy[id] = "\(s) (\(Int(f * 100))%)" }
                 }
                 DispatchQueue.main.async { self.busy[id] = "Summarizing…" }
-                let (s, title) = try Summarizer.summarize(m, provider: AI.provider(cfg))
+                let (s, title) = try Summarizer.summarize(m, provider: AI.provider(cfg), notesLanguage: cfg.notesLanguage)
                 // Re-read: names, notes or a title typed while the summary was written must not be lost.
                 var cur = (try? Store.load(id)) ?? m
                 cur.summary = s
                 if let title, cur.title.hasPrefix("Meeting ") || cur.source == "import" { cur.title = title }
                 try Store.saveExisting(cur)
                 try Pipeline.finish(id)
+                if let raw = Summarizer.aiFailure(s) {
+                    DispatchQueue.main.async { self.lastError = .summaryFailed(provider: cfg.provider, raw: raw, meetingID: id) }
+                }
             } catch {
                 Log.write("process/summary failed for \(id): \(error)")
                 // The transcript is saved but the summary step failed: the meeting still opens, as before.
                 if (try? Store.load(id))?.status == .processing { _ = try? Pipeline.finish(id) }
                 // Deleted while it was processed: nothing to tell the user.
-                if Store.exists(id) { DispatchQueue.main.async { self.lastError = "\(error)" } }
+                if let m = try? Store.load(id) {
+                    DispatchQueue.main.async { self.lastError = .notesFailed(error, title: m.title, meetingID: id) }
+                }
             }
             DispatchQueue.main.async {
                 self.busy[id] = nil; self.reload()
@@ -426,12 +459,15 @@ final class AppModel: ObservableObject {
         let cfg = config
         DispatchQueue.global().async {
             do {
-                let (s, _) = try Summarizer.summarize(m, provider: AI.provider(cfg))
+                let (s, _) = try Summarizer.summarize(m, provider: AI.provider(cfg), notesLanguage: cfg.notesLanguage)
                 var cur = (try? Store.load(id)) ?? m; cur.summary = s; try Store.saveExisting(cur)
+                if let raw = Summarizer.aiFailure(s) {
+                    DispatchQueue.main.async { self.lastError = .summaryFailed(provider: cfg.provider, raw: raw, meetingID: id) }
+                }
             }
             catch {
                 Log.write("summary failed for \(id): \(error)")
-                if Store.exists(id) { DispatchQueue.main.async { self.lastError = "\(error)" } }
+                if Store.exists(id) { DispatchQueue.main.async { self.lastError = .summaryFailed(provider: cfg.provider, raw: "\(error)", meetingID: id) } }
             }
             DispatchQueue.main.async { self.busy[id] = nil; self.reload() }
         }
@@ -444,7 +480,7 @@ final class AppModel: ObservableObject {
         NSApp.activate(ignoringOtherApps: true)
         guard p.runModal() == .OK, let url = p.url else { return }
         do { let m = try Pipeline.importFile(url); reload(); process(m.id) }
-        catch { lastError = "\(error)" }
+        catch { lastError = .importFailed(file: url.lastPathComponent, error) }
     }
 
     private var detailStates: [String: DetailState] = [:]
@@ -454,7 +490,54 @@ final class AppModel: ObservableObject {
     }
 
     func save(_ m: Meeting) { try? Store.save(m); reload() }
+
+    /// Ticks or unticks one task from the Library home; an open meeting page shows the change too.
+    /// The task must still say `task` on disk; if not (the notes were made again), nothing is written and the lists reload.
+    @discardableResult func setTask(_ meetingID: String, index: Int, task: String, done: Bool) -> Bool {
+        guard var m = try? Store.load(meetingID) else { return false }
+        let ok = m.setTask(index: index, task: task, done: done)
+        if ok { try? Store.save(m) }
+        reload()
+        detailStates[meetingID]?.refresh()
+        return ok
+    }
     func delete(_ id: String) { try? Store.delete(id); reload() }
+
+    /// "Delete meeting": a macOS alert first (Cancel = Return, Delete has no key). Returns true when the meeting was deleted.
+    @discardableResult func confirmDelete(_ m: Meeting) -> Bool {
+        let a = NSAlert()
+        a.messageText = DeleteConfirm.message(title: m.title)
+        a.informativeText = DeleteConfirm.info
+        DeleteConfirm.buttons.forEach { a.addButton(withTitle: $0) }
+        a.buttons.last?.hasDestructiveAction = true
+        a.buttons.first?.keyEquivalent = "\r"   // Cancel is the default (Cape row "Alerts and errors", B)
+        if QA.on {   // QA: which key presses which button
+            print("DELETE_BUTTONS " + a.buttons.map { "\($0.title)=\($0.keyEquivalent == "\r" ? "Return" : $0.keyEquivalent == "\u{1b}" ? "Escape" : "none")" }
+                .joined(separator: ", ")); fflush(stdout)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        let clicked = a.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+        guard DeleteConfirm.shouldDelete(clicked: clicked) else { return false }
+        if libSelection == m.id { libSelection = nil }
+        delete(m.id)
+        return true
+    }
+
+    /// The one action of the error banner. The banner closes after it.
+    func perform(_ action: ErrorNote.Action) {
+        lastError = nil
+        switch action {
+        case .openMicSettings:
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!)
+        case .openMeeting(let id): libSelection = id; openWindowAction?("library")
+        case .finishDownload(let id):
+            SetupState.shared.downloadModels { [weak self] in if let id { self?.process(id) } }
+        case .summarizeAgain(let id): summarize(id)
+        case .transcribeAgain(let id): process(id)
+        case .chooseAnotherFile: importAudio()
+        case .none: break
+        }
+    }
 
     func export(_ m: Meeting) {
         let p = NSSavePanel()

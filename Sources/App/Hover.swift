@@ -187,3 +187,6 @@ private struct ChipBody: View {
             .tracksHover(h)
     }
 }
+
+/// An on/off flag a view owns (like `HoverBox`; `@State` cannot be expanded by this toolchain).
+final class ToggleBox: ObservableObject { @Published var on = false }
