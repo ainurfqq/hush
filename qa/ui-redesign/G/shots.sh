@@ -11,7 +11,8 @@ APP=$HERE/../../../build/Hush.app/Contents/MacOS/Hush
 name=$1; args=$2; shift 2
 H=$S/home-$name; SNAP=$S/snap-$name
 mkdir -p "$H" "$SNAP"
-printf '{"provider":"%s","setupDone":true,"acknowledgedConsent":true,"notesLanguage":"id","prompterStyle":"notch"}\n' "${PROVIDER:-none}" > "$H/config.json"
+printf '{"provider":"%s","openAIBaseURL":"%s","setupDone":true,"acknowledgedConsent":true,"notesLanguage":"id","prompterStyle":"notch"}\n' \
+  "${PROVIDER:-none}" "${BASEURL:-http://127.0.0.1:11434/v1}" > "$H/config.json"
 menu=(); case "$args" in *menupreview*) menu=(HUSH_QA_MENU_SNAPSHOT="$SNAP");; esac   # MenuQA saves menu.png and quits after 3 s
 # shellcheck disable=SC2086
 env HUSH_HOME="$H" HUSH_QA_FAKE_KEYCHAIN=1 HUSH_QA_SNAPSHOT="$SNAP" HUSH_QA_NOTCH_SNAPSHOT="$SNAP" HUSH_QA_SETUP_SNAPSHOT="$SNAP/setup.png" \

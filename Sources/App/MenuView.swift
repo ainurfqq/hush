@@ -49,7 +49,8 @@ struct MenuContent: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Hush").font(Theme.ui(Theme.TextSize.title, .semibold)).kerning(Theme.Tracking.title * Theme.TextSize.title)
                 Text(model.config.provider.menuName(baseURL: model.config.openAIBaseURL).map { "Ready · AI: \($0)" } ?? "Ready · No AI")
-                    .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).lineLimit(1)
+                    .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)   // "OpenAI-compatible server" is not cut
             }
             Spacer()
             Pill(text: "On this Mac", fg: Theme.ok, bg: Theme.okSoft)
