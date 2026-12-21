@@ -255,7 +255,7 @@ struct NotchView: View {
                     .buttonStyle(FilledButton(bg: Theme.indigo))
                 Button { NotchController.current?.showQuestion() } label: { Text("Prompter").frame(minHeight: 30) }.buttonStyle(NotchOutline())
                 Button { LiveTab.shared.index = 0; model.openWindowAction?("live") } label: { Text("Notes").frame(minHeight: 30) }.buttonStyle(NotchOutline())
-                Button { model.stopRecording() } label: { Text("■ Stop").frame(minHeight: 30) }.buttonStyle(FilledButton(bg: Theme.notchStop))
+                Button { model.stopRecording() } label: { (Text("■").font(Theme.symbol(14, .semibold)) + Text(" Stop")).frame(minHeight: 30) }.buttonStyle(FilledButton(bg: Theme.notchStop))
             }
         }
         .padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 16)

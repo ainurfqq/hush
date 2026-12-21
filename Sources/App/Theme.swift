@@ -112,6 +112,9 @@ enum Theme {
         face("Figtree", size, weight, italic: false) ?? .system(size: size, weight: weight)
     }
 
+    /// Symbol glyphs (●, ■, ✎, •, ⌃⌥) keep the system font, so their shape and size stay as they were.
+    static func symbol(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight) }
+
     /// Serif headlines in EB Garamond; the system serif if it is missing.
     static func serif(_ size: CGFloat, _ weight: Font.Weight = .regular, italic: Bool = false) -> Font {
         if let f = face("EBGaramond", size, weight, italic: italic) { return f }
@@ -196,10 +199,11 @@ enum MenuBarGlyph {
 /// Small rounded label.
 struct Pill: View {
     let text: String
+    var glyph = ""          // trailing symbol, drawn in the system font
     var fg: Color = Theme.ink2
     var bg: Color = Theme.chip
     var body: some View {
-        Text(text).font(Theme.ui(11, .semibold)).foregroundStyle(fg)
+        (Text(text).font(Theme.ui(11, .semibold)) + Text(glyph).font(Theme.symbol(11, .semibold))).foregroundStyle(fg)
             .padding(.horizontal, 8).padding(.vertical, 3).background(bg, in: Capsule())
     }
 }

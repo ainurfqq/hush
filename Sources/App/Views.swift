@@ -69,7 +69,7 @@ struct MenuContent: View {
             .font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
         if !setup.engines { enginesWarning }
         Button { model.startRecording(mode: model.recordingMode) } label: {
-            HStack(spacing: 8) { Circle().fill(Theme.onFill).frame(width: 10, height: 10); Text("Start recording"); Text("⌃⌥R").opacity(0.8).font(Theme.ui(12)) }
+            HStack(spacing: 8) { Circle().fill(Theme.onFill).frame(width: 10, height: 10); Text("Start recording"); Text("⌃⌥R").opacity(0.8).font(Theme.symbol(12)) }
                 .frame(maxWidth: .infinity, minHeight: 40)
         }
         .buttonStyle(FilledButton(bg: Theme.indigo))
@@ -376,7 +376,7 @@ struct LiveWindow: View {
             }
             if model.catchUpBusy { ProgressView().controlSize(.small) }
             ForEach(model.catchUp, id: \.self) { b in
-                HStack(alignment: .top, spacing: 8) { Text("•"); Text(b).fixedSize(horizontal: false, vertical: true) }.font(Theme.ui(14))
+                HStack(alignment: .top, spacing: 8) { Text("•").font(Theme.symbol(14)); Text(b).fixedSize(horizontal: false, vertical: true) }.font(Theme.ui(14))
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -477,7 +477,7 @@ struct LibraryView: View {
                 Text("Hush").font(Theme.ui(17, .semibold)).kerning(-0.3)
                 Spacer()
                 Button { model.toggleRecording() } label: {
-                    Text(model.isRecording ? "■ Stop" : "● Record").padding(.horizontal, 10).frame(minHeight: 30)
+                    (Text(model.isRecording ? "■" : "●").font(Theme.symbol(14, .semibold)) + Text(model.isRecording ? " Stop" : " Record")).padding(.horizontal, 10).frame(minHeight: 30)
                 }.buttonStyle(FilledButton(bg: model.isRecording ? Theme.ink : Theme.indigo))
             }
             TextField("Search words, people, tasks", text: $model.libQuery)
@@ -603,7 +603,7 @@ struct MeetingDetail: View {
                     Text("Speakers").font(Theme.ui(12)).foregroundStyle(Theme.ink3)
                     ForEach(Array(meeting.speakers.enumerated()), id: \.offset) { i, spk in
                         Button { st.tab = 4 } label: {
-                            Pill(text: "\(meeting.displayName(spk)) · \(meeting.segments.filter { $0.speaker == spk }.count) ✎",
+                            Pill(text: "\(meeting.displayName(spk)) · \(meeting.segments.filter { $0.speaker == spk }.count) ", glyph: "✎",
                                  fg: [Theme.accentDeep, Theme.speaker2, Theme.ok, Theme.ink2][i % 4],
                                  bg: [Theme.accentTint, Theme.speaker2Bg, Theme.okSoft, Theme.chip][i % 4])
                         }.buttonStyle(ChipStyle()).help("Rename speakers")
