@@ -500,15 +500,15 @@ struct AIChoiceCards: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            row(.claudeCLI, "Claude Code", "The best summaries. Uses your Claude subscription.", ready: ai.claude, guide: nil)
+            row(.claudeCLI, AIChoiceText.name(.claudeCLI), "The best summaries. Uses your Claude subscription.", ready: ai.claude, guide: nil)
             Rectangle().fill(Theme.line).frame(height: 1)
-            row(.codexCLI, "ChatGPT, free account", "Good summaries with a free OpenAI login.", ready: ai.codex, guide: "codex")
+            row(.codexCLI, AIChoiceText.name(.codexCLI), "Good summaries with a free OpenAI login.", ready: ai.codex, guide: "codex")
             Rectangle().fill(Theme.line).frame(height: 1)
-            row(.gemini, "Google Gemini, free key", "Fast, good Indonesian. Google may read the text on the free tier.", ready: ai.gemini, guide: "gemini")
+            row(.gemini, AIChoiceText.name(.gemini), "Fast, good Indonesian. Google may read the text on the free tier.", ready: ai.gemini, guide: "gemini")
             Rectangle().fill(Theme.line).frame(height: 1)
-            row(.openAICompatible, "Only on this Mac", "Nothing leaves your Mac. Slower, simpler summaries.", ready: ai.ollama, guide: "ollama")
+            row(.openAICompatible, AIChoiceText.name(.openAICompatible), "Nothing leaves your Mac. Slower, simpler summaries.", ready: ai.ollama, guide: "ollama")
             Rectangle().fill(Theme.line).frame(height: 1)
-            row(.none, "No AI", "Transcript, speakers, tasks and search only.", ready: false, guide: nil)
+            row(.none, AIChoiceText.name(.none), "Transcript, speakers, tasks and search only.", ready: false, guide: nil)
         }
         .background(Theme.card)
         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card))

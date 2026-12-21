@@ -122,6 +122,37 @@ public enum HiddenCheckText {
     }
 }
 
+// MARK: - AI choices: one set of names for the first-run cards and the Settings AI row
+
+public enum AIChoiceText {
+    /// The name on the choice card. `.openAICompatible` is the Ollama card; a server elsewhere is named by Settings.
+    public static func name(_ kind: ProviderKind) -> String {
+        switch kind {
+        case .claudeCLI: return "Claude Code"
+        case .codexCLI: return "ChatGPT, free account"
+        case .gemini: return "Google Gemini, free key"
+        case .openAICompatible: return "Only on this Mac"
+        case .none: return "No AI"
+        case .anthropic: return "Anthropic API"
+        }
+    }
+
+    /// The Settings AI caption: where the text goes, named as people know the company. `local` = the server runs on this Mac.
+    public static func caption(_ kind: ProviderKind, local: Bool) -> String {
+        let change = " “Change…” opens the five choice cards from the first run."
+        let to: String
+        switch kind {
+        case .none: return "Summaries use local rules. Audio never leaves your Mac." + change
+        case .openAICompatible where local: return "Text and audio never leave your Mac." + change
+        case .openAICompatible: to = "the server you set"
+        case .claudeCLI, .anthropic: to = "Claude"
+        case .codexCLI: to = "ChatGPT"
+        case .gemini: to = "Gemini"
+        }
+        return "Only text you summarize or ask about goes to \(to). Audio never leaves your Mac." + change
+    }
+}
+
 // MARK: - AI setup guides: the short test in plain words
 
 public enum AITestResult: Equatable {
