@@ -104,7 +104,7 @@ struct ShareCheckLabel: View {
     var body: some View {
         let c = model.shareCheck
         VStack(alignment: .leading, spacing: Theme.Space.s3) {
-            Text("Hidden from screen sharing").font(Theme.ui(Theme.TextSize.bodyS)).foregroundStyle(Theme.ink)
+            Text(ShareCheck.title).font(Theme.ui(Theme.TextSize.bodyS)).foregroundStyle(Theme.ink)
             // One text with "Details" inline, so the link stays at the end of the sentence when it wraps.
             Text(line(c)).font(Theme.ui(Theme.TextSize.small)).fixedSize(horizontal: false, vertical: true)
                 .environment(\.openURL, OpenURLAction { _ in open.on.toggle(); return .handled })

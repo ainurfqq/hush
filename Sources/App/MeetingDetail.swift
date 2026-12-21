@@ -139,10 +139,10 @@ struct MeetingDetail: View {
             Button("Export Markdown…") { model.export(meeting) }.disabled(!hasContent)
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([Store.folder(meeting.id)]) }
             Divider()
-            Button("Write the summary again") { model.summarize(meeting.id) }.disabled(busy != nil || meeting.segments.isEmpty)
-            Button("Make the transcript again") { model.process(meeting.id) }.disabled(busy != nil)
+            Button(RetryLabel.summary) { model.summarize(meeting.id) }.disabled(busy != nil || meeting.segments.isEmpty)
+            Button(RetryLabel.transcript) { model.process(meeting.id) }.disabled(busy != nil)
             Divider()
-            Button("Delete meeting…", role: .destructive) { model.confirmDelete(meeting) }
+            Button("Delete meeting…", role: .destructive) { model.confirmDelete(meeting) }.disabled(!DeleteConfirm.allowed(meeting, busy: busy != nil))
         } label: {
             Image(systemName: "ellipsis").font(Theme.symbol(Theme.TextSize.bodyS, .semibold)).foregroundStyle(Theme.ink)
                 .frame(width: 32, height: 32)
@@ -236,7 +236,7 @@ struct MeetingDetail: View {
         if let s = meeting.summary {
             if let tldr = s.tldr, !tldr.isEmpty {
                 heading("TL;DR").padding(.top, -Theme.Space.s10)
-                ForEach(tldr, id: \.self) { bullet($0, at: s.time(of: $0)) }
+                ForEach(tldr.indices, id: \.self) { i in bullet(tldr[i], at: s.time(of: tldr[i])) }
                 if s.summary.contains(Summarizer.cutNote) { Text(Summarizer.cutNote).font(Theme.ui(Theme.TextSize.bodyS)).foregroundStyle(Theme.ink3) }
             } else {
                 // Summaries made before 2026-12 (and the no-AI local rules) are one paragraph.
@@ -394,7 +394,7 @@ struct MeetingDetail: View {
         HStack(alignment: .top, spacing: Theme.Space.s12) {
             Toggle("", isOn: Binding(get: { a.done }, set: { v in
                 st.meeting.summary?.actionItems[i].done = v
-                model.setTask(meeting.id, index: i, done: v)
+                model.setTask(meeting.id, index: i, task: a.task, done: v)
             })).toggleStyle(.checkbox).labelsHidden()
             VStack(alignment: .leading, spacing: Theme.Space.s6) {
                 Text(a.task).font(Theme.ui(Theme.TextSize.body)).strikethrough(a.done).foregroundStyle(a.done ? Theme.ink3 : Theme.ink)

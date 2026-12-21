@@ -382,7 +382,7 @@ final class AppModel: ObservableObject {
                     self.needsScreenPermission = false
                 }
                 // QA runs (deliberately capturable panel) must never overwrite the user's saved result.
-                if let r, r.valid, ProcessInfo.processInfo.environment["HUSH_QA_CAPTURABLE"] != "1" {
+                if let r, r.valid, QA.env("HUSH_QA_CAPTURABLE") != "1" {
                     let f = DateFormatter(); f.dateFormat = "d MMM yyyy"
                     self.config.lastHiddenCheck = (r.hidden ? "hidden" : "visible") + "|" + f.string(from: Date())
                     self.saveConfig()
@@ -492,11 +492,14 @@ final class AppModel: ObservableObject {
     func save(_ m: Meeting) { try? Store.save(m); reload() }
 
     /// Ticks or unticks one task from the Library home; an open meeting page shows the change too.
-    func setTask(_ meetingID: String, index: Int, done: Bool) {
-        guard var m = try? Store.load(meetingID), m.summary?.actionItems.indices.contains(index) == true else { return }
-        m.summary?.actionItems[index].done = done
-        try? Store.save(m); reload()
+    /// The task must still say `task` on disk; if not (the notes were made again), nothing is written and the lists reload.
+    @discardableResult func setTask(_ meetingID: String, index: Int, task: String, done: Bool) -> Bool {
+        guard var m = try? Store.load(meetingID) else { return false }
+        let ok = m.setTask(index: index, task: task, done: done)
+        if ok { try? Store.save(m) }
+        reload()
         detailStates[meetingID]?.refresh()
+        return ok
     }
     func delete(_ id: String) { try? Store.delete(id); reload() }
 

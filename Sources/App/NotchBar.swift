@@ -46,7 +46,7 @@ final class NotchPanel: NSPanel {
         isOpaque = false
         hasShadow = false
         hidesOnDeactivate = false
-        sharingType = ProcessInfo.processInfo.environment["HUSH_QA_CAPTURABLE"] == "1" ? .readOnly : .none
+        sharingType = QA.env("HUSH_QA_CAPTURABLE") == "1" ? .readOnly : .none
         // No .stationary: that kept the bar on top of Mission Control's Spaces strip, in the way when switching desktops.
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
     }

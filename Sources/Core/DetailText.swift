@@ -2,17 +2,21 @@ import Foundation
 
 /// Times in the structured summary: "03:12" chips that open the transcript at that line.
 public enum Stamp {
-    /// "03:12", "1:02:03" or a number of seconds → seconds; anything else (null, "", "soon") → nil.
+    /// Longer than any meeting. The cap keeps the math below and `Int(t)` in the chip from overflowing.
+    static let maxSeconds = 1_000_000
+
+    /// "03:12", "1:02:03" or a number of seconds → seconds; anything else (null, "", "soon", a huge number) → nil.
     public static func seconds(_ v: Any?) -> Double? {
-        if let n = v as? Double { return n >= 0 ? n : nil }
-        if let n = v as? Int { return n >= 0 ? Double(n) : nil }
+        if let n = v as? Double { return (0...Double(maxSeconds)).contains(n) ? n : nil }
+        if let n = v as? Int { return (0...maxSeconds).contains(n) ? Double(n) : nil }
         guard var s = (v as? String)?.trimmingCharacters(in: .whitespaces) else { return nil }
         if s.hasPrefix("[") && s.hasSuffix("]") { s = String(s.dropFirst().dropLast()) }
         let parts = s.split(separator: ":", omittingEmptySubsequences: false).map { Int($0) }
         guard (2...3).contains(parts.count), parts.allSatisfy({ $0 != nil && $0! >= 0 }) else { return nil }
         let p = parts.map { $0! }
-        guard p.dropFirst().allSatisfy({ $0 < 60 }) else { return nil }
-        return Double(p.reduce(0) { $0 * 60 + $1 })
+        guard p.dropFirst().allSatisfy({ $0 < 60 }), p[0] <= maxSeconds else { return nil }
+        let t = p.reduce(0) { $0 * 60 + $1 }
+        return t <= maxSeconds ? Double(t) : nil
     }
 
     /// The transcript line a time points at: the last turn that starts at or before it (the first turn for an earlier time).

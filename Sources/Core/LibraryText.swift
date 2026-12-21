@@ -8,6 +8,16 @@ public struct OpenTask: Equatable {
     public var item: ActionItem
 }
 
+public extension Meeting {
+    /// Ticks or unticks the task at `index` only if it still says `task`: the list on screen can be older than the file.
+    /// Returns false (and changes nothing) when the task moved or changed.
+    mutating func setTask(index: Int, task: String, done: Bool) -> Bool {
+        guard summary?.actionItems.indices.contains(index) == true, summary?.actionItems[index].task == task else { return false }
+        summary?.actionItems[index].done = done
+        return true
+    }
+}
+
 public enum LibraryText {
     /// Tasks not ticked yet, from every meeting, newest meeting first (`meetings` comes newest first from `Store.all`).
     public static func openTasks(_ meetings: [Meeting]) -> [OpenTask] {

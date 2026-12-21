@@ -125,6 +125,9 @@ public enum HiddenCheckText {
 // MARK: - AI choices: one set of names for the first-run cards and the Settings AI row
 
 public enum AIChoiceText {
+    /// The green tag of an AI that is ready, on the first-run cards and in Settings.
+    public static let ready = "Ready on this Mac"
+
     /// The name on the choice card. `.openAICompatible` is the Ollama card; a server elsewhere is named by Settings.
     public static func name(_ kind: ProviderKind) -> String {
         switch kind {

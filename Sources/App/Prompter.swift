@@ -10,8 +10,8 @@ final class PrompterPanel: NSPanel {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 440, height: 380),
                    styleMask: [.nonactivatingPanel, .titled, .resizable, .fullSizeContentView, .utilityWindow],
                    backing: .buffered, defer: false)
-        // QA control only: HUSH_QA_CAPTURABLE=1 makes the panel capturable, to prove it is on screen in tests.
-        sharingType = ProcessInfo.processInfo.environment["HUSH_QA_CAPTURABLE"] == "1" ? .readOnly : .none
+        // QA control only: --qa with HUSH_QA_CAPTURABLE=1 makes the panel capturable, to prove it is on screen in tests.
+        sharingType = QA.env("HUSH_QA_CAPTURABLE") == "1" ? .readOnly : .none
         level = .floating
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         isFloatingPanel = true
@@ -123,12 +123,12 @@ struct AskedLine: View {
     }
 }
 
-/// "Hidden from sharing" once the screen-share check passed on this Mac (same words in the notch and the panel).
+/// "Hidden from screen sharing" once the screen-share check passed on this Mac (same words in the notch and the panel).
 struct HiddenChip: View {
     @EnvironmentObject var model: AppModel
     var body: some View {
         if model.config.lastHiddenCheck.hasPrefix("hidden") {
-            Text("Hidden from sharing").font(Theme.ui(Theme.TextSize.caption, .semibold)).foregroundStyle(Theme.notchMeter)
+            Text(ShareCheck.title).font(Theme.ui(Theme.TextSize.caption, .semibold)).foregroundStyle(Theme.notchMeter)
                 .padding(.horizontal, Theme.Space.s8).padding(.vertical, Theme.Space.s3).background(Theme.notchOkBg, in: Capsule())
         }
     }

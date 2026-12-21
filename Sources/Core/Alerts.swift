@@ -1,5 +1,11 @@
 import Foundation
 
+/// The two "make it again" actions, with the same words on the meeting page and in the error banners.
+public enum RetryLabel {
+    public static let summary = "Write the summary again"
+    public static let transcript = "Make the transcript again"
+}
+
 /// An error the menu bar shows: what happened (bold line), what is safe (one line), one action, and the raw text
 /// behind "Details" for support.
 public struct ErrorNote: Equatable {
@@ -18,8 +24,8 @@ public struct ErrorNote: Equatable {
             case .openMicSettings: return "Open System Settings"
             case .openMeeting: return "Open the meeting"
             case .finishDownload: return "Finish the download"
-            case .summarizeAgain: return "Summarize again"
-            case .transcribeAgain: return "Transcribe again"
+            case .summarizeAgain: return RetryLabel.summary
+            case .transcribeAgain: return RetryLabel.transcript
             case .chooseAnotherFile: return "Choose another file"
             case .none: return nil
             }
@@ -69,7 +75,7 @@ public struct ErrorNote: Equatable {
         // Codex errors end with a fixed hint about `codex login`: judge only the text before it.
         let l = (raw.components(separatedBy: "If it says you are not logged in").first ?? raw).lowercased()
         let signIn = ["not logged in", "log in", "login", "sign in", "401", "unauthorized", "api key"].contains { l.contains($0) }
-        let name = provider.shortName ?? "The AI"
+        let name = provider == .openAICompatible ? "The AI" : provider.shortName ?? "The AI"   // "Only on this Mac did not answer" reads wrong
         let why = signIn ? "\(name) is not signed in." : "\(name) did not answer."
         return ErrorNote(title: "Summary not written", body: "\(why) The transcript and tasks are ready.",
                          action: .summarizeAgain(meetingID), details: raw)
@@ -81,12 +87,28 @@ public struct ErrorNote: Equatable {
     }
 }
 
+/// The alert when the user quits while something would be lost or stopped. Nil: quit without asking.
+/// Recording first (stopping saves its notes), then notes typed before Start (only kept in memory), then notes being made.
+public enum QuitConfirm {
+    public static let buttons = ["Keep Hush open", "Quit"]
+    public static func text(recording: Bool, writingNotes: Bool, typedNotes: String) -> (title: String, info: String)? {
+        if recording { return ("Hush is recording a meeting.", "If you quit now, the recording stops. Hush finishes the notes the next time it opens.") }
+        if !typedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return ("You have notes for your next meeting.", "If you quit now, the notes you typed are lost.")
+        }
+        if writingNotes { return ("Hush is still writing your notes.", "If you quit now, Hush finishes the notes the next time it opens.") }
+        return nil
+    }
+}
+
 /// The alert before "Delete meeting" removes a meeting folder. Cancel is the first button and the default (Return);
 /// "Delete meeting" is drawn red and has no key, so a stray key press never deletes.
 public enum DeleteConfirm {
     public static func message(title: String) -> String { "Delete “\(title)”?" }
     public static let info = "The recording, transcript, summary and your notes are removed from this Mac. This cannot be undone."
     public static let buttons = ["Cancel", "Delete meeting"]
+    /// Not while the meeting records or its notes are being made (`busy`): that work still writes to its folder.
+    public static func allowed(_ m: Meeting, busy: Bool) -> Bool { !busy && m.status != .recording }
     /// `clicked`: index of the button the user clicked, 0 = first. Only "Delete meeting" deletes.
     public static func shouldDelete(clicked: Int) -> Bool { buttons.indices.contains(clicked) && buttons[clicked] == "Delete meeting" }
 }

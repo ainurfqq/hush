@@ -174,7 +174,7 @@ struct SettingsView: View {
                     HStack(spacing: Theme.Space.s6) {
                         Text(pick.title).font(Theme.ui(13))
                         if let b = pick.badge { Pill(text: b, fg: Theme.indigo, bg: Theme.indigoSoft) }
-                        if pick.found { Pill(text: "Found on this Mac", fg: Theme.ok, bg: Theme.okSoft) }
+                        if pick.found { Pill(text: AIChoiceText.ready, fg: Theme.ok, bg: Theme.okSoft) }
                     }
                 } trailing: {
                     Button("Change…") { ui.choosingAI = true }.buttonStyle(OutlineButton())
