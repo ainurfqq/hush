@@ -30,6 +30,7 @@ func option(_ f: String) -> String? {
     guard let i = args.firstIndex(of: f), i + 1 < args.count else { return nil }
     let v = args[i + 1]; args.removeSubrange(i...i + 1); return v
 }
+_ = flag("--qa")   // QA debug flag: read from CommandLine.arguments by QA.on (e.g. the fake Keychain), not a command
 func fail(_ msg: String) -> Never { FileHandle.standardError.write(Data("hush: \(msg)\n".utf8)); exit(1) }
 func resolve(_ id: String) -> Meeting {
     if id == "latest" { guard let m = Store.all().first else { fail("no meetings yet") }; return m }

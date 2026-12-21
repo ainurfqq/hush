@@ -306,7 +306,31 @@ public struct AnthropicProvider: AIProvider {
 public enum Keychain {
     static let service = "app.airo.hush"
 
+    /// QA only: with `--qa` and HUSH_QA_FAKE_KEYCHAIN=1, keys live in this in-memory store and the real Keychain
+    /// is never called (it also wins over HUSH_<ACCOUNT>_KEY). HUSH_QA_FAKE_KEYS=gemini,anthropic seeds dummy keys.
+    /// nil = the real Keychain. Under `--qa`, each call logs KEYCHAIN_FAKE or KEYCHAIN_REAL with the account name only.
+    static var fake: [String: String]? = fakeStore(qa: QA.on, env: ProcessInfo.processInfo.environment)
+    private static let fakeLock = NSLock()
+
+    static func fakeStore(qa: Bool, env: [String: String]) -> [String: String]? {
+        guard qa, env["HUSH_QA_FAKE_KEYCHAIN"] == "1" else { return nil }
+        var store: [String: String] = [:]
+        for a in (env["HUSH_QA_FAKE_KEYS"] ?? "").split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }) where !a.isEmpty {
+            store[a] = "qa-fake-\(a)-key"
+        }
+        return store
+    }
+
+    /// Runs `body` on the fake store; nil when the real Keychain is in use.
+    private static func withFake<T>(_ body: (inout [String: String]) -> T) -> T? {
+        fakeLock.lock(); defer { fakeLock.unlock() }
+        guard fake != nil else { return nil }
+        return body(&fake!)
+    }
+
     public static func set(_ account: String, _ value: String) {
+        if withFake({ $0[account] = value.isEmpty ? nil : value }) != nil { if QA.on { Log.write("KEYCHAIN_FAKE set \(account)") }; return }
+        if QA.on { Log.write("KEYCHAIN_REAL set \(account)") }
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
         SecItemDelete(q as CFDictionary)
         guard !value.isEmpty else { return }
@@ -316,10 +340,12 @@ public enum Keychain {
     }
 
     public static func get(_ account: String) -> String? {
+        if let v = withFake({ $0[account] }) { if QA.on { Log.write("KEYCHAIN_FAKE get \(account)") }; return v }
         if let env = ProcessInfo.processInfo.environment["HUSH_\(account.uppercased())_KEY"], !env.isEmpty { return env }
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                 kSecAttrAccount as String: account, kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
         var out: AnyObject?
+        if QA.on { Log.write("KEYCHAIN_REAL get \(account)") }
         guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
         return String(data: d, encoding: .utf8)
     }

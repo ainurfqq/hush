@@ -13,7 +13,8 @@ build/hush-tests
 
 [ "${1:-}" = "--unit" ] && exit 0
 
-if ! build/Hush.app/Contents/MacOS/hush-cli doctor >/dev/null 2>&1; then
+# Fake Keychain: doctor only needs the engines; reading the real AI key would stop at a macOS Keychain prompt.
+if ! HUSH_QA_FAKE_KEYCHAIN=1 build/Hush.app/Contents/MacOS/hush-cli --qa doctor >/dev/null 2>&1; then
   echo "==> e2e skipped: engines/models missing (run: hush setup)"; exit 0
 fi
 if [ ! -f tests/fixtures/meeting1.wav ]; then
