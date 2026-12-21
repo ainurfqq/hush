@@ -152,23 +152,20 @@ struct SettingsView: View {
 
     /// The current pick, named as on the choice cards.
     var pick: (title: String, badge: String?, found: Bool) {
-        switch model.config.provider {
-        case .claudeCLI: return ("Claude Code", "Best quality", ai.claude)
-        case .codexCLI: return ("Free ChatGPT account (Codex)", "Free", ai.codex)
-        case .gemini: return ("Free Google Gemini", "Free · fast", ai.gemini)
+        let kind = model.config.provider, name = AIChoiceText.name(kind)
+        switch kind {
+        case .claudeCLI: return (name, "Best quality", ai.claude)
+        case .codexCLI: return (name, "Free", ai.codex)
+        case .gemini: return (name, "Free · fast", ai.gemini)
         case .openAICompatible:
-            return ["127.0.0.1", "localhost"].contains(URL(string: model.config.openAIBaseURL)?.host ?? "")
-                ? ("Free on this Mac (Ollama)", "Fully private", ai.ollama) : ("OpenAI-compatible server", nil, false)
-        case .anthropic: return ("Anthropic API", nil, false)
-        case .none: return ("Without AI", nil, false)
+            return localServer ? (name, "Fully private", ai.ollama) : ("OpenAI-compatible server", nil, false)
+        case .anthropic, .none: return (name, nil, false)
         }
     }
 
-    var aiCaption: String {
-        model.config.provider == .none
-            ? "Summaries use local rules. Audio never leaves your Mac. “Change…” opens the five choice cards from the first run."
-            : "Only text you summarize or ask about goes to \(pick.title). Audio never leaves your Mac. “Change…” opens the five choice cards from the first run."
-    }
+    var localServer: Bool { ["127.0.0.1", "localhost"].contains(URL(string: model.config.openAIBaseURL)?.host ?? "") }
+
+    var aiCaption: String { AIChoiceText.caption(model.config.provider, local: localServer) }
 
     var aiSection: some View {
         VStack(alignment: .leading, spacing: Theme.Space.s8) {

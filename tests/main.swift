@@ -535,9 +535,13 @@ test("Anthropic provider: headers, body, text parsing, refusal handling (mock se
 }
 
 test("Keychain stores, reads and deletes a key; env override wins") {
-    let acct = "test-\(UUID().uuidString.prefix(6))"
-    Keychain.set(acct, "secret-1"); expect(Keychain.get(acct) == "secret-1", "stored")
-    Keychain.set(acct, ""); expect(Keychain.get(acct) == nil, "deleted")
+    // The fake store, so no test touches the real login Keychain.
+    let saved = Keychain.fake
+    Keychain.fake = [:]
+    Keychain.set("test-acct", "secret-1"); expect(Keychain.get("test-acct") == "secret-1", "stored")
+    Keychain.set("test-acct", ""); expect(Keychain.get("test-acct") == nil, "deleted")
+    Keychain.fake = saved
+    // Without the fake, the env override answers before the Keychain is asked.
     setenv("HUSH_ENVTEST_KEY", "from-env", 1); expect(Keychain.get("envtest") == "from-env", "env override")
 }
 
@@ -801,6 +805,15 @@ test("Library: open tasks, home line, people and search line") {
     expect(LibraryText.searchLine(a, query: "Newer") == nil, "title only: no line")
     expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Finding speakers in call audio", percent: 5)) == "Finding who spoke · 5%", "plain step words")
     expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Writing the summary", percent: nil)) == "Writing the summary…", "no percent")
+}
+
+test("AI choice names: Settings uses the first-run names; the caption names the company") {
+    expect(AIChoiceText.name(.codexCLI) == "ChatGPT, free account" && AIChoiceText.name(.openAICompatible) == "Only on this Mac", "card names")
+    let c = AIChoiceText.caption(.codexCLI, local: false)
+    expect(c.hasPrefix("Only text you summarize or ask about goes to ChatGPT."), c)
+    expect(AIChoiceText.caption(.openAICompatible, local: true).contains("goes to Ollama on this Mac."), "Ollama")
+    expect(AIChoiceText.caption(.openAICompatible, local: false).contains("goes to the server you set."), "remote server")
+    expect(AIChoiceText.caption(.none, local: false).hasPrefix("Summaries use local rules."), "no AI")
 }
 
 test("First run: check cards, speech files, hidden check, AI test words, Ollama pull") {
