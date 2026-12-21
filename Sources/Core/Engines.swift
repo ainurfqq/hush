@@ -115,7 +115,8 @@ public struct TranscriptPiece {
 
 public enum Transcriber {
     /// Transcribes one short WAV file (≤ ~30 s) with per-call language detection.
-    public static func transcribe(_ wav: URL, language: String = "auto", config: Config = .load(), live: Bool = false) throws -> TranscriptPiece {
+    /// `partial`: a live partial (rough text of a phrase still being spoken).
+    public static func transcribe(_ wav: URL, language: String = "auto", config: Config = .load(), live: Bool = false, partial: Bool = false) throws -> TranscriptPiece {
         let port = try WhisperServer.shared.ensureRunning(config: config, live: live)
         var form = MultipartForm()
         form.addFile("file", filename: "a.wav", mime: "audio/wav", data: try Data(contentsOf: wav))
@@ -141,6 +142,10 @@ public enum Transcriber {
         var text = cleanText((j["text"] as? String) ?? "")
         if !hint.isEmpty, text.hasPrefix(Keyterms.lead) { text = "" }     // on silence whisper can echo its prompt
         let lang = (j["detected_language"] as? String) ?? (j["language"] as? String)
+        if QA.env("HUSH_QA_ASR_LOG") == "1" {      // QA only (--qa): one line per whisper request, with its text
+            let temps = segs.compactMap { $0["temperature"] as? Double }.map { String(format: "%.1f", $0) }.joined(separator: ",")
+            Log.write("asr lang=\(language) pass=\(partial ? "partial" : "final") bytes=\((try? FileManager.default.attributesOfItem(atPath: wav.path)[.size] as? Int) ?? 0) det=\(lang ?? "-") temps=[\(temps)] text=\(text)")
+        }
         let words: [TimedWord] = segs.flatMap { seg in
             ((seg["words"] as? [[String: Any]]) ?? []).compactMap { w in
                 guard let t = w["word"] as? String, let a = w["start"] as? Double, let b = w["end"] as? Double else { return nil }
@@ -152,11 +157,12 @@ public enum Transcriber {
         // Auto mode with a language list: a guess outside the list (Greek, Korean… on short or noisy audio) is redone
         // in the last listed language heard, so the line keeps its words instead of turning into another script.
         if language == "auto", !config.languages.isEmpty, !text.isEmpty, let got = piece.language {
-            if config.languages.contains(got) { lastListed.set(got) }
+            // A partial (short window, short audio) guesses too often wrong to steer the redo of later finals.
+            if config.languages.contains(got) { if !partial { lastListed.set(got) } }
             else {
                 let redo = lastListed.get(in: config.languages) ?? config.languages[0]
                 Log.write("language guess \(got) not in \(config.languages.joined(separator: ",")); redoing as \(redo)")
-                return try transcribe(wav, language: redo, config: config, live: live)
+                return try transcribe(wav, language: redo, config: config, live: live, partial: partial)
             }
         }
         return piece

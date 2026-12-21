@@ -1,0 +1,126 @@
+2026-12-21T05:56:10Z mic started 48000.0 Hz, voice processing false
+RECORD_STARTED
+2026-12-21T05:56:10Z whisper-server pid 11958 port 18576
+2026-12-21T05:56:12Z asr lang=auto pass=partial bytes=32044 det=english temps=[] text=
+2026-12-21T05:56:13Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Halo, Daniel. Terima kasih.
+PARTIAL_AT 3.02 (audio clock) chunk@0.00 end=2.00 keys=room@0.00: Halo, Daniel. Terima kasih.
+2026-12-21T05:56:15Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0] text=Halo, Daniel. Terima kasih sudah join Beauty and Pug.
+PARTIAL_AT 5.10 (audio clock) chunk@0.00 end=4.00 keys=room@0.00: Halo, Daniel. Terima kasih sudah join Beauty and Pug.
+2026-12-21T05:56:16Z asr lang=auto pass=final bytes=150444 det=indonesian temps=[0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini.
+LINE_AT 6.16 (audio clock) chunk@0.00 end=4.70 keys=room@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini.
+2026-12-21T05:56:18Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Hari ini kita mau bahas perencayaan.
+PARTIAL_AT 7.75 (audio clock) chunk@4.70 end=6.70 keys=room@4.70: Hari ini kita mau bahas perencayaan.
+2026-12-21T05:56:20Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0,0.0] text=Hari ini kita mau bahas perencana campaign digital untuk lawan
+PARTIAL_AT 9.76 (audio clock) chunk@4.70 end=8.70 keys=room@4.70: Hari ini kita mau bahas perencana campaign digital untuk lawan
+2026-12-21T05:56:21Z asr lang=id pass=partial bytes=192044 det=indonesian temps=[0.0,0.0] text=Hari ini kita mau bahas perencana campaign digital untuk launching produk baru kalian di bulan ini
+PARTIAL_AT 11.23 (audio clock) chunk@4.70 end=10.70 keys=room@4.70: Hari ini kita mau bahas perencana campaign digital untuk launching produk baru kalian di bulan ini
+2026-12-21T05:56:23Z asr lang=auto pass=final bytes=224044 det=indonesian temps=[0.0,0.0] text=Hari ini kita mau bahas perencana campaign digital untuk launching produk baru kalian di bulan Januari.
+LINE_AT 12.87 (audio clock) chunk@4.70 end=11.70 keys=room@4.70: Hari ini kita mau bahas perencana campaign digital untuk launching produk baru kalian di bulan Januari.
+2026-12-21T05:56:36Z asr lang=auto pass=partial bytes=96044 det=indonesian temps=[0.0] text=tentu biasa ya kita mulai
+PARTIAL_AT 26.42 (audio clock) chunk@22.30 end=25.30 keys=room@22.30: tentu biasa ya kita mulai
+2026-12-21T05:56:38Z asr lang=id pass=partial bytes=160044 det=indonesian temps=[0.0] text=Tentu, biasanya kita mulai dari reset audience dulu
+PARTIAL_AT 27.75 (audio clock) chunk@22.30 end=27.30 keys=room@22.30: Tentu, biasanya kita mulai dari reset audience dulu
+2026-12-21T05:56:39Z asr lang=id pass=partial bytes=192044 det=indonesian temps=[0.0,0.0] text=Terus, biasanya kita mulai dari reset audience dulu, lalu kita susu
+PARTIAL_AT 28.78 (audio clock) chunk@22.30 end=28.30 keys=room@22.30: Terus, biasanya kita mulai dari reset audience dulu, lalu kita susu
+2026-12-21T05:56:40Z asr lang=id pass=partial bytes=224044 det=indonesian temps=[0.0,0.0] text=Terus, biasanya kita mulai dari reset audience dulu, lalu kita susun content di lain.
+PARTIAL_AT 29.83 (audio clock) chunk@22.30 end=29.30 keys=room@22.30: Terus, biasanya kita mulai dari reset audience dulu, lalu kita susun content di lain.
+2026-12-21T05:56:41Z asr lang=id pass=partial bytes=256044 det=indonesian temps=[0.0,0.0] text=Terus kita mulai dari reset audience dulu, lalu kita susun content pilar, terus kita
+PARTIAL_AT 30.82 (audio clock) chunk@22.30 end=30.30 keys=room@22.30: Terus kita mulai dari reset audience dulu, lalu kita susun content pilar, terus kita
+2026-12-21T05:56:42Z asr lang=auto pass=final bytes=233644 det=indonesian temps=[0.0,0.0] text=Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+LINE_AT 32.46 (audio clock) chunk@22.30 end=29.60 keys=room@22.30: Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+2026-12-21T05:56:44Z asr lang=auto pass=partial bytes=118444 det=indonesian temps=[0.0] text=Terus kita bikin kalender konten untuk M4 M1
+PARTIAL_AT 34.39 (audio clock) chunk@29.60 end=33.30 keys=room@29.60: Terus kita bikin kalender konten untuk M4 M1
+2026-12-21T05:56:46Z asr lang=auto pass=final bytes=137644 det=indonesian temps=[0.0] text=Terus kita bikin kalender konten untuk M4 minggu pertama.
+LINE_AT 35.48 (audio clock) chunk@29.60 end=33.90 keys=room@29.60: Terus kita bikin kalender konten untuk M4 minggu pertama.
+2026-12-21T05:56:47Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Setelah itu baru masuk ke tangan.
+PARTIAL_AT 36.93 (audio clock) chunk@33.90 end=35.90 keys=room@33.90: Setelah itu baru masuk ke tangan.
+2026-12-21T05:56:49Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0,0.0] text=Setelah itu baru masuk ke tahap produksi dan iklan berbay ang.
+PARTIAL_AT 39.02 (audio clock) chunk@33.90 end=37.90 keys=room@33.90: Setelah itu baru masuk ke tahap produksi dan iklan berbay ang.
+2026-12-21T05:56:50Z asr lang=auto pass=final bytes=144044 det=indonesian temps=[0.0,0.0] text=Setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+LINE_AT 40.12 (audio clock) chunk@33.90 end=38.40 keys=room@33.90: Setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+2026-12-21T05:57:02Z asr lang=auto pass=partial bytes=96044 det=malay temps=[0.0] text=Okey, itu cocok sekali dengan pengalaman.
+2026-12-21T05:57:02Z language guess ms not in id,en; redoing as id
+2026-12-21T05:57:03Z asr lang=id pass=partial bytes=96044 det=indonesian temps=[0.0] text=Oke, itu cocok sekali dengan pengalaman.
+2026-12-21T05:57:03Z live partial took 1516 ms: no more partials for room@48.00
+PARTIAL_AT 52.52 (audio clock) chunk@48.00 end=51.00 keys=room@48.00: Oke, itu cocok sekali dengan pengalaman.
+2026-12-21T05:57:04Z asr lang=auto pass=final bytes=124844 det=indonesian temps=[0.0] text=Oke, itu cocok sekali dengan pengalaman kami.
+LINE_AT 53.56 (audio clock) chunk@48.00 end=51.90 keys=room@48.00: Oke, itu cocok sekali dengan pengalaman kami.
+2026-12-21T05:57:06Z asr lang=auto pass=partial bytes=96044 det=indonesian temps=[0.0] text=untuk sebenernya itu Instagram, Reels dan Tipe.
+PARTIAL_AT 56.12 (audio clock) chunk@51.90 end=54.90 keys=room@51.90: untuk sebenernya itu Instagram, Reels dan Tipe.
+2026-12-21T05:57:07Z asr lang=id pass=partial bytes=160044 det=indonesian temps=[0.0,0.0] text=untuk semen itu Instagram, Reels dan TikTok biasanya paling efek.
+PARTIAL_AT 57.38 (audio clock) chunk@51.90 end=56.90 keys=room@51.90: untuk semen itu Instagram, Reels dan TikTok biasanya paling efek.
+2026-12-21T05:57:09Z asr lang=auto pass=final bytes=169644 det=indonesian temps=[0.0,0.0] text=untuk semen itu Instagram, Reels dan TikTok biasanya paling efek itu.
+LINE_AT 58.47 (audio clock) chunk@51.90 end=57.20 keys=room@51.90: untuk semen itu Instagram, Reels dan TikTok biasanya paling efek itu.
+2026-12-21T05:57:10Z asr lang=auto pass=partial bytes=64044 det=english temps=[] text=
+2026-12-21T05:57:12Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0,0.0] text=Link in juga bisa kita pakai untuk konten yang lebih pan jang.
+PARTIAL_AT 62.29 (audio clock) chunk@57.20 end=61.20 keys=room@57.20: Link in juga bisa kita pakai untuk konten yang lebih pan jang.
+2026-12-21T05:57:13Z asr lang=auto pass=final bytes=163244 det=indonesian temps=[0.0,0.0] text=Link in juga bisa kita pakai untuk konten yang lebih profesional.
+LINE_AT 63.36 (audio clock) chunk@57.20 end=62.30 keys=room@57.20: Link in juga bisa kita pakai untuk konten yang lebih profesional.
+2026-12-21T05:57:22Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Terima kasih.
+2026-12-21T05:57:23Z asr lang=auto pass=final bytes=96044 det=indonesian temps=[0.0] text=1 Januari Masih Realistis
+LINE_AT 72.76 (audio clock) chunk@68.70 end=71.70 keys=room@68.70: 1 Januari Masih Realistis
+2026-12-21T05:57:25Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Minggu depan kita finalisasi
+2026-12-21T05:57:27Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0] text=Minggu depan kita finalisasi strategi lalu bulan jauh.
+PARTIAL_AT 76.83 (audio clock) chunk@71.70 end=75.70 keys=room@71.70: Minggu depan kita finalisasi strategi lalu bulan jauh.
+2026-12-21T05:57:28Z asr lang=id pass=partial bytes=192044 det=indonesian temps=[0.0,0.0] text=Minggu depan kita finalisasi strategi lalu bulan desember kita fokus ke produk
+PARTIAL_AT 78.23 (audio clock) chunk@71.70 end=77.70 keys=room@71.70: Minggu depan kita finalisasi strategi lalu bulan desember kita fokus ke produk
+2026-12-21T05:57:30Z asr lang=auto pass=final bytes=224044 det=indonesian temps=[0.0,0.0] text=Minggu depan kita finalisasi strategi lalu bulan desember kita fokus ke produksi konten.
+LINE_AT 79.87 (audio clock) chunk@71.70 end=78.70 keys=room@71.70: Minggu depan kita finalisasi strategi lalu bulan desember kita fokus ke produksi konten.
+2026-12-21T05:57:32Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Jagi di akhir desember 9
+PARTIAL_AT 81.72 (audio clock) chunk@78.70 end=80.70 keys=room@78.70: Jagi di akhir desember 9
+2026-12-21T05:57:34Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0,0.0] text=jadi di akhir desember semua materi sudah siap dan sudah di anggap
+PARTIAL_AT 83.82 (audio clock) chunk@78.70 end=82.70 keys=room@78.70: jadi di akhir desember semua materi sudah siap dan sudah di anggap
+2026-12-21T05:57:35Z asr lang=auto pass=final bytes=153644 det=indonesian temps=[0.0,0.0] text=jadi di akhir desember semua materi sudah siap dan sudah di etru
+LINE_AT 84.92 (audio clock) chunk@78.70 end=83.50 keys=room@78.70: jadi di akhir desember semua materi sudah siap dan sudah di etru
+2026-12-21T05:57:42Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[] text=
+2026-12-21T05:57:43Z asr lang=auto pass=final bytes=105644 det=indonesian temps=[0.0] text=Kita pakai 3 metri utama.
+LINE_AT 93.25 (audio clock) chunk@88.90 end=92.20 keys=room@88.90: Kita pakai 3 metri utama.
+2026-12-21T05:57:45Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=pertama lich dan intresions
+PARTIAL_AT 95.29 (audio clock) chunk@92.20 end=94.20 keys=room@92.20: pertama lich dan intresions
+2026-12-21T05:57:47Z asr lang=auto pass=final bytes=124844 det=indonesian temps=[] text=
+2026-12-21T05:57:49Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=dan ketiga jumlah list yang masuk.
+PARTIAL_AT 99.15 (audio clock) chunk@96.10 end=98.10 keys=room@96.10: dan ketiga jumlah list yang masuk.
+2026-12-21T05:57:51Z asr lang=auto pass=final bytes=115244 det=indonesian temps=[0.0] text=dan ketiga jumlah list yang masuk dari landing page.
+LINE_AT 100.79 (audio clock) chunk@96.10 end=99.70 keys=room@96.10: dan ketiga jumlah list yang masuk dari landing page.
+2026-12-21T05:57:53Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Setiap bulan kita kirim lito
+PARTIAL_AT 102.75 (audio clock) chunk@99.70 end=101.70 keys=room@99.70: Setiap bulan kita kirim lito
+2026-12-21T05:57:55Z asr lang=auto pass=final bytes=124844 det=indonesian temps=[0.0] text=setiap bulan kita kirim liter dalam bentuk PDF.
+LINE_AT 104.67 (audio clock) chunk@99.70 end=103.60 keys=room@99.70: setiap bulan kita kirim liter dalam bentuk PDF.
+2026-12-21T05:58:03Z asr lang=auto pass=partial bytes=64044 det=english temps=[0.0] text=Lisa, cause...
+PARTIAL_AT 113.42 (audio clock) chunk@110.40 end=112.40 keys=room@110.40: Lisa, cause...
+2026-12-21T05:58:06Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0] text=Bisa cost per litakan kita masukkan ke dalam.
+PARTIAL_AT 115.48 (audio clock) chunk@110.40 end=114.40 keys=room@110.40: Bisa cost per litakan kita masukkan ke dalam.
+2026-12-21T05:58:07Z asr lang=auto pass=final bytes=176044 det=indonesian temps=[0.0] text=Bisa cost per lit akan kita masukkan ke dashboard mingguan.
+LINE_AT 117.02 (audio clock) chunk@110.40 end=115.90 keys=room@110.40: Bisa cost per lit akan kita masukkan ke dashboard mingguan.
+2026-12-21T05:58:09Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Kita juga bisa kasih targaan.
+PARTIAL_AT 118.93 (audio clock) chunk@115.90 end=117.90 keys=room@115.90: Kita juga bisa kasih targaan.
+2026-12-21T05:58:11Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0] text=Kita juga bisa kasih target awal misalnya di bawah
+PARTIAL_AT 120.97 (audio clock) chunk@115.90 end=119.90 keys=room@115.90: Kita juga bisa kasih target awal misalnya di bawah
+2026-12-21T05:58:12Z asr lang=auto pass=final bytes=166444 det=indonesian temps=[0.0] text=Kita juga bisa kasih target awal misalnya di bawah 50 ribu
+LINE_AT 122.22 (audio clock) chunk@115.90 end=121.10 keys=room@115.90: Kita juga bisa kasih target awal misalnya di bawah 50 ribu
+2026-12-21T05:58:19Z whisper-server pid 12275 port 18237
+2026-12-21T05:58:35Z asr lang=auto pass=final bytes=881900 det=indonesian temps=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk baru kalian di bulan Januari. Tentu, biasanya kita mulai dari riset audience dulu, lalu kita susun content pilar, terus kita bikin kalender content untuk 4 minggu pertama. Setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+2026-12-21T05:58:40Z asr lang=auto pass=final bytes=868652 det=english temps=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0] text=Thanks Rina, happy to be here. We are quite excited about this launch. Before we start, can you walk me through how your team usually plans a campaign like this? That sounds sensible. Our main market is young professionals in Jakarta and Sierra Beale, mostly between 25 and 35 years old. What is your timeline for the first campaign? We would like to go live on the 5th of January if possible.
+2026-12-21T05:58:44Z asr lang=auto pass=final bytes=59340 det=english temps=[0.0] text=- Happy to be here.
+2026-12-21T05:58:49Z asr lang=auto pass=final bytes=461644 det=indonesian temps=[0.0,0.0,0.0,0.0,0.0] text=Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu, Instagram, Rails, dan TikTok biasanya paling efektif. LinkedIn juga bisa kita pakai untuk konten yang lebih profesional.
+2026-12-21T05:58:54Z asr lang=auto pass=final bytes=455150 det=indonesian temps=[0.0,0.0,0.0,0.0] text=5 Januari masih realistis, minggu depan kita finalisasi strategi, lalu bulan Desember kita fokus ke produksi konten , jadi di akhir Desember semua materi sudah siap dan sudah di-approve
+2026-12-21T05:58:59Z asr lang=auto pass=final bytes=407790 det=english temps=[0.0,0.0,0.0,0.0] text=Great. And how do you measure success? Our board will ask me about the numbers. I like that. Can we also track the cost per lead? That is the number my finance team cares about the most.
+2026-12-21T05:59:01Z asr lang=id pass=final bytes=794446 det=indonesian temps=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0] text=Kita pakai 3 metrik utama. Pertama, reach dan impressions. Kedua, engagement rate. Dan ketiga, jumlah leads yang masuk dari landing page. Setiap bulan kita kirim report dalam bentuk PDF. Bisa, cost per lead akan kita masukkan ke dashboard minggu an. Kita juga bisa kasih target awal, misalnya di bawah 50 ribu .
+2026-12-21T05:59:01Z speech model unloaded (idle)
+LIVE 0.0 room: Halo Daniel, terima kasih sudah join meeting pagi ini.
+LIVE 4.7 room: Hari ini kita mau bahas perencana campaign digital untuk launching produk baru kalian di bulan Januari.
+LIVE 22.3 room: Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+LIVE 29.6 room: Terus kita bikin kalender konten untuk M4 minggu pertama.
+LIVE 33.9 room: Setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+LIVE 48.0 room: Oke, itu cocok sekali dengan pengalaman kami.
+LIVE 51.9 room: untuk semen itu Instagram, Reels dan TikTok biasanya paling efek itu.
+LIVE 57.2 room: Link in juga bisa kita pakai untuk konten yang lebih profesional.
+LIVE 68.7 room: 1 Januari Masih Realistis
+LIVE 71.7 room: Minggu depan kita finalisasi strategi lalu bulan desember kita fokus ke produksi konten.
+LIVE 78.7 room: jadi di akhir desember semua materi sudah siap dan sudah di etru
+LIVE 88.9 room: Kita pakai 3 metri utama.
+LIVE 96.1 room: dan ketiga jumlah list yang masuk dari landing page.
+LIVE 99.7 room: setiap bulan kita kirim liter dalam bentuk PDF.
+LIVE 110.4 room: Bisa cost per lit akan kita masukkan ke dashboard mingguan.
+LIVE 115.9 room: Kita juga bisa kasih target awal misalnya di bawah 50 ribu
+MEETING /private/tmp/claude-501/s/652307296145/scratchpad/th.7xfK/meetings/2026-12-21-125607-qa-mic-test

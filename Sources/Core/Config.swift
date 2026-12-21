@@ -53,6 +53,8 @@ public struct Config: Codable, Equatable {
     public var asrModel: String = "ggml-large-v3-turbo-q5_0.bin"
     /// Faster model for live captions + prompter. The big model still makes the final transcript after the meeting.
     public var liveAsrModel: String = "ggml-small-q5_1.bin"
+    /// Live transcript: show rough grey text while a phrase is still spoken, then the final text in its place.
+    public var livePartials: Bool = true
     /// "auto", "id", "en", …
     public var language: String = "auto"
     /// With "auto": the languages spoken in meetings. A guess outside this list is transcribed again in the last listed language heard.
@@ -88,7 +90,7 @@ public struct Config: Codable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case provider, prompterProvider, model, prompterModel, openAIBaseURL, claudePath, codexPath, claudeConfigDir, codexHome, asrModel, liveAsrModel, language, languages, storageDir,
+        case provider, prompterProvider, model, prompterModel, openAIBaseURL, claudePath, codexPath, claudeConfigDir, codexHome, asrModel, liveAsrModel, livePartials, language, languages, storageDir,
              prompterOpacity, prompterAutoAnswer, prompterStyle, contextFile, vocabulary, userName, acknowledgedConsent, setupDone, maskSecrets, lastHiddenCheck
     }
     /// Tolerant decoding: unknown or missing keys fall back to defaults, so old config files keep working.
@@ -106,6 +108,7 @@ public struct Config: Codable, Equatable {
         codexHome = (try? c.decode(String.self, forKey: .codexHome)) ?? d.codexHome
         asrModel = (try? c.decode(String.self, forKey: .asrModel)) ?? d.asrModel
         liveAsrModel = (try? c.decode(String.self, forKey: .liveAsrModel)) ?? d.liveAsrModel
+        livePartials = (try? c.decode(Bool.self, forKey: .livePartials)) ?? d.livePartials
         language = (try? c.decode(String.self, forKey: .language)) ?? d.language
         languages = (try? c.decode([String].self, forKey: .languages)) ?? d.languages
         storageDir = try? c.decode(String.self, forKey: .storageDir)

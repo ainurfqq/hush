@@ -252,6 +252,7 @@ struct LevelRow: View {
 struct LiveWindow: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject var tab = LiveTab.shared
+    @ObservedObject var scroll = LiveScroll.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -311,7 +312,7 @@ struct LiveWindow: View {
     var transcript: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                LazyVStack(alignment: .leading, spacing: 12) {
                     if model.liveLines.isEmpty {
                         Text(model.isRecording ? "Listening… lines appear a few seconds after people speak." : "Start a recording from the menu bar.")
                             .font(.system(size: 14)).foregroundStyle(Theme.ink3).padding(.top, 8)
@@ -321,7 +322,10 @@ struct LiveWindow: View {
                             Text(l.who == "me" ? "You" : l.who == "room" ? "Room" : "Them").font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(l.who == "me" ? Theme.ink : Theme.rgb(0x7A3E06)).frame(width: 52, alignment: .leading)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(l.text).font(.system(size: 15)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                                // Rough text (still changing) is grey; the final text replaces it in the same row.
+                                Text(l.text).font(.system(size: 15)).foregroundStyle(l.isPartial ? AnyShapeStyle(Theme.ink3) : AnyShapeStyle(.primary))
+                                    .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityLabel(l.isPartial ? "Rough text: \(l.text)" : l.text)
                                 if let q = l.question {
                                     Text(q == model.prompterQuestion ? "Question · answer is on the prompter"
                                          : (model.config.prompterAutoAnswer ? "Question · pick it on the prompter for an answer" : "Question · press ⌃⌥A for an answer"))
@@ -335,12 +339,30 @@ struct LiveWindow: View {
                     }
                     if model.catchUpBusy || !model.catchUp.isEmpty { catchUpCard.id("catchup") }
                     if model.askBusy || model.askAnswer != nil { askCard.id("ask") }
+                    Color.clear.frame(height: 1).id("bottom").onAppear { scroll.follow = true }
                 }
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .onChange(of: model.liveLines.count) { _ in if let last = model.liveLines.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } } }
+            .overlay(alignment: .bottomTrailing) {
+                if !scroll.follow {
+                    Button { scroll.follow = true; withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } } label: {
+                        Label("Jump to bottom", systemImage: "arrow.down").font(.system(size: 13, weight: .semibold)).padding(.horizontal, 6).frame(minHeight: 30)
+                    }
+                    .buttonStyle(OutlineButton()).background(Theme.panel, in: RoundedRectangle(cornerRadius: 8)).padding(16)
+                }
+            }
+            .onChange(of: model.liveLines) { _ in if scroll.follow { withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } } }
             .onChange(of: model.catchUp) { _ in withAnimation { proxy.scrollTo("catchup", anchor: .bottom) } }
             .onChange(of: model.askAnswer) { _ in withAnimation { proxy.scrollTo("ask", anchor: .bottom) } }
+            .onAppear {
+                // A scroll up in this window pauses auto-scroll (content that grows does not send scroll events).
+                guard scroll.monitor == nil else { return }
+                scroll.monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { e in
+                    if e.window?.title == "Hush Live", e.scrollingDeltaY > 0 { LiveScroll.shared.follow = false }
+                    return e
+                }
+            }
+            .onDisappear { if let m = scroll.monitor { NSEvent.removeMonitor(m); scroll.monitor = nil } }
         }
     }
 
@@ -405,6 +427,14 @@ struct LiveWindow: View {
 final class LiveTab: ObservableObject {
     static let shared = LiveTab()
     @Published var index = 1
+}
+
+/// Auto-scroll of the live transcript follows new text until the user scrolls up;
+/// it starts again at the bottom or with "Jump to bottom".
+final class LiveScroll: ObservableObject {
+    static let shared = LiveScroll()
+    @Published var follow = true
+    var monitor: Any?
 }
 
 // MARK: notes window
@@ -855,6 +885,9 @@ struct SettingsView: View {
                     Text("Small (fast, recommended on 8 GB Macs)").tag("ggml-small-q5_1.bin")
                     Text("Same as final transcript (slower, more accurate)").tag("")
                 }
+                Toggle("Show rough text while people speak", isOn: $model.config.livePartials)
+                Text("Grey text appears about 2 s after someone starts to speak, then the final text replaces it. Off: text shows when a phrase ends. Takes effect at the next recording.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Picker("Language", selection: $model.config.language) {
                     Text("Auto (mixed languages)").tag("auto"); Text("Indonesian").tag("id"); Text("English").tag("en")
                 }

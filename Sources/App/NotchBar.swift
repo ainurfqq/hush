@@ -74,16 +74,30 @@ final class NotchController {
     }
 
     private var mouseTimer: Timer?
+    private var snapshotTimer: Timer?
 
     func show() {
-        state.mode = .collapsed; relayout(); panel.orderFrontRegardless()
+        // QA only (--qa): HUSH_QA_NOTCH_OPEN=1 shows the open (hover) view without a pointer on it, for screenshots.
+        state.mode = QA.env("HUSH_QA_NOTCH_OPEN") == "1" ? .hover : .collapsed
+        relayout(); panel.orderFrontRegardless()
         panel.ignoresMouseEvents = true
         mouseTimer?.invalidate()
         // 30 times a second: accept the mouse only over the black shape, pass it through everywhere else.
         mouseTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.updateMousePassThrough() }
+        // QA only (--qa): HUSH_QA_NOTCH_SNAPSHOT=<folder> saves the bar's own drawing there every second (notch-<n>.png).
+        // The panel is hidden from screen capture, so this is how a test can see it.
+        snapshotTimer?.invalidate(); snapshotTimer = nil
+        if let dir = QA.env("HUSH_QA_NOTCH_SNAPSHOT") {
+            var n = 0
+            snapshotTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+                guard let self, let rep = self.host.bitmapImageRepForCachingDisplay(in: self.host.bounds) else { return }
+                self.host.cacheDisplay(in: self.host.bounds, to: rep)
+                n += 1; try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("notch-\(n).png"))
+            }
+        }
     }
     func hide() {
-        collapseWork?.cancel(); mouseTimer?.invalidate(); mouseTimer = nil
+        collapseWork?.cancel(); mouseTimer?.invalidate(); mouseTimer = nil; snapshotTimer?.invalidate(); snapshotTimer = nil
         panel.orderOut(nil); state.mode = .collapsed; state.pinned = false
     }
 
@@ -231,7 +245,7 @@ struct NotchView: View {
             }
             if let l = model.liveLines.last {
                 (Text(l.who == "me" ? "You  " : l.who == "room" ? "Room  " : "Them  ").bold().foregroundColor(Color(red: 0.95, green: 0.76, blue: 0.55))
-                 + Text(l.text).foregroundColor(.white.opacity(0.85)))
+                 + Text(l.text).foregroundColor(.white.opacity(l.isPartial ? 0.5 : 0.85)))   // rough text is dimmer
                     .font(.system(size: 13)).lineLimit(2)
             } else {
                 Text("Listening…").font(.system(size: 13)).foregroundStyle(.white.opacity(0.6))
