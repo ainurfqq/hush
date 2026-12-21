@@ -95,7 +95,7 @@ final class AppModel: ObservableObject {
                 r.onLevels = { [weak self] m, s in DispatchQueue.main.async { self?.levels(m, s) } }
                 try r.start()
                 self.recorder = r; self.isRecording = true; self.recordingMode = mode
-                if CommandLine.arguments.contains("--record") { self.simStart = r.started; print("RECORD_STARTED"); fflush(stdout) }   // QA: audio-clock logs
+                if QA.on, CommandLine.arguments.contains("--record") { self.simStart = r.started; print("RECORD_STARTED"); fflush(stdout) }   // QA: audio-clock lines
                 self.liveLines = []; self.finalizedPhrases = []; self.prompterAnswer = ""; self.prompterQuestion = nil
                 self.liveNotes = ""; self.catchUp = []; self.askAnswer = nil; self.askText = ""
                 self.liveTitle = (try? Store.load(r.meetingID).title) ?? "Meeting"
@@ -158,7 +158,7 @@ final class AppModel: ObservableObject {
         guard LiveLine.merge(line, into: &liveLines, finalized: &finalizedPhrases) else { return }   // a partial that came too late
         if let s0 = simStart, !line.text.isEmpty {
             let at = Date().timeIntervalSince(s0), keys = line.phrases.joined(separator: ",")
-            if line.isPartial { print(String(format: "PARTIAL_AT %.2f (audio clock) chunk@%.2f end=%.2f keys=%@: %@", at, line.t, line.end, keys, line.text)) }
+            if line.isPartial { if QA.on { print(String(format: "PARTIAL_AT %.2f (audio clock) chunk@%.2f end=%.2f keys=%@: %@", at, line.t, line.end, keys, line.text)) } }
             else { print(String(format: "LINE_AT %.2f (audio clock) chunk@%.2f end=%.2f keys=%@: %@", at, line.t, line.end, keys, line.text)) }
             fflush(stdout)
         }
@@ -373,7 +373,8 @@ final class AppModel: ObservableObject {
         _ = try? WhisperServer.shared.ensureRunning(config: config, live: true)   // a real recording warms it at start, too
         let f = FileFeeder()
         f.onLine = { [weak self] l in DispatchQueue.main.async { self?.addLive(l) } }
-        print("LIVE_PARTIALS \(f.live.partials ? "on" : "off") model \(Engines.asrModel(config, live: true).lastPathComponent)"); fflush(stdout)
+        if QA.on { print("LIVE_PARTIALS \(f.live.partials ? "on" : "off") model \(Engines.asrModel(config, live: true).lastPathComponent)"); fflush(stdout) }
+        liveLines = []; finalizedPhrases = []
         feeder = f; isRecording = true; prompterStatus = "Simulating from \(url.lastPathComponent)"; simStart = Date()
         if notchStyle { notch.show() }   // as a real recording does
         f.run(url)

@@ -142,7 +142,7 @@ public enum Transcriber {
         var text = cleanText((j["text"] as? String) ?? "")
         if !hint.isEmpty, text.hasPrefix(Keyterms.lead) { text = "" }     // on silence whisper can echo its prompt
         let lang = (j["detected_language"] as? String) ?? (j["language"] as? String)
-        if ProcessInfo.processInfo.environment["HUSH_QA_ASR_LOG"] == "1" {      // QA only: one line per whisper request
+        if QA.env("HUSH_QA_ASR_LOG") == "1" {      // QA only (--qa): one line per whisper request, with its text
             let temps = segs.compactMap { $0["temperature"] as? Double }.map { String(format: "%.1f", $0) }.joined(separator: ",")
             Log.write("asr lang=\(language) pass=\(partial ? "partial" : "final") bytes=\((try? FileManager.default.attributesOfItem(atPath: wav.path)[.size] as? Int) ?? 0) det=\(lang ?? "-") temps=[\(temps)] text=\(text)")
         }

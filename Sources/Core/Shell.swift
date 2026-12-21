@@ -113,6 +113,14 @@ extension Shell {
     }
 }
 
+/// The one QA debug flag: the app or CLI was started with `--qa`. The QA hooks listed on `TestHooks` (HushApp.swift)
+/// work only with it, so a normal run never reads their environment values or prints transcript text.
+public enum QA {
+    public static let on = CommandLine.arguments.contains("--qa")
+    /// A QA environment value; nil without `--qa`.
+    public static func env(_ name: String) -> String? { on ? ProcessInfo.processInfo.environment[name] : nil }
+}
+
 public enum Log {
     private static let lock = NSLock()
     public static var echo = false

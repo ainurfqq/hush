@@ -885,6 +885,9 @@ struct SettingsView: View {
                     Text("Small (fast, recommended on 8 GB Macs)").tag("ggml-small-q5_1.bin")
                     Text("Same as final transcript (slower, more accurate)").tag("")
                 }
+                Toggle("Show rough text while people speak", isOn: $model.config.livePartials)
+                Text("Grey text appears about 2 s after someone starts to speak, then the final text replaces it. Off: text shows when a phrase ends. Takes effect at the next recording.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Picker("Language", selection: $model.config.language) {
                     Text("Auto (mixed languages)").tag("auto"); Text("Indonesian").tag("id"); Text("English").tag("en")
                 }

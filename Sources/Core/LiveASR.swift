@@ -86,7 +86,8 @@ public final class LiveASR {
     /// A partial slower than this turns partials off for the rest of its phrase.
     public var slowPartialMs: Double = 1500
 
-    public init(partials: Bool = ProcessInfo.processInfo.environment["HUSH_LIVE_PARTIALS"] != "0") { self.partials = partials }
+    /// `partials`: the user's setting (`Config.livePartials`); with `--qa`, HUSH_LIVE_PARTIALS=0/1 overrides it.
+    public init(partials: Bool = QA.env("HUSH_LIVE_PARTIALS").map { $0 != "0" } ?? Config.load().livePartials) { self.partials = partials }
 
     static func gate(_ who: String) -> Float { who != "them" ? 0.015 : 0.006 }   // the mic hears room noise; be stricter
 
@@ -191,8 +192,8 @@ public final class LiveASR {
             do {
                 let p = try self.transcribe(audio, .final)
                 if Self.usable(p, duration: Double(audio.count) / 16000) { line.text = p.text }
-                else if !p.text.isEmpty {
-                    Log.write(String(format: "live final dropped (noSpeech %.2f, lang %@): %@", p.noSpeech, p.language ?? "?", p.text))
+                else if !p.text.isEmpty {   // the text itself only with --qa: no transcript in the general log
+                    Log.write(String(format: "live final dropped (noSpeech %.2f, lang %@)%@", p.noSpeech, p.language ?? "?", QA.on ? ": " + p.text : ""))
                 }
             } catch { Log.write("live ASR: \(error)") }
             let ms = Date().timeIntervalSince(t1) * 1000

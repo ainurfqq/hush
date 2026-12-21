@@ -594,6 +594,14 @@ test("Live partials cap: none while the prompter answers, none for the rest of a
     expect(slow.partials == 1 && slow.summary.contains("slow=3"), "slow: \(slow.summary)")
 }
 
+test("Live partials setting: on by default, kept when off; QA values ignored without --qa") {
+    let d = try! JSONDecoder().decode(Config.self, from: Data("{}".utf8))
+    let off = try! JSONDecoder().decode(Config.self, from: Data(#"{"livePartials":false}"#.utf8))
+    expect(d.livePartials && !off.livePartials, "default \(d.livePartials), off \(off.livePartials)")
+    setenv("HUSH_LIVE_PARTIALS", "0", 1); defer { unsetenv("HUSH_LIVE_PARTIALS") }
+    expect(!QA.on && QA.env("HUSH_LIVE_PARTIALS") == nil, "QA.env must be nil without --qa")
+}
+
 print("\n\(passed) passed, \(failed.count) failed")
 for f in failed { print("  ✗ \(f)") }
 try? FileManager.default.removeItem(at: home)

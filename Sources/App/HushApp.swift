@@ -102,11 +102,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-/// Command-line hooks for automated QA (only active when these flags are passed):
+/// Command-line hooks for automated QA (only active when these flags are passed).
+/// The QA debug flag `--qa` (`QA.on`, Sources/Core/Shell.swift) turns on the hooks added for live partials (spike #7):
+///   --qa --mic-status                       print the mic permission (never asks) and quit
+///   --qa with --simulate                    LIVE_PARTIALS and LIVE_STATS lines; PARTIAL_AT lines (as LINE_AT)
+///   --qa with --record                      RECORD_STARTED, then LINE_AT / PARTIAL_AT / ANSWER_SHOWN_AT on the recording clock
+///   HUSH_QA_ASR_LOG=1                       one hush.log line per whisper request, with its text
+///   HUSH_QA_NOTCH_OPEN=1                    the notch bar opens in its hover view without a pointer
+///   HUSH_QA_NOTCH_SNAPSHOT=<folder>         the notch bar saves its own drawing there every second (notch-<n>.png)
+///   HUSH_LIVE_PARTIALS=0|1                  overrides the "rough text while people speak" setting
+///   (the HUSH_* values are read only with --qa; a dropped live final logs its text only with --qa)
+/// Flags that work without --qa:
 ///   --show-prompter <seconds> "<text>"      show the prompter with text, then quit
 ///   --record <seconds> [call|room] [title]  record headlessly, process, quit
 ///   --simulate <wav> [seconds]              feed a WAV through the live path → prompter; logs answer latency
-///   --mic-status                            print the mic permission (never asks) and quit
 ///   --verify-hidden                         run the prompter screen-capture self-test, exit 0 if hidden
 enum TestHooks {
     static func run(_ m: AppModel, _ argv: [String]) {
@@ -117,7 +126,7 @@ enum TestHooks {
             if let n = m.prompterWindowNumber { print("PROMPTER_WINDOW \(n)"); fflush(stdout) }
             quit(after: Double(argv[i + 1]) ?? 10)
         }
-        if argv.contains("--mic-status") {   // QA: reads the mic permission without asking for it
+        if QA.on, argv.contains("--mic-status") {   // QA: reads the mic permission without asking for it
             print("MIC_STATUS \(AVCaptureDevice.authorizationStatus(for: .audio).rawValue) (3 = authorized, 0 = not asked yet)"); fflush(stdout); exit(0)
         }
         if argv.contains("--check-updates") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { Updater.shared.checkNow() } }   // QA: Sparkle flow
@@ -176,7 +185,7 @@ enum TestHooks {
             m.simulate(url)
             DispatchQueue.main.asyncAfter(deadline: .now() + secs) {
                 for l in m.finalLines { print("LIVE \(String(format: "%.1f", l.t)) \(l.who): \(l.text)") }
-                print("LIVE_STATS \(m.simStats)")
+                if QA.on { print("LIVE_STATS \(m.simStats)") }
                 exit(0)
             }
             marks.append(("start", Date()))
