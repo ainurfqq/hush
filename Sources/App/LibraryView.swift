@@ -319,8 +319,8 @@ struct LibraryHome: View {
         card {
             HStack(alignment: .top, spacing: Theme.Space.s10) {
                 Toggle("", isOn: Binding(get: { done }, set: { v in
-                    if v { st.ticked.insert(t.key) } else { st.ticked.remove(t.key) }
-                    model.setTask(t.meetingID, index: t.index, done: v)
+                    let ok = model.setTask(t.meetingID, index: t.index, task: t.item.task, done: v)
+                    if v && ok { st.ticked.insert(t.key) } else { st.ticked.remove(t.key) }
                 })).toggleStyle(.checkbox).labelsHidden()
                 VStack(alignment: .leading, spacing: Theme.Space.s6) {
                     Text(t.item.task).font(Theme.ui(Theme.TextSize.body)).strikethrough(done).fixedSize(horizontal: false, vertical: true)

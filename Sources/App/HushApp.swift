@@ -67,15 +67,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         TestHooks.run(Self.model, CommandLine.arguments)
     }
 
-    /// Quitting mid-meeting or while notes are made would stop that work: ask first.
+    /// Quitting mid-meeting, with notes typed before Start, or while notes are made would stop or lose that: ask first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let m = Self.model
-        guard m.isRecording || !m.busy.isEmpty else { return .terminateNow }
+        guard let t = QuitConfirm.text(recording: m.isRecording, writingNotes: !m.busy.isEmpty, typedNotes: m.liveNotes) else { return .terminateNow }
         let a = NSAlert()
-        a.messageText = m.isRecording ? "Hush is recording a meeting." : "Hush is still writing your notes."
-        a.informativeText = m.isRecording ? "If you quit now, the recording stops. Hush finishes the notes the next time it opens."
-                                          : "If you quit now, Hush finishes the notes the next time it opens."
-        a.addButton(withTitle: "Keep Hush open"); a.addButton(withTitle: "Quit")
+        a.messageText = t.title
+        a.informativeText = t.info
+        QuitConfirm.buttons.forEach { a.addButton(withTitle: $0) }
         NSApp.activate(ignoringOtherApps: true)
         return a.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
     }
@@ -119,7 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 ///                                           (<title>.png, alert.png): screenshots without Screen Recording permission
 ///   HUSH_QA_SETTINGS_SCROLL=prompter|transcription|consent, HUSH_QA_SETTINGS_OPEN=advanced|choose   Settings opens scrolled, expanded, or on the AI cards
 ///   --qa --confirm-delete <meeting id>      show the delete confirmation; prints DELETE_CONFIRM deleted|kept
-///   --qa --quit-alert recording|notes       ask to quit while recording (or writing notes) to show the quit alert
+///   --qa --quit-alert recording|notes|typed ask to quit while recording, writing notes, or with notes typed before Start
 ///   HUSH_QA_MENU=<states>, HUSH_QA_MENU_SNAPSHOT=<folder>  menu bar popover states and pictures (MenuQA, MenuView.swift)
 ///   HUSH_QA_SEARCH, HUSH_QA_BUSY, HUSH_QA_CLOCK   Library search text, busy rows, and the home's clock (LibraryQA, LibraryView.swift)
 ///   HUSH_QA_LIVE=<state>, HUSH_QA_USER=<name>   Live window states for screenshots (LiveQA, LiveWindow.swift)
@@ -153,11 +152,15 @@ enum TestHooks {
             }
         }
         if QA.on, let i = argv.firstIndex(of: "--quit-alert"), i + 1 < argv.count {
-            if argv[i + 1] == "notes" { m.busy["qa"] = "Summarizing…" } else { m.isRecording = true }
+            switch argv[i + 1] {
+            case "notes": m.busy["qa"] = "Summarizing…"
+            case "typed": m.liveNotes = "Ask Daniel: TikTok split, approval flow"
+            default: m.isRecording = true
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 let quit = NSApp.delegate?.applicationShouldTerminate?(NSApp) == .terminateNow
                 print("QUIT_ALERT \(quit ? "quit" : "kept open")"); fflush(stdout)
-                m.isRecording = false; m.busy["qa"] = nil
+                m.isRecording = false; m.busy["qa"] = nil; m.liveNotes = ""
             }
         }
         if argv.contains("--check-updates") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { Updater.shared.checkNow() } }   // QA: Sparkle flow

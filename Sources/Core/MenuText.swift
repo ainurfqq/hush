@@ -2,16 +2,15 @@ import Foundation
 
 /// Texts the menu bar popover builds from app state, here so the unit tests can check them.
 public extension ProviderKind {
-    /// The AI name without its technical tail ("Claude Code", not "Claude Code CLI"); nil when there is no AI.
+    /// The AI name of the first-run cards and Settings without the plan after the comma ("ChatGPT", not
+    /// "ChatGPT, free account"); nil when there is no AI. `label` (Settings → Advanced only) keeps the technical names.
     var shortName: String? {
-        switch self {
-        case .none: return nil
-        case .claudeCLI: return "Claude Code"
-        case .codexCLI: return "Codex"
-        case .openAICompatible: return "OpenAI-compatible"
-        case .anthropic: return "Anthropic"
-        case .gemini: return "Google Gemini"
-        }
+        self == .none ? nil : AIChoiceText.name(self).components(separatedBy: ",")[0]
+    }
+
+    /// The menu header name, as Settings names it: a server not on this Mac is "OpenAI-compatible server".
+    func menuName(baseURL: String) -> String? {
+        self == .openAICompatible && !AIChoiceText.isLocal(baseURL) ? AIChoiceText.remoteServer : shortName
     }
 }
 

@@ -13,6 +13,9 @@ public enum Asker {
         return g.count == 1 ? g[0] : nil
     }
 
+    /// The menu bar question card's tag: "Daniel asked" when the asker is known, else "Question caught".
+    public static func pill(_ attendees: [String], me: String) -> String { name(attendees, me: me).map { "\($0) asked" } ?? "Question caught" }
+
     /// "Rina, Daniel" for the hover line (first names, without you); empty when there is no event.
     public static func people(_ attendees: [String], me: String) -> String { others(attendees, me: me).joined(separator: ", ") }
 
@@ -44,6 +47,9 @@ public enum PrompterFallback {
 /// The prompter screen-share check as one state, with its words for Settings → Prompter and the menu bar line.
 public enum ShareCheck: Equatable {
     case never, checking, hidden(day: String), visible(day: String), notSure, needsPermission
+
+    /// The one name of this check: the chip in the notch and the panel, Settings, the first run and the menu bar.
+    public static let title = "Hidden from screen sharing"
 
     /// `saved` is `Config.lastHiddenCheck` ("hidden|15 Dec 2026"). `notSure`: the last run could not tell (never saved).
     public static func state(saved: String, running: Bool, notSure: Bool, needsPermission: Bool) -> ShareCheck {
@@ -98,7 +104,7 @@ public enum ShareCheck: Equatable {
         switch self {
         case .never: return ("", "Check screen sharing")
         case .checking: return ("Checking…", nil)
-        case .hidden(let d): return ("Hidden from sharing · checked \(d)", nil)
+        case .hidden(let d): return ("\(Self.title) · checked \(d)", nil)
         case .visible: return ("Visible when sharing · ", "Check again")
         case .notSure: return ("Not sure · ", "Try again")
         case .needsPermission: return ("Needs Screen Recording · ", "Open System Settings")

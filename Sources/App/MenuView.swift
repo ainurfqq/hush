@@ -48,8 +48,9 @@ struct MenuContent: View {
             HushGlyph.onLight.frame(width: 30, height: 27)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Hush").font(Theme.ui(Theme.TextSize.title, .semibold)).kerning(Theme.Tracking.title * Theme.TextSize.title)
-                Text(model.config.provider.shortName.map { "Ready · AI: \($0)" } ?? "Ready · No AI")
-                    .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).lineLimit(1)
+                Text(model.config.provider.menuName(baseURL: model.config.openAIBaseURL).map { "Ready · AI: \($0)" } ?? "Ready · No AI")
+                    .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)   // "OpenAI-compatible server" is not cut
             }
             Spacer()
             Pill(text: "On this Mac", fg: Theme.ok, bg: Theme.okSoft)
@@ -78,7 +79,7 @@ struct MenuContent: View {
             .buttonStyle(OutlineButton())
         // Until the first meeting: the consent reminder of the old "How to use" step lives here.
         if model.meetings.isEmpty {
-            NoticeCard(title: "Before your first recording", text: "Tell people you are taking notes. Hush has a message ready to paste in the chat.",
+            NoticeCard(title: "First recording? Tell people first.", text: "Tell them you are taking notes. Hush has a message ready to paste in the chat.",
                        kind: .accent, link: copied ? "Consent message copied" : "Copy consent message") {
                 model.copyConsent(); MenuRowFlash.shared.flash()
             }
@@ -196,13 +197,13 @@ struct MenuContent: View {
         Text("Notes in a few minutes, on this Mac").font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).frame(maxWidth: .infinity)
     }
 
-    /// The last question heard, and where its answer is. The asker's name needs the calendar (another ticket).
+    /// The last question heard, and where its answer is. "Daniel asked" when the Calendar event names one other person.
     func questionCard(_ question: String, heard: Date) -> some View {
         // The notch or prompter holds this question (drafting or answered), not an older one.
         let answered = model.prompterQuestion == question
         return VStack(alignment: .leading, spacing: Theme.Space.s6) {
             HStack(spacing: Theme.Space.s8) {
-                Pill(text: "Question caught", fg: Theme.indigo, bg: Theme.accentTint)
+                Pill(text: Asker.pill(model.liveAttendees, me: model.config.userName), fg: Theme.indigo, bg: Theme.accentTint)
                 Text(ago(heard)).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3)
             }
             Text("“\(question)”").font(Theme.ui(Theme.TextSize.body)).fixedSize(horizontal: false, vertical: true)

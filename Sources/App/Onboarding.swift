@@ -263,7 +263,7 @@ struct OnboardingView: View {
             : model.needsScreenPermission ? CheckCard(mark: .open, detail: "Hush needs Screen Recording permission for this check, only to take the test pictures. Turn on Hush in System Settings, then check again.")
             : saved.map { CheckCard(mark: $0.hidden ? .ok : .off, detail: $0.text) }
             ?? CheckCard(mark: .open, detail: model.hiddenCheck ?? "A 3-second check that the prompter stays hidden when you share your screen.")
-        CheckCardView(title: "Hidden when you share your screen", card: card, level: nil, act: { _ in }) {
+        CheckCardView(title: ShareCheck.title, card: card, level: nil, act: { _ in }) {
             if checking { EmptyView() }
             else if model.needsScreenPermission { Button("Open System Settings") { model.openScreenRecordingSettings() }.buttonStyle(FilledButton(bg: Theme.indigo)) }
             else if saved != nil { Button("Check again") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(Theme.ui(Theme.TextSize.small)) }
@@ -529,7 +529,7 @@ struct AIChoiceCards: View {
                     Text(line).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: Theme.Space.s8)
-                if ready { Pill(text: "Ready on this Mac", fg: Theme.ok, bg: Theme.okSoft) }
+                if ready { Pill(text: AIChoiceText.ready, fg: Theme.ok, bg: Theme.okSoft) }
                 else if guide != nil { Text("Set up →").font(Theme.ui(Theme.TextSize.small, .medium)).foregroundStyle(Theme.indigo) }
             }
             .padding(.vertical, Theme.Space.s12).padding(.horizontal, Theme.Space.s14)

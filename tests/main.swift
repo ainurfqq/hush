@@ -285,6 +285,8 @@ test("Stamp: times and the transcript line they open") {
     expect(Stamp.seconds("03:12") == 192 && Stamp.seconds("[12:04]") == 724 && Stamp.seconds("1:00:00") == 3600, "formats")
     expect(Stamp.seconds(nil) == nil && Stamp.seconds("") == nil && Stamp.seconds("12") == nil && Stamp.seconds("3:75") == nil && Stamp.seconds("a:b") == nil, "garbage")
     expect(Stamp.seconds(90) == 90 && Stamp.seconds(-1) == nil, "numbers")
+    expect(Stamp.seconds("999999999999999999:00") == nil && Stamp.seconds("153722867280912930:07") == nil, "huge times: nil, no overflow trap")
+    expect(Stamp.seconds(1e300) == nil && Stamp.seconds(Double.nan) == nil && Stamp.seconds(Int.max) == nil && Stamp.seconds("100:00:00") == 360000, "caps")
     let segs = [Segment(start: 10, end: 20, speaker: "me", text: "a"), Segment(start: 20, end: 30, speaker: "spk1", text: "b"), Segment(start: 40, end: 50, speaker: "me", text: "c")]
     expect(Stamp.segmentIndex(segs, at: 2) == 0, "before the first line → first")
     expect(Stamp.segmentIndex(segs, at: 25) == 1 && Stamp.segmentIndex(segs, at: 40) == 2, "the line that holds it")
@@ -758,6 +760,20 @@ test("Delete meeting asks first: only the \"Delete meeting\" button deletes; Can
     expect(DeleteConfirm.shouldDelete(clicked: 1), "Delete meeting deletes")
     expect(!DeleteConfirm.shouldDelete(clicked: 2) && !DeleteConfirm.shouldDelete(clicked: -1000), "anything else keeps it")
     expect(DeleteConfirm.message(title: "Campaign kickoff") == "Delete “Campaign kickoff”?", "title")
+    var m = sampleMeeting(); m.status = .ready
+    expect(DeleteConfirm.allowed(m, busy: false), "a finished meeting can be deleted")
+    expect(!DeleteConfirm.allowed(m, busy: true), "not while its notes are made")
+    m.status = .recording; expect(!DeleteConfirm.allowed(m, busy: false), "not while it records")
+}
+
+test("Quit asks first when it would stop a recording, lose typed notes, or stop notes being made") {
+    expect(QuitConfirm.text(recording: false, writingNotes: false, typedNotes: "") == nil, "nothing to lose: quit")
+    expect(QuitConfirm.text(recording: false, writingNotes: false, typedNotes: "  \n") == nil, "blank notes are nothing")
+    expect(QuitConfirm.text(recording: false, writingNotes: false, typedNotes: "Ask Daniel")?.title == "You have notes for your next meeting.", "typed notes before Start")
+    expect(QuitConfirm.text(recording: false, writingNotes: true, typedNotes: "Ask Daniel")?.title == "You have notes for your next meeting.", "typed notes win: they are the only thing lost")
+    expect(QuitConfirm.text(recording: true, writingNotes: true, typedNotes: "Ask Daniel")?.title == "Hush is recording a meeting.", "recording first (stopping saves its notes)")
+    expect(QuitConfirm.text(recording: false, writingNotes: true, typedNotes: "")?.title == "Hush is still writing your notes.", "notes being made")
+    expect(QuitConfirm.buttons == ["Keep Hush open", "Quit"], "buttons")
 }
 
 test("Error notes: engine missing offers the download; AI sign-in failure names the provider") {
@@ -767,7 +783,9 @@ test("Error notes: engine missing offers the download; AI sign-in failure names 
     let s = ErrorNote.summaryFailed(provider: .claudeCLI, raw: "claude exit 1: Not logged in", meetingID: "m1")
     expect(s.body.hasPrefix("Claude Code is not signed in.") && s.action == .summarizeAgain("m1"), s.body)
     let codex = ErrorNote.summaryFailed(provider: .codexCLI, raw: "codex exit 1: stream error: timeout. If it says you are not logged in, run: codex login", meetingID: "m1")
-    expect(codex.body.hasPrefix("Codex did not answer."), "codex hint must not read as sign-in: \(codex.body)")
+    expect(codex.body.hasPrefix("ChatGPT did not answer."), "codex hint must not read as sign-in: \(codex.body)")
+    expect(ErrorNote.summaryFailed(provider: .openAICompatible, raw: "timeout", meetingID: "m1").body.hasPrefix("The AI did not answer."), "Ollama card name is not a name")
+    expect(ErrorNote.Action.summarizeAgain("m").label == "Write the summary again" && ErrorNote.Action.transcribeAgain("m").label == "Make the transcript again", "same retry labels as the meeting page")
     var sum = MeetingSummary(summary: "", decisions: [], actionItems: [], openQuestions: [], provider: "local rules (AI failed: boom)")
     expect(Summarizer.aiFailure(sum) == "boom", "aiFailure \(Summarizer.aiFailure(sum) ?? "nil")")
     sum.provider = "claude-cli"; expect(Summarizer.aiFailure(sum) == nil, "AI worked")
@@ -781,6 +799,11 @@ test("Menu bar: notes progress card and short AI names") {
     expect(NotesProgress.pick(busy: ["x": "Finding speakers (5%)"], order: ["x"])?.step == "Finding speakers", "other steps keep their words")
     expect(NotesProgress.pick(busy: [:], order: ["a"]) == nil, "nothing busy, no card")
     expect(ProviderKind.claudeCLI.shortName == "Claude Code" && ProviderKind.gemini.shortName == "Google Gemini" && ProviderKind.none.shortName == nil, "short names")
+    expect(ProviderKind.codexCLI.shortName == "ChatGPT", "a ChatGPT user never reads Codex")
+    expect(ProviderKind.openAICompatible.menuName(baseURL: "http://127.0.0.1:11434/v1") == "Only on this Mac", "Ollama on this Mac")
+    expect(ProviderKind.openAICompatible.menuName(baseURL: "https://openrouter.ai/api/v1") == "OpenAI-compatible server", "a remote server is never called on this Mac")
+    expect(ProviderKind.codexCLI.menuName(baseURL: "https://openrouter.ai/api/v1") == "ChatGPT" && ProviderKind.none.menuName(baseURL: "") == nil, "other kinds keep their name")
+    for k in ProviderKind.allCases where k != .none { expect(AIChoiceText.name(k).hasPrefix(k.shortName ?? "?"), "menu name is the card name: \(k)") }
 }
 
 test("Library: open tasks, home line, people and search line") {
@@ -791,6 +814,10 @@ test("Library: open tasks, home line, people and search line") {
     let open = LibraryText.openTasks([a, b])
     expect(open.map(\.item.task) == ["Kirim akses brand kit", "Tiga draft konten", "Brand guide"], "ticked tasks drop out, newest meeting first")
     expect(open[1].index == 2 && open[1].meetingID == "a" && open[2].meetingTitle == "Demo kickoff", "keeps where each task lives")
+    var t = a
+    expect(t.setTask(index: 2, task: "Tiga draft konten", done: true) && t.summary?.actionItems[2].done == true, "tick: same text at that place")
+    expect(!t.setTask(index: 0, task: "Tiga draft konten", done: true) && t.summary?.actionItems[0].done == false, "tick: another task there now, nothing written")
+    expect(!t.setTask(index: 9, task: "Tiga draft konten", done: true), "tick: the task is gone")
     expect(LibraryText.homeSubline(meetingsLeft: 2, openTasks: 5, hasNotes: true) == "2 meetings left today · 5 open tasks", "full line")
     expect(LibraryText.homeSubline(meetingsLeft: 1, openTasks: 0, hasNotes: false) == "1 meeting left today · no notes yet", "first day")
     expect(LibraryText.homeSubline(meetingsLeft: nil, openTasks: 1, hasNotes: true) == "1 open task", "calendar off")
@@ -852,6 +879,8 @@ test("First run: check cards, speech files, hidden check, AI test words, Ollama 
     expect(Asker.name(["Daniel Hart"], me: "") == "Daniel" && Asker.name(["Rina Wijaya", "Daniel Hart"], me: "") == nil && Asker.name([], me: "") == nil, "asker: name only with one guest")
     expect(Asker.name(["Rina Wijaya", "Daniel Hart"], me: "Rina Wijaya") == "Daniel" && Asker.name(["Rina Wijaya"], me: "Rina") == nil, "asker: never you")
     expect(Asker.people(["Rina Wijaya", "daniel@x.com"], me: "") == "Rina, daniel" && Asker.people(["Rina Wijaya", "Daniel Hart"], me: "Rina") == "Daniel", "asker: first names, without you")
+    expect(Asker.pill(["Daniel Hart"], me: "") == "Daniel asked" && Asker.pill([], me: "") == "Question caught", "menu question card tag")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: false, notSure: false, needsPermission: false).menuLine.text == "Hidden from screen sharing · checked 15 Dec", "one wording for the hidden check")
     expect(PrompterFallback.text(aiFailed: false, hasFile: false, match: nil).needsFile, "no AI, no file: button")
     expect(PrompterFallback.text(aiFailed: true, hasFile: true, match: "Rp15 juta").status == "AI did not answer · from your notes", "AI failed: plain status")
     expect(!PrompterFallback.text(aiFailed: true, hasFile: true, match: nil).status.contains("("), "AI failed: no raw error")
