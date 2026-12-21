@@ -70,15 +70,16 @@ struct MenuContent: View {
                                           : "Uses the mic only and tells the voices in the room apart.")
             .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
         if !setup.engines { enginesWarning }
+        // Button heights: the styles add 6 pt above and below, so 36 and 30 draw at Cape's 48 and 42.
         Button { model.startRecording(mode: model.recordingMode) } label: {
             HStack(spacing: Theme.Space.s8) {
                 Circle().fill(Theme.onFill).frame(width: 10, height: 10); Text("Start recording")
                 Text("⌃⌥R").opacity(0.8).font(Theme.symbol(Theme.TextSize.small))
             }
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 36)
         }
         .buttonStyle(FilledButton(bg: Theme.indigo))
-        Button { model.importAudio() } label: { Text("Import an audio file…").frame(maxWidth: .infinity, minHeight: 42) }
+        Button { model.importAudio() } label: { Text("Import an audio file…").frame(maxWidth: .infinity, minHeight: 30) }
             .buttonStyle(OutlineButton())
         // Until the first meeting: the consent reminder of the old "How to use" step lives here.
         if model.meetings.isEmpty {
@@ -213,17 +214,18 @@ struct MenuContent: View {
         }
         if let q = model.recentQuestions.last, let qt = q.question { questionCard(qt, heard: q.heardAt) }
         // The Live window is optional now: it is where your own notes go.
-        Button { open("live") } label: { Text("Open notes").frame(maxWidth: .infinity, minHeight: 42) }.buttonStyle(OutlineButton())
+        Button { open("live") } label: { Text("Open notes").frame(maxWidth: .infinity, minHeight: 30) }.buttonStyle(OutlineButton())
         Button { model.stopRecording() } label: {
             HStack(spacing: Theme.Space.s8) { RoundedRectangle(cornerRadius: Theme.Radius.tag).fill(Theme.onFill).frame(width: 10, height: 10); Text("Stop and make notes") }
-                .frame(maxWidth: .infinity, minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: 36)
         }.buttonStyle(FilledButton(bg: Theme.ink))
         Text("Notes in a few minutes, on this Mac").font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).frame(maxWidth: .infinity)
     }
 
     /// The last question heard, and where its answer is. The asker's name needs the calendar (another ticket).
     func questionCard(_ question: String, heard: Date) -> some View {
-        let answered = model.config.prompterAutoAnswer || !model.prompterAnswer.isEmpty
+        // The notch or prompter holds this question (drafting or answered), not an older one.
+        let answered = model.prompterQuestion == question
         return VStack(alignment: .leading, spacing: Theme.Space.s6) {
             HStack(spacing: Theme.Space.s8) {
                 Pill(text: "Question caught", fg: Theme.indigo, bg: Theme.accentTint)
@@ -343,7 +345,7 @@ enum MenuQA {
             if on.contains("question") {
                 var l = LiveLine(t: 0, who: "them", text: "Timeline untuk campaign pertama gimana?"); l.heardAt = Date().addingTimeInterval(-4)
                 m.addLiveForDemo(l)
-                m.prompterAnswer = "5 Januari masih realistis."
+                m.prompterQuestion = m.recentQuestions.last?.question; m.prompterAnswer = "5 Januari masih realistis."
             }
             if on.contains("silent") { m.elapsed = 185; m.micLevel = 0; m.sysLevel = 0; m.silentWarning = true }
             if on.contains("callsilent") { m.elapsed = 62; m.sysLevel = 0; m.callSilentWarning = true }
