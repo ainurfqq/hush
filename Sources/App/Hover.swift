@@ -81,12 +81,12 @@ private struct FilledBody: View {
     @Environment(\.isEnabled) var enabled
     var body: some View {
         let hot = h.on && enabled
-        c.label.font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+        c.label.font(Theme.ui(14, .semibold)).foregroundStyle(Theme.onFill)
             .padding(.horizontal, 12).padding(.vertical, 6)
             // Plain and flat: a little darker on hover, darker again while pressed. No glow, no lift.
             .background(
-                RoundedRectangle(cornerRadius: 10).fill(bg)
-                    .overlay(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(c.isPressed ? 0.18 : (hot ? 0.10 : 0))))
+                RoundedRectangle(cornerRadius: Theme.Radius.button).fill(bg)
+                    .overlay(RoundedRectangle(cornerRadius: Theme.Radius.button).fill(c.isPressed ? Theme.overlayPressed : (hot ? Theme.overlayHover : .clear)))
             )
             .opacity(enabled ? 1 : 0.5)
             .animation(.easeOut(duration: 0.09), value: c.isPressed)
@@ -103,10 +103,10 @@ private struct OutlineBody: View {
     @StateObject var h = HoverBox()
     @Environment(\.isEnabled) var enabled
     var body: some View {
-        c.label.font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
+        c.label.font(Theme.ui(13, .medium)).foregroundStyle(Theme.ink)
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 10).fill(c.isPressed ? Theme.chip : (h.on ? Theme.rgb(0xFAF7F1) : .white)))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(h.on ? Theme.ink3.opacity(0.55) : Theme.line))
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.button).fill(c.isPressed ? Theme.chip : (h.on ? Theme.outlineHover : Theme.card)))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.button).stroke(h.on ? Theme.ink3.opacity(0.55) : Theme.line))
             .opacity(enabled ? 1 : 0.5)
             .animation(.easeOut(duration: 0.09), value: c.isPressed)
             .tracksHover(h, cursor: enabled)
@@ -133,7 +133,7 @@ private struct LinkBody: View {
 /// List rows (meetings, recent): soft background on hover, stronger when selected.
 struct RowStyle: ButtonStyle {
     var selected = false
-    var radius: CGFloat = 8
+    var radius: CGFloat = Theme.Radius.input
     func makeBody(configuration: Configuration) -> some View { RowBody(c: configuration, selected: selected, radius: radius) }
 }
 
@@ -145,7 +145,7 @@ private struct RowBody: View {
     var body: some View {
         c.label
             .background(RoundedRectangle(cornerRadius: radius).fill(
-                selected ? Theme.rgb(0xE9E5DC) : c.isPressed ? Theme.rgb(0xE9E5DC) : h.on ? Theme.rgb(0xF0ECE4) : .clear))
+                selected ? Theme.rowSelected : c.isPressed ? Theme.rowSelected : h.on ? Theme.rowHover : .clear))
             .tracksHover(h)
     }
 }

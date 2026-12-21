@@ -9,27 +9,27 @@ struct HushApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent().environmentObject(AppDelegate.model)
+            MenuContent().environmentObject(AppDelegate.model).font(Theme.ui(13))
         } label: {
             MenuBarIcon().environmentObject(AppDelegate.model)
         }
         .menuBarExtraStyle(.window)
 
-        Window("Hush", id: "library") { LibraryView().environmentObject(AppDelegate.model) }
-        Window("Hush Live", id: "live") { LiveWindow().environmentObject(AppDelegate.model) }
+        Window("Hush", id: "library") { LibraryView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
+        Window("Hush Live", id: "live") { LiveWindow().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .defaultSize(width: 640, height: 780)
-        Window("Welcome to Hush", id: "setup") { OnboardingView().environmentObject(AppDelegate.model) }
+        Window("Welcome to Hush", id: "setup") { OnboardingView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
-        Window("Free AI with ChatGPT", id: "codex") { CodexGuideView().environmentObject(AppDelegate.model) }
+        Window("Free AI with ChatGPT", id: "codex") { CodexGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
-        Window("Free AI with Google Gemini", id: "gemini") { GeminiGuideView().environmentObject(AppDelegate.model) }
+        Window("Free AI with Google Gemini", id: "gemini") { GeminiGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
-        Window("Free AI on this Mac", id: "ollama") { OllamaGuideView().environmentObject(AppDelegate.model) }
+        Window("Free AI on this Mac", id: "ollama") { OllamaGuideView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
-        Window("Hush Settings", id: "settings") { SettingsView().environmentObject(AppDelegate.model) }
+        Window("Hush Settings", id: "settings") { SettingsView().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
         // QA only (opened with --open menupreview): the menu-bar popover in a normal window for screenshots.
-        Window("Hush Menu Preview", id: "menupreview") { MenuContent().environmentObject(AppDelegate.model) }
+        Window("Hush Menu Preview", id: "menupreview") { MenuContent().environmentObject(AppDelegate.model).font(Theme.ui(13)) }
             .windowResizability(.contentSize)
     }
 }
