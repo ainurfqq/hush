@@ -5,14 +5,15 @@ This is a measurement. Nothing here is released.
 
 ## Verdict
 
-**GO for arm A2:** whisper re-decode on the same whisper-server, with a short encoder window and a per-phrase language lock.
-Build it as the real feature, under the conditions in "Before shipping" below. Arm B (sherpa zipformer) was not run.
+**Conditional GO for arm A2:** whisper re-decode on the same whisper-server, with a short encoder window and a per-phrase language lock.
+Build it as the real feature only with a cap on slow partials (see "Before shipping"). Without that cap, the prompter's slow answers get more frequent.
+Arm B (sherpa zipformer) was not run.
 
 | Target | Baseline (today) | A2 | Met? |
 |---|---|---|---|
 | First word under ~2 s | 10.1 s | **1.4 s** (clip start); 2.4 s median per phrase | Yes for the first word. Per phrase it is 0.4 s over. |
-| Final quality no worse | WER 11.2% / 29.0% | **11.2% / 24.0%** | Yes. 8 lines differ a little (see "What I found", point 3). |
-| Prompter within ~20% | median 3.32 s (partials off) | **median 3.24 s** | Yes for the median. 2 of 12 answers were slow (6.4 s, 13.9 s). |
+| Final quality no worse | WER 11.2% / 29.0% | **11.2% / 24.0%** | Yes. 9 lines differ a little (see "What I found", point 3). |
+| Prompter within ~20% | median 3.32 s, mean 3.51 s (A2 build, partials off) | median 3.24 s, mean 4.33 s | Median yes (−2%). Mean no (+23%). Tail worse: answers over 6 s were 6 of 36 with partials on, 1 of 36 off (3 rounds). |
 
 Plain re-decode (arm A) is not enough: per phrase the first word took 3.0–3.4 s, and whisper was busy 65% of the time.
 Two cheap changes made A2 faster: a short window (`audio_ctx`) and a language lock.
@@ -76,7 +77,7 @@ Clip 1 = `meeting1.wav` (2 voices). Clip 2 = `meeting2_samevoice.wav` (1 voice).
 | First word per phrase, median / p90 | 8.09 / 10.19 s | 8.09 / 10.16 s | 3.03 / 6.20 s | 3.36 / 5.23 s | **2.42 / 4.95 s** | **2.40 / 4.46 s** | 8.88 / 10.15 s |
 | Final after phrase end, median / p90 / max | 1.15 / 4.41 / 4.99 s | 1.15 / 4.32 / 4.78 s | 1.54 / 4.52 / 7.15 s | 1.82 / 3.83 / 5.62 s | **0.96 / 4.08 / 4.57 s** | **1.01 / 3.37 / 6.06 s** | 1.13 / 3.30 / 4.61 s |
 | WER of final live lines | 11.2% | 11.2% | 11.4% | 29.0% | **11.2%** | **24.0%** | 29.0% |
-| Partials shown / skipped (queue busy) | – | – | 141 / 173 | 143 / 193 | 265 / 49 | 264 / 72 | – |
+| Partials sent / skipped (queue busy) | – | – | 141 / 173 | 143 / 193 | 265 / 49 | 264 / 72 | – |
 | Partial decode, median / max | – | – | 1111 / 8834 ms | 1150 / 6444 ms | **301 / 4474 ms** | **315 / 5817 ms** | – |
 | Final decode, median | – | 1155 ms | 1133 ms | 1176 ms | 939 ms | 893 ms | – |
 | whisper busy share (decode time / clip) | ~20% | 20% | 65% | 65% | **40%** | **38%** | ~19% |
@@ -104,13 +105,24 @@ alternated, 4 questions per run, 12 answers per arm.
 | | Partials off | Partials on |
 |---|---|---|
 | Median | 3.32 s | **3.24 s** (−2%) |
+| Mean | 3.51 s | 4.33 s (+23%) |
 | Worst | 4.81 s | 13.89 s |
 | Over 6 s | 0 of 12 | 2 of 12 (6.44 s, 13.89 s) |
 | Ollama time alone, median | 2.17 s | 2.15 s |
 
+All three rounds (the two earlier ones ran on builds before fixes 1 and 2; logs in `raw/a2-ctx-bug/`, `raw/a2-lang-v1/`):
+
+| Round | Off: median / mean / over 6 s | On: median / mean / over 6 s |
+|---|---|---|
+| Before fix 1 | 3.12 / 3.23 s / 0 of 12 | 3.07 / 3.08 s / 0 of 12 |
+| Before fix 2 | 3.51 / 4.46 s / 1 of 12 (15.08 s) | 3.84 / 5.23 s / 4 of 12 (max 14.61 s) |
+| Final build | 3.32 / 3.51 s / 0 of 12 | 3.24 / 4.33 s / 2 of 12 |
+| **All** | **1 of 36 over 6 s** | **6 of 36 over 6 s** |
+
 - In the 13.89 s case, Ollama itself took 10.4 s. Partials and the LLM share the one GPU.
-- An earlier round on an older build also had an outlier with partials **off** (15.08 s). The tail is noisy on 8 GB.
-- Peak RSS of the Ollama model process was about 725 MB.
+- The typical answer does not slow down. The slow tail grows. That is why GO depends on a cap for slow partials.
+- `ps` showed about 725 MB RSS for the Ollama model process during the runs, and about 2 GB just after load. RSS does not count GPU memory well
+  on Apple Silicon, so treat all RSS numbers here as a lower bound.
 
 ### Slow partials
 
@@ -137,7 +149,9 @@ A slow partial holds up the final behind it. Worst case, the final came 4.6 s af
 | 5. After a click on "Jump to bottom", the view follows new lines again | |
 
 The scroll was a real scroll-wheel event sent through `orca computer scroll`, and the button was clicked through the accessibility tree.
-The notch change (partial text dimmer, 50% instead of 85% white) is in the code. It was not captured: `screencapture` cannot read the notch panel.
+The notch change (partial text dimmer, 50% instead of 85% white) is in the code, but it has no screenshot.
+One `screencapture -l` attempt on the notch panel failed, and `orca computer` does not list that panel.
+A screen-area capture would include the user's own screen, so it was not used.
 
 ## What I found on the way
 
@@ -146,10 +160,12 @@ The notch change (partial text dimmer, 50% instead of 85% white) is in the code.
 2. **A 1 s language guess is often wrong.** A wrong lock made whisper translate the rest of the phrase ("Mantap, jadi rangkumannya…"
    became "great, so it's a reward"). It also slowed partials to 5–9 s. Partials also overwrote the "last language heard",
    so one final was redone in English and dropped. Fix: lock only from 3 s of audio, and partials leave that memory alone.
-3. **The final text is not exactly the same as the control.** WER is equal on clip 1 (11.2%), but 8 of 57 lines differ a little:
+3. **The final text is not exactly the same as the control.** WER is equal on clip 1 (11.2%), but 9 of 57 lines differ a little:
    punctuation, casing, "5 January" vs "the 5th of January", "ke produksi" vs "keproduksi".
+   Arm A (partials with the same request fields as finals) changed only 2 lines, and none of A2's 9. So the A2-only settings
+   (`audio_ctx`, a fixed language, `no_language_probabilities`) stay the main suspect.
    The same request sequence replayed on a fresh server gave the control's text, so the cause is not found.
-   It may be server state or GPU kernel choice. On clip 2 the difference went the other way (WER 29.0% → 24.0%).
+   On clip 2 the difference went the other way (WER 29.0% → 24.0%).
 4. **`--simulate` used its own queue.** It now uses the recording's scheduler, so simulated numbers describe a real call.
 
 ## Arm B (sherpa-onnx streaming zipformer): not run
@@ -165,7 +181,8 @@ The notch change (partial text dimmer, 50% instead of 85% white) is in the code.
 ## Before shipping (if GO)
 
 - Measure a real recording with mic + call audio. This spike fed call audio only. Mic partials are in the code: they are skipped while call audio is in a phrase.
-- Cap the slow partials: drop a partial that is still running when its final is ready, or limit its tokens.
+- **Required for GO:** cap the slow partials. Drop a partial that is still running when its final is ready, or limit its tokens.
+  Then measure the prompter tail again.
 - Find the cause of the small final-text differences (point 3 above), or run partials on a second whisper context and measure its RAM.
 - About 2–3 words change on each partial update, and 56–66% of updates change something. Keep the grey text calm: no animation per word.
 - Auto-scroll pauses only on a scroll-wheel or trackpad scroll up. A drag on the scroll bar or a keyboard scroll does not pause it.
