@@ -13,13 +13,8 @@ struct MenuContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let e = model.lastError { ErrorBanner(note: e) }
             if model.isRecording { recording } else { idle }
-            if let e = model.lastError {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(e).font(Theme.ui(10)).foregroundStyle(Theme.rec).lineLimit(4)
-                    Button("Dismiss") { model.lastError = nil }.buttonStyle(LinkStyle()).font(Theme.ui(10))
-                }
-            }
             Divider()
             VStack(spacing: 0) {
                 MenuRow(icon: "doc.text", title: "Open notes", shortcut: "⌘O") { open("library") }

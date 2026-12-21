@@ -1,14 +1,21 @@
 import Foundation
 
 public enum Summarizer {
-    public static let system = """
+    /// `language`: the line from `NotesLanguage.rule`.
+    public static func system(language: String) -> String { """
     You turn meeting transcripts into notes. The transcript may mix Indonesian and English. \
-    Write the summary in the main language of the meeting. Use only facts said in the transcript; never invent \
+    \(language) Use only facts said in the transcript; never invent \
     owners, dates or numbers. If a due date is relative ("hari Jumat", "by Wednesday"), keep the words as said. \
     Reply with ONLY one JSON object, no markdown fences, with exactly these keys:
     {"title": "short meeting title", "summary": "3-6 sentences", "decisions": ["..."], \
     "action_items": [{"owner": "name or null", "task": "...", "due": "as said, or null"}], "open_questions": ["..."]}
-    """
+    """ }
+
+    static let aiFailedPrefix = "local rules (AI failed: "
+    /// The AI's error text when the summary fell back to local rules, else nil.
+    public static func aiFailure(_ s: MeetingSummary) -> String? {
+        s.provider.hasPrefix(aiFailedPrefix) ? String(s.provider.dropFirst(aiFailedPrefix.count).dropLast()) : nil
+    }
 
     public static let cutMarker = "[... middle of the meeting left out: transcript too long ...]"
     public static let cutNote = "Note: this meeting was too long to summarize in full. Part of the middle was not summarized."
@@ -26,7 +33,8 @@ public enum Summarizer {
     }
 
     /// AI summary when a provider is set, otherwise (or on failure, if `fallback`) local rules.
-    public static func summarize(_ m: Meeting, provider: AIProvider?, fallback: Bool = true) throws -> (MeetingSummary, String?) {
+    /// `notesLanguage`: the Notes language setting ("follow", "id", "en").
+    public static func summarize(_ m: Meeting, provider: AIProvider?, notesLanguage: String = "follow", fallback: Bool = true) throws -> (MeetingSummary, String?) {
         if let p = provider {
             do {
                 var prompt = "Meeting: \(m.title)\nSpeakers: \(m.speakers.map(m.displayName).joined(separator: ", "))\n\n"
@@ -35,7 +43,8 @@ public enum Summarizer {
                 }
                 let text = transcriptText(m)
                 prompt += "Transcript:\n\(text)"
-                let raw = try p.complete(system: system, user: prompt, fast: false)
+                let rule = NotesLanguage.rule(notesLanguage, spoken: m.segments.compactMap(\.language))
+                let raw = try p.complete(system: system(language: rule), user: prompt, fast: false)
                 if var s = parse(raw, provider: p.name) {
                     s.actionItems = s.actionItems.filter { !$0.task.isEmpty }
                     if text.contains(cutMarker) { s.summary += "\n\n" + cutNote }
@@ -46,7 +55,7 @@ public enum Summarizer {
                 if !fallback { throw error }
                 Log.write("summary via \(p.name) failed, using local rules: \(error)")
                 var s = Rules.summarize(m)
-                s.provider = "local rules (AI failed: \(error))"
+                s.provider = aiFailedPrefix + "\(error))"
                 return (s, nil)
             }
         }
@@ -163,11 +172,12 @@ public enum QuestionDetector {
 
 /// "What did I miss?" and "Ask anything" during a live meeting.
 public enum LiveHelp {
-    public static let catchUpSystem = """
+    /// `language`: the line from `NotesLanguage.rule`.
+    public static func catchUpSystem(language: String) -> String { """
     You help someone who lost focus for a moment in a meeting. From the recent transcript, write at most 4 short bullet \
-    points: decisions, numbers, questions aimed at them, and new tasks with owner and date. Use the meeting's main \
-    language. Facts from the transcript only. Start each line with "- ". No intro.
-    """
+    points: decisions, numbers, questions aimed at them, and new tasks with owner and date. \(language) \
+    Facts from the transcript only. Start each line with "- ". No intro.
+    """ }
     public static let askSystem = """
     Answer a question about an ongoing meeting using only the transcript given. At most 3 short sentences, in the \
     language of the question. If the transcript does not say, answer that it was not said.
@@ -176,10 +186,11 @@ public enum LiveHelp {
 
 /// Short answers for the prompter.
 public enum Answerer {
-    public static func system(userName: String) -> String {
+    /// `language`: the line from `NotesLanguage.rule`.
+    public static func system(userName: String, language: String) -> String {
         """
         You are a discreet meeting prompter for \(userName.isEmpty ? "the user" : userName). Someone in the meeting just asked \
-        a question. Draft what the user could say next. Rules: answer in the language of the question; at most 60 words; \
+        a question. Draft what the user could say next. \(language) Rules: at most 60 words; \
         start with the direct answer; then 1-3 short bullet points the user can glance at; use facts from the context and \
         transcript only, and if the answer is not in them, give a safe, honest way to respond (for example, offer to follow up). \
         No preamble, no markdown headers.

@@ -24,7 +24,7 @@ final class AppModel: ObservableObject {
     @Published var prompterQuestion: String?
     @Published var prompterAnswer = ""
     @Published var prompterStatus = "Ready"
-    @Published var lastError: String?
+    @Published var lastError: ErrorNote?
     @Published var elapsed: TimeInterval = 0
     @Published var libSelection: String?
     @Published var libQuery = ""
@@ -85,7 +85,7 @@ final class AppModel: ObservableObject {
     func startRecording(mode: Recorder.Mode, title: String? = nil) {
         guard !isRecording else { return }
         MicCapture.requestAccess { ok in
-            guard ok else { self.lastError = "Microphone access is off. Turn it on in System Settings → Privacy & Security → Microphone."; return }
+            guard ok else { self.lastError = .micOff; return }
             var made: Recorder?
             do {
                 let f = DateFormatter(); f.dateFormat = "d MMM HH:mm"
@@ -110,7 +110,7 @@ final class AppModel: ObservableObject {
             } catch {
                 if let r = made { try? Store.delete(r.meetingID); self.reload() }   // no empty "recording" left in the Library
                 Log.write("start recording failed: \(error)")
-                self.lastError = "\(error)"
+                self.lastError = .startFailed(error)
                 self.openWindowAction?("library")
             }
         }
@@ -135,8 +135,9 @@ final class AppModel: ObservableObject {
     private func tick() {
         guard let r = recorder else { return }
         if r.writeFailed {
+            let id = r.meetingID
             stopRecording()
-            lastError = "Your Mac's disk is full, so Hush stopped recording. The audio up to now is saved. Free some space, then open the meeting and click Transcribe."
+            lastError = .diskFull(meetingID: id)
             return
         }
         elapsed = Date().timeIntervalSince(r.started)
@@ -196,7 +197,7 @@ final class AppModel: ObservableObject {
         let recent = finalLines.suffix(40).map { "\($0.who == "me" ? (config.userName.isEmpty ? "Me" : config.userName) : "Them"): \($0.text)" }.joined(separator: "\n")
         let ctxPath = (config.contextFile as NSString).expandingTildeInPath
         let ctx = config.contextFile.isEmpty ? "" : ((try? String(contentsOfFile: ctxPath, encoding: .utf8)) ?? "")
-        let sys = Answerer.system(userName: config.userName), user = Answerer.prompt(question: question, recent: recent, context: ctx)
+        let sys = Answerer.system(userName: config.userName, language: NotesLanguage.rule(config.notesLanguage)), user = Answerer.prompt(question: question, recent: recent, context: ctx)
         let t0 = Date()
         answerQ.async {
             var firstLogged = false
@@ -272,8 +273,9 @@ final class AppModel: ObservableObject {
         let recent = liveTranscript(since: Date().addingTimeInterval(-300))
         guard !recent.isEmpty else { catchUp = ["Nothing was said in the last 5 minutes."]; return }
         catchUpBusy = true
+        let sys = LiveHelp.catchUpSystem(language: NotesLanguage.rule(config.notesLanguage))
         DispatchQueue.global().async {
-            let r = Result { try p.complete(system: LiveHelp.catchUpSystem, user: recent, fast: true) }
+            let r = Result { try p.complete(system: sys, user: recent, fast: true) }
             DispatchQueue.main.async {
                 self.catchUpBusy = false
                 switch r {
@@ -395,19 +397,24 @@ final class AppModel: ObservableObject {
                     DispatchQueue.main.async { self.busy[id] = "\(s) (\(Int(f * 100))%)" }
                 }
                 DispatchQueue.main.async { self.busy[id] = "Summarizing…" }
-                let (s, title) = try Summarizer.summarize(m, provider: AI.provider(cfg))
+                let (s, title) = try Summarizer.summarize(m, provider: AI.provider(cfg), notesLanguage: cfg.notesLanguage)
                 // Re-read: names, notes or a title typed while the summary was written must not be lost.
                 var cur = (try? Store.load(id)) ?? m
                 cur.summary = s
                 if let title, cur.title.hasPrefix("Meeting ") || cur.source == "import" { cur.title = title }
                 try Store.saveExisting(cur)
                 try Pipeline.finish(id)
+                if let raw = Summarizer.aiFailure(s) {
+                    DispatchQueue.main.async { self.lastError = .summaryFailed(provider: cfg.provider, raw: raw, meetingID: id) }
+                }
             } catch {
                 Log.write("process/summary failed for \(id): \(error)")
                 // The transcript is saved but the summary step failed: the meeting still opens, as before.
                 if (try? Store.load(id))?.status == .processing { _ = try? Pipeline.finish(id) }
                 // Deleted while it was processed: nothing to tell the user.
-                if Store.exists(id) { DispatchQueue.main.async { self.lastError = "\(error)" } }
+                if let m = try? Store.load(id) {
+                    DispatchQueue.main.async { self.lastError = .notesFailed(error, title: m.title, meetingID: id) }
+                }
             }
             DispatchQueue.main.async {
                 self.busy[id] = nil; self.reload()
@@ -426,12 +433,15 @@ final class AppModel: ObservableObject {
         let cfg = config
         DispatchQueue.global().async {
             do {
-                let (s, _) = try Summarizer.summarize(m, provider: AI.provider(cfg))
+                let (s, _) = try Summarizer.summarize(m, provider: AI.provider(cfg), notesLanguage: cfg.notesLanguage)
                 var cur = (try? Store.load(id)) ?? m; cur.summary = s; try Store.saveExisting(cur)
+                if let raw = Summarizer.aiFailure(s) {
+                    DispatchQueue.main.async { self.lastError = .summaryFailed(provider: cfg.provider, raw: raw, meetingID: id) }
+                }
             }
             catch {
                 Log.write("summary failed for \(id): \(error)")
-                if Store.exists(id) { DispatchQueue.main.async { self.lastError = "\(error)" } }
+                if Store.exists(id) { DispatchQueue.main.async { self.lastError = .summaryFailed(provider: cfg.provider, raw: "\(error)", meetingID: id) } }
             }
             DispatchQueue.main.async { self.busy[id] = nil; self.reload() }
         }
@@ -444,7 +454,7 @@ final class AppModel: ObservableObject {
         NSApp.activate(ignoringOtherApps: true)
         guard p.runModal() == .OK, let url = p.url else { return }
         do { let m = try Pipeline.importFile(url); reload(); process(m.id) }
-        catch { lastError = "\(error)" }
+        catch { lastError = .importFailed(file: url.lastPathComponent, error) }
     }
 
     private var detailStates: [String: DetailState] = [:]
@@ -455,6 +465,37 @@ final class AppModel: ObservableObject {
 
     func save(_ m: Meeting) { try? Store.save(m); reload() }
     func delete(_ id: String) { try? Store.delete(id); reload() }
+
+    /// "Delete meeting": a macOS alert first; Cancel is the default button. Returns true when the meeting was deleted.
+    @discardableResult func confirmDelete(_ m: Meeting) -> Bool {
+        let a = NSAlert()
+        a.messageText = DeleteConfirm.message(title: m.title)
+        a.informativeText = DeleteConfirm.info
+        DeleteConfirm.buttons.forEach { a.addButton(withTitle: $0) }
+        a.buttons.last?.hasDestructiveAction = true
+        NSApp.activate(ignoringOtherApps: true)
+        let clicked = a.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+        guard DeleteConfirm.shouldDelete(clicked: clicked) else { return false }
+        if libSelection == m.id { libSelection = nil }
+        delete(m.id)
+        return true
+    }
+
+    /// The one action of the error banner. The banner closes after it.
+    func perform(_ action: ErrorNote.Action) {
+        lastError = nil
+        switch action {
+        case .openMicSettings:
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!)
+        case .openMeeting(let id): libSelection = id; openWindowAction?("library")
+        case .finishDownload(let id):
+            SetupState.shared.downloadModels { [weak self] in if let id { self?.process(id) } }
+        case .summarizeAgain(let id): summarize(id)
+        case .transcribeAgain(let id): process(id)
+        case .chooseAnotherFile: importAudio()
+        case .none: break
+        }
+    }
 
     func export(_ m: Meeting) {
         let p = NSSavePanel()

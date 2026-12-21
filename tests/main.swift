@@ -616,6 +616,50 @@ test("Live partials setting: on by default, kept when off; QA values ignored wit
     expect(!QA.on && QA.env("HUSH_LIVE_PARTIALS") == nil, "QA.env must be nil without --qa")
 }
 
+// MARK: settings: notes language, calendar, delete confirmation
+
+test("Notes language: each setting changes the summary, catch-up and prompter prompts; old files follow the meeting") {
+    let d = try! JSONDecoder().decode(Config.self, from: Data("{}".utf8))
+    expect(d.notesLanguage == "follow" && !d.calendarNames, "defaults: \(d.notesLanguage), calendar \(d.calendarNames)")
+    for (setting, want) in [("id", "Write everything in Indonesian."), ("en", "Write everything in English.")] {
+        let r = NotesLanguage.rule(setting, spoken: ["id", "en", "en"])
+        expect(r == want, "\(setting): \(r)")
+        for p in [Summarizer.system(language: r), LiveHelp.catchUpSystem(language: r), Answerer.system(userName: "Ainur", language: r)] {
+            expect(p.contains(want), "\(setting) missing in prompt")
+        }
+    }
+    expect(NotesLanguage.rule("follow", spoken: ["id", "en", "id"]).contains("Indonesian, the language spoken most"), "follow picks the most spoken")
+    expect(NotesLanguage.rule("follow").contains("spoken most in the transcript"), "follow without languages leaves it to the transcript")
+}
+
+test("Calendar: the fake needs --qa; the event that overlaps the recording most gives the attendees") {
+    expect(!CalendarService.fakeOn(qa: false, env: ["HUSH_QA_FAKE_CALENDAR": "1"]) && CalendarService.fakeOn(qa: true, env: ["HUSH_QA_FAKE_CALENDAR": "1"]), "fake switch")
+    let ev = CalendarService.fakeEvents(now: Date())
+    let kickoff = ev[0], day = Calendar.current.startOfDay(for: Date())
+    expect(CalendarService.bestOverlap(ev, start: kickoff.start.addingTimeInterval(600), end: kickoff.end.addingTimeInterval(900))?.title == "Campaign kickoff", "overlap")
+    expect(CalendarService.bestOverlap(ev, start: day.addingTimeInterval(3600), end: day.addingTimeInterval(7200)) == nil, "no overlap at 1-2 am")
+    expect(CalendarService(fake: true).upcoming(now: day).count == 3, "today and tomorrow")
+}
+
+test("Delete meeting asks first: only the \"Delete meeting\" button deletes; Cancel is the default") {
+    expect(DeleteConfirm.buttons.first == "Cancel", "Cancel first (Return and Escape)")
+    expect(!DeleteConfirm.shouldDelete(clicked: 0), "Cancel keeps it")
+    expect(DeleteConfirm.shouldDelete(clicked: 1), "Delete meeting deletes")
+    expect(!DeleteConfirm.shouldDelete(clicked: 2) && !DeleteConfirm.shouldDelete(clicked: -1000), "anything else keeps it")
+    expect(DeleteConfirm.message(title: "Campaign kickoff") == "Delete “Campaign kickoff”?", "title")
+}
+
+test("Error notes: engine missing offers the download; AI sign-in failure names the provider") {
+    let e = ErrorNote.notesFailed(HushError.missing("whisper-server"), title: "Kickoff", meetingID: "m1")
+    expect(e.action == .finishDownload(meetingID: "m1") && e.details == "Missing: whisper-server", "missing engine")
+    expect(ErrorNote.notesFailed(HushError.engine("x"), title: "Kickoff", meetingID: "m1").action == .transcribeAgain("m1"), "other failure")
+    let s = ErrorNote.summaryFailed(provider: .claudeCLI, raw: "claude exit 1: Not logged in", meetingID: "m1")
+    expect(s.body.hasPrefix("Claude Code is not signed in.") && s.action == .summarizeAgain("m1"), s.body)
+    var sum = MeetingSummary(summary: "", decisions: [], actionItems: [], openQuestions: [], provider: "local rules (AI failed: boom)")
+    expect(Summarizer.aiFailure(sum) == "boom", "aiFailure \(Summarizer.aiFailure(sum) ?? "nil")")
+    sum.provider = "claude-cli"; expect(Summarizer.aiFailure(sum) == nil, "AI worked")
+}
+
 print("\n\(passed) passed, \(failed.count) failed")
 for f in failed { print("  ✗ \(f)") }
 try? FileManager.default.removeItem(at: home)

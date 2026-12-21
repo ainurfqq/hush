@@ -31,6 +31,38 @@ public enum ProviderKind: String, Codable, CaseIterable {
         case .gemini: return "Google Gemini API (free key from AI Studio)"
         }
     }
+
+    /// The name in plain sentences ("Claude Code is not signed in.").
+    public var shortName: String {
+        switch self {
+        case .none: return "No AI"
+        case .claudeCLI: return "Claude Code"
+        case .codexCLI: return "Codex"
+        case .openAICompatible: return "The AI server"
+        case .anthropic: return "The Anthropic API"
+        case .gemini: return "Gemini"
+        }
+    }
+}
+
+/// The "Notes language" setting: one language for everything Hush writes, so one screen never mixes two.
+public enum NotesLanguage {
+    public static let choices: [(code: String, label: String)] = [("follow", "Follow meeting"), ("id", "Indonesian"), ("en", "English")]
+
+    static func name(_ code: String) -> String? {
+        ["id": "Indonesian", "en": "English", "jw": "Javanese", "ms": "Malay"][code]
+            ?? Locale(identifier: "en").localizedString(forLanguageCode: code)
+    }
+
+    /// The prompt line. `spoken` = the language of each transcript turn, when known: "follow" then names the one spoken most.
+    public static func rule(_ setting: String, spoken: [String] = []) -> String {
+        if setting != "follow", let n = name(setting) { return "Write everything in \(n)." }
+        let counts = Dictionary(grouping: spoken, by: { $0 }).mapValues(\.count)
+        if let top = counts.max(by: { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) })?.key, let n = name(top) {
+            return "Write everything in \(n), the language spoken most in this meeting."
+        }
+        return "Write everything in the one language spoken most in the transcript."
+    }
 }
 
 /// Non-secret settings. API keys live in the Keychain (see Keychain.swift).
@@ -74,6 +106,10 @@ public struct Config: Codable, Equatable {
     /// Mask passwords, keys, card/ID numbers before text goes to an AI provider.
     public var maskSecrets: Bool = true
     public var lastHiddenCheck: String = ""
+    /// The language Hush writes in (summary, "What did I miss?", prompter answers): "follow" = the language spoken most, "id", "en".
+    public var notesLanguage: String = "follow"
+    /// Suggest speaker names from the attendees of the Calendar event that overlaps a recording. Off until the user turns it on.
+    public var calendarNames: Bool = false
 
     public init() {}
 
@@ -91,7 +127,8 @@ public struct Config: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case provider, prompterProvider, model, prompterModel, openAIBaseURL, claudePath, codexPath, claudeConfigDir, codexHome, asrModel, liveAsrModel, livePartials, language, languages, storageDir,
-             prompterOpacity, prompterAutoAnswer, prompterStyle, contextFile, vocabulary, userName, acknowledgedConsent, setupDone, maskSecrets, lastHiddenCheck
+             prompterOpacity, prompterAutoAnswer, prompterStyle, contextFile, vocabulary, userName, acknowledgedConsent, setupDone, maskSecrets, lastHiddenCheck,
+             notesLanguage, calendarNames
     }
     /// Tolerant decoding: unknown or missing keys fall back to defaults, so old config files keep working.
     public init(from decoder: Decoder) throws {
@@ -122,6 +159,8 @@ public struct Config: Codable, Equatable {
         setupDone = (try? c.decode(Bool.self, forKey: .setupDone)) ?? d.setupDone
         maskSecrets = (try? c.decode(Bool.self, forKey: .maskSecrets)) ?? d.maskSecrets
         lastHiddenCheck = (try? c.decode(String.self, forKey: .lastHiddenCheck)) ?? d.lastHiddenCheck
+        notesLanguage = (try? c.decode(String.self, forKey: .notesLanguage)) ?? d.notesLanguage
+        calendarNames = (try? c.decode(Bool.self, forKey: .calendarNames)) ?? d.calendarNames
     }
 
     public static let defaults = Config()

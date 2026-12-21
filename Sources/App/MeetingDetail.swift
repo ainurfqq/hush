@@ -59,7 +59,7 @@ struct MeetingDetail: View {
                         Button("Summarize again with \(model.config.provider.label)") { model.summarize(meeting.id) }.disabled(model.busy[meeting.id] != nil)
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([Store.folder(meeting.id)]) }
                         Divider()
-                        Button("Delete meeting", role: .destructive) { model.delete(meeting.id) }
+                        Button("Delete meeting", role: .destructive) { model.confirmDelete(meeting) }
                     } label: { Image(systemName: "ellipsis.circle") }.menuStyle(.borderlessButton).frame(width: 36)
                 }
                 Text(meta).font(Theme.ui(13)).foregroundStyle(Theme.ink3)
