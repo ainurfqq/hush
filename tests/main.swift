@@ -672,6 +672,30 @@ test("Menu bar: notes progress card and short AI names") {
     expect(ProviderKind.claudeCLI.shortName == "Claude Code" && ProviderKind.gemini.shortName == "Google Gemini" && ProviderKind.none.shortName == nil, "short names")
 }
 
+test("Library: open tasks, home line, people and search line") {
+    var a = sampleMeeting(); a.id = "a"; a.title = "Newer"
+    a.summary = MeetingSummary(summary: "Budget agreed.", decisions: [], actionItems: [ActionItem(owner: "Rina", task: "Kirim akses brand kit", done: false),
+        ActionItem(task: "Done one", done: true), ActionItem(owner: "Sari", task: "Tiga draft konten")], openQuestions: [], provider: "rules")
+    var b = sampleMeeting(); b.id = "b"; b.summary = MeetingSummary(summary: "", decisions: [], actionItems: [ActionItem(task: "Brand guide")], openQuestions: [], provider: "rules")
+    let open = LibraryText.openTasks([a, b])
+    expect(open.map(\.item.task) == ["Kirim akses brand kit", "Tiga draft konten", "Brand guide"], "ticked tasks drop out, newest meeting first")
+    expect(open[1].index == 2 && open[1].meetingID == "a" && open[2].meetingTitle == "Demo kickoff", "keeps where each task lives")
+    expect(LibraryText.homeSubline(meetingsLeft: 2, openTasks: 5, hasNotes: true) == "2 meetings left today · 5 open tasks", "full line")
+    expect(LibraryText.homeSubline(meetingsLeft: 1, openTasks: 0, hasNotes: false) == "1 meeting left today · no notes yet", "first day")
+    expect(LibraryText.homeSubline(meetingsLeft: nil, openTasks: 1, hasNotes: true) == "1 open task", "calendar off")
+    expect(LibraryText.homeSubline(meetingsLeft: 0, openTasks: 0, hasNotes: true) == "No more meetings today · no open tasks", "quiet day")
+    expect(LibraryText.people(a) == "Daniel", "named speakers")
+    var c = a; c.speakerNames = [:]; expect(LibraryText.people(c) == "2 speakers", "no names: a count")
+    c.segments = []; expect(LibraryText.people(c) == "", "no transcript yet: nothing")
+    let hit = LibraryText.searchLine(a, query: "PROPOSAL revisi", around: 8)
+    expect(hit?.who == "Speaker 1" && hit?.text == "…kirim proposal revisi paling…", "transcript line: \(String(describing: hit))")
+    expect(LibraryText.searchLine(a, query: "draft konten")?.who == "Speaker 1", "transcript wins over tasks")
+    expect(LibraryText.searchLine(a, query: "akses brand")?.who == "Rina", "task line names its owner")
+    expect(LibraryText.searchLine(a, query: "Newer") == nil, "title only: no line")
+    expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Finding speakers in call audio", percent: 5)) == "Finding who spoke · 5%", "plain step words")
+    expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Writing the summary", percent: nil)) == "Writing the summary…", "no percent")
+}
+
 print("\n\(passed) passed, \(failed.count) failed")
 for f in failed { print("  ✗ \(f)") }
 try? FileManager.default.removeItem(at: home)
