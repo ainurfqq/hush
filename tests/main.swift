@@ -692,6 +692,8 @@ test("Library: open tasks, home line, people and search line") {
     expect(LibraryText.searchLine(a, query: "draft konten")?.who == "Speaker 1", "transcript wins over tasks")
     expect(LibraryText.searchLine(a, query: "akses brand")?.who == "Rina", "task line names its owner")
     expect(LibraryText.searchLine(a, query: "Newer") == nil, "title only: no line")
+    expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Finding speakers in call audio", percent: 5)) == "Finding who spoke · 5%", "plain step words")
+    expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Writing the summary", percent: nil)) == "Writing the summary…", "no percent")
 }
 
 print("\n\(passed) passed, \(failed.count) failed")

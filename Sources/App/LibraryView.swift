@@ -7,9 +7,10 @@ import AVFoundation
 struct LibraryView: View {
     @EnvironmentObject var model: AppModel
 
-    var searching: Bool { !model.libQuery.trimmingCharacters(in: .whitespaces).isEmpty }
+    var query: String { model.libQuery.trimmingCharacters(in: .whitespaces) }
+    var searching: Bool { !query.isEmpty }
     var filtered: [Meeting] {
-        searching ? Store.search(model.libQuery, in: model.meetings).map(\.meeting) : model.meetings
+        searching ? Store.search(query, in: model.meetings).map(\.meeting) : model.meetings
     }
 
     var body: some View {
@@ -53,7 +54,7 @@ struct LibraryView: View {
                         if searching {
                             caps("\(filtered.count) meeting\(filtered.count == 1 ? "" : "s")")
                             if filtered.isEmpty {
-                                Text("No meeting mentions “\(model.libQuery.trimmingCharacters(in: .whitespaces))”.")
+                                Text("No meeting mentions “\(query)”.")
                                     .font(Theme.ui(Theme.TextSize.bodyS)).foregroundStyle(Theme.ink2).padding(.horizontal, Theme.Space.s8).padding(.top, Theme.Space.s4)
                             }
                             ForEach(filtered, id: \.id) { m in row(m).id(m.id) }
@@ -106,7 +107,7 @@ struct LibraryView: View {
                 Text(m.title).font(Theme.serif(Theme.TextSize.displayXS)).foregroundStyle(Theme.ink).lineLimit(2)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if searching {
-                    if let hit = LibraryText.searchLine(m, query: model.libQuery) { searchLine(hit) }
+                    if let hit = LibraryText.searchLine(m, query: query) { searchLine(hit) }
                     Text(meta(dayName(m.createdAt), time, LibraryText.people(m)))
                         .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3)
                 } else {
@@ -123,7 +124,7 @@ struct LibraryView: View {
     /// One step line in plain words while notes are made, never cut off; a failed meeting says what to do.
     @ViewBuilder func status(_ m: Meeting) -> some View {
         if let b = model.busy[m.id], let p = NotesProgress.pick(busy: [m.id: b], order: [m.id]) {
-            Text(p.percent.map { "\(p.step) · \($0)%" } ?? p.step + "…")
+            Text(LibraryText.stepLine(p))
                 .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.indigo).fixedSize(horizontal: false, vertical: true)
             if let pct = p.percent {   // drawn, not a ProgressView: that one turns grey when the window is not in front
                 GeometryReader { g in
@@ -143,7 +144,7 @@ struct LibraryView: View {
     func searchLine(_ hit: (who: String?, text: String)) -> some View {
         var s = AttributedString(hit.text)
         var from = s.startIndex
-        while let r = s[from...].range(of: model.libQuery.trimmingCharacters(in: .whitespaces), options: [.caseInsensitive, .diacriticInsensitive]) {
+        while let r = s[from...].range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) {
             s[r].backgroundColor = Theme.accentTint; s[r].foregroundColor = Theme.accentDeep
             from = r.upperBound
         }
@@ -197,10 +198,12 @@ struct LibraryHome: View {
         }
         .onAppear(perform: loadEvents)
         .onChange(of: model.config.calendarNames) { _ in loadEvents() }
+        // Again when a window comes to the front: Calendar access may have been given since, and the hour moves on.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in loadEvents() }
     }
 
     /// Read when the home appears, not on every redraw: EventKit reads are synchronous. Never asks for access.
-    func loadEvents() { st.events = calendarOn ? Array(CalendarService.shared.upcoming(now: now).prefix(3)) : [] }
+    func loadEvents() { st.events = calendarOn ? CalendarService.shared.upcoming(now: now) : [] }
 
     var headline: some View {
         let f = DateFormatter(); f.dateFormat = "EEEE, d "
@@ -254,7 +257,7 @@ struct LibraryHome: View {
             } else if st.events.isEmpty {
                 note("No more meetings today or tomorrow.")
             } else {
-                ForEach(Array(st.events.enumerated()), id: \.offset) { _, e in event(e) }
+                ForEach(Array(st.events.prefix(3).enumerated()), id: \.offset) { _, e in event(e) }
                 note("Read from Calendar on this Mac. Names fill in after you record.")
             }
         }

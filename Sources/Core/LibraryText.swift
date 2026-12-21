@@ -28,6 +28,12 @@ public enum LibraryText {
         return s.prefix(1).uppercased() + s.dropFirst()
     }
 
+    /// The step line of a sidebar row while notes are made: "Writing the transcript · 53%", "Writing the summary…".
+    public static func stepLine(_ p: NotesProgress) -> String {
+        let step = p.step.hasPrefix("Finding") ? "Finding who spoke" : p.step
+        return p.percent.map { "\(step) · \($0)%" } ?? step + "…"
+    }
+
     /// Who was in the meeting, for a sidebar row: the names given to speakers, else "3 speakers"; empty with no transcript.
     public static func people(_ m: Meeting) -> String {
         let named = m.speakers.compactMap { s -> String? in
