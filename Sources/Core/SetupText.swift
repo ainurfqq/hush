@@ -143,7 +143,7 @@ public enum AIChoiceText {
         let to: String
         switch kind {
         case .none: return "Summaries use local rules. Audio never leaves your Mac." + change
-        case .openAICompatible where local: return "Text and audio never leave your Mac." + change
+        case .openAICompatible where local: to = "Ollama on this Mac"
         case .openAICompatible: to = "the server you set"
         case .claudeCLI, .anthropic: to = "Claude"
         case .codexCLI: to = "ChatGPT"

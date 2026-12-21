@@ -811,7 +811,7 @@ test("AI choice names: Settings uses the first-run names; the caption names the 
     expect(AIChoiceText.name(.codexCLI) == "ChatGPT, free account" && AIChoiceText.name(.openAICompatible) == "Only on this Mac", "card names")
     let c = AIChoiceText.caption(.codexCLI, local: false)
     expect(c.hasPrefix("Only text you summarize or ask about goes to ChatGPT."), c)
-    expect(AIChoiceText.caption(.openAICompatible, local: true).hasPrefix("Text and audio never leave your Mac."), "Ollama keeps text on the Mac")
+    expect(AIChoiceText.caption(.openAICompatible, local: true).contains("goes to Ollama on this Mac."), "Ollama")
     expect(AIChoiceText.caption(.openAICompatible, local: false).contains("goes to the server you set."), "remote server")
     expect(AIChoiceText.caption(.none, local: false).hasPrefix("Summaries use local rules."), "no AI")
 }

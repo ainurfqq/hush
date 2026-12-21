@@ -4,7 +4,7 @@ qa/
 spikes/
 *.wav
 # made with the .wav by tests/fixtures/make_meeting.sh
-tests/fixtures/*.ref.tsv
+tests/fixtures/meeting1.ref.tsv
 *.mov
 *.aiff
 .DS_Store
