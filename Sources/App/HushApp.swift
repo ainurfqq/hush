@@ -121,6 +121,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 ///   --qa --confirm-delete <meeting id>      show the delete confirmation; prints DELETE_CONFIRM deleted|kept
 ///   --qa --quit-alert recording|notes       ask to quit while recording (or writing notes) to show the quit alert
 ///   HUSH_QA_MENU=<states>, HUSH_QA_MENU_SNAPSHOT=<folder>  menu bar popover states and pictures (MenuQA, MenuView.swift)
+///   HUSH_QA_SEARCH, HUSH_QA_BUSY, HUSH_QA_CLOCK   Library search text, busy rows, and the home's clock (LibraryQA, LibraryView.swift)
 ///   (the HUSH_* values are read only with --qa; a dropped live final logs its text only with --qa)
 /// Flags that work without --qa:
 ///   --show-prompter <seconds> "<text>"      show the prompter with text, then quit
@@ -158,6 +159,7 @@ enum TestHooks {
         }
         if argv.contains("--check-updates") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { Updater.shared.checkNow() } }   // QA: Sparkle flow
         MenuQA.run(m)
+        LibraryQA.run(m)
         if argv.contains("--demo") { demo(m); if argv.contains("--prompter") { m.showPrompter() } }
         if let i = argv.firstIndex(of: "--notch"), i + 1 < argv.count {     // QA: --notch collapsed|hover|question
             demo(m); m.isRecording = true; m.elapsed = 768; m.sysLevel = 0.06

@@ -464,6 +464,14 @@ final class AppModel: ObservableObject {
     }
 
     func save(_ m: Meeting) { try? Store.save(m); reload() }
+
+    /// Ticks or unticks one task from the Library home; an open meeting page shows the change too.
+    func setTask(_ meetingID: String, index: Int, done: Bool) {
+        guard var m = try? Store.load(meetingID), m.summary?.actionItems.indices.contains(index) == true else { return }
+        m.summary?.actionItems[index].done = done
+        try? Store.save(m); reload()
+        detailStates[meetingID]?.refresh()
+    }
     func delete(_ id: String) { try? Store.delete(id); reload() }
 
     /// "Delete meeting": a macOS alert first (Cancel = Return, Delete has no key). Returns true when the meeting was deleted.
