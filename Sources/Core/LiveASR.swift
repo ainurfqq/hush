@@ -172,6 +172,9 @@ public final class LiveASR {
             do {
                 let p = try self.transcribe(audio, nil)
                 if Self.usable(p, duration: Double(audio.count) / 16000) { line.text = p.text }
+                else if !p.text.isEmpty {
+                    Log.write(String(format: "live final dropped (noSpeech %.2f, lang %@): %@", p.noSpeech, p.language ?? "?", p.text))
+                }
             } catch { Log.write("live ASR: \(error)") }
             let ms = Date().timeIntervalSince(t1) * 1000
             if !line.text.isEmpty || self.partials { self.onLine?(line) }
