@@ -115,7 +115,8 @@ public struct TranscriptPiece {
 
 public enum Transcriber {
     /// Transcribes one short WAV file (≤ ~30 s) with per-call language detection.
-    public static func transcribe(_ wav: URL, language: String = "auto", config: Config = .load(), live: Bool = false) throws -> TranscriptPiece {
+    /// `audioCtx` > 0 shortens whisper's 30 s encoder window (50 per second of audio): faster, rougher; live partials only.
+    public static func transcribe(_ wav: URL, language: String = "auto", config: Config = .load(), live: Bool = false, audioCtx: Int = 0) throws -> TranscriptPiece {
         let port = try WhisperServer.shared.ensureRunning(config: config, live: live)
         var form = MultipartForm()
         form.addFile("file", filename: "a.wav", mime: "audio/wav", data: try Data(contentsOf: wav))
@@ -124,6 +125,9 @@ public enum Transcriber {
         form.addField("temperature", "0")
         // With a fixed language, skip whisper.cpp's extra language-probability pass (one more encoder run per call).
         if language != "auto" { form.addField("no_language_probabilities", "true") }
+        // Always sent: whisper-server keeps request settings for the next request, so a partial's short window
+        // would otherwise cut the next final (seen in spike #7).
+        form.addField("audio_ctx", String(audioCtx))
         let hint = Keyterms.prompt(config)
         if !hint.isEmpty { form.addField("prompt", hint) }
         var req = URLRequest(url: URL(string: "http://127.0.0.1:\(port)/inference")!)
@@ -156,7 +160,7 @@ public enum Transcriber {
             else {
                 let redo = lastListed.get(in: config.languages) ?? config.languages[0]
                 Log.write("language guess \(got) not in \(config.languages.joined(separator: ",")); redoing as \(redo)")
-                return try transcribe(wav, language: redo, config: config, live: live)
+                return try transcribe(wav, language: redo, config: config, live: live, audioCtx: audioCtx)
             }
         }
         return piece

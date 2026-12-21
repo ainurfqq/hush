@@ -153,7 +153,7 @@ enum TestHooks {
             let title = argv.count > i + 3 ? argv[i + 3] : "QA live capture"
             m.startRecording(mode: mode, title: title)
             DispatchQueue.main.asyncAfter(deadline: .now() + secs) {
-                for l in m.liveLines { print("LIVE \(String(format: "%.1f", l.t)) \(l.who): \(l.text)") }
+                for l in m.finalLines { print("LIVE \(String(format: "%.1f", l.t)) \(l.who): \(l.text)") }
                 m.stopRecording()
                 waitIdle(m)
             }
@@ -170,7 +170,8 @@ enum TestHooks {
             _ = marks
             m.simulate(url)
             DispatchQueue.main.asyncAfter(deadline: .now() + secs) {
-                for l in m.liveLines { print("LIVE \(String(format: "%.1f", l.t)) \(l.who): \(l.text)") }
+                for l in m.finalLines { print("LIVE \(String(format: "%.1f", l.t)) \(l.who): \(l.text)") }
+                print("LIVE_STATS \(m.simStats)")
                 exit(0)
             }
             marks.append(("start", Date()))

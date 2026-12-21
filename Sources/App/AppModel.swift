@@ -12,6 +12,9 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(recordingMode.rawValue, forKey: "recordingMode") }
     }
     @Published var liveLines: [LiveLine] = []
+    /// Final lines only: rough (partial) text never goes to the prompter, the AI or the logs.
+    var finalLines: [LiveLine] { liveLines.filter { !$0.isPartial } }
+    private var finalizedPhrases: Set<String> = []
     @Published var micLevel: Float = 0
     @Published var sysLevel: Float = 0
     @Published var silentWarning = false
@@ -92,7 +95,7 @@ final class AppModel: ObservableObject {
                 r.onLevels = { [weak self] m, s in DispatchQueue.main.async { self?.levels(m, s) } }
                 try r.start()
                 self.recorder = r; self.isRecording = true; self.recordingMode = mode
-                self.liveLines = []; self.prompterAnswer = ""; self.prompterQuestion = nil
+                self.liveLines = []; self.finalizedPhrases = []; self.prompterAnswer = ""; self.prompterQuestion = nil
                 self.liveNotes = ""; self.catchUp = []; self.askAnswer = nil; self.askText = ""
                 self.liveTitle = (try? Store.load(r.meetingID).title) ?? "Meeting"
                 self.openWindowAction?("live")
@@ -150,16 +153,22 @@ final class AppModel: ObservableObject {
 
     func addLive(_ incoming: LiveLine) {
         var line = incoming
-        if line.who != "me" { line.question = QuestionDetector.question(in: line.text) }
-        liveLines.append(line)
-        if let s0 = simStart { print(String(format: "LINE_AT %.2f (audio clock) chunk@%.1f: %@", Date().timeIntervalSince(s0), line.t, line.text)); fflush(stdout) }
+        if line.who != "me", !line.isPartial { line.question = QuestionDetector.question(in: line.text) }
+        guard LiveLine.merge(line, into: &liveLines, finalized: &finalizedPhrases) else { return }   // a partial that came too late
+        if let s0 = simStart, !line.text.isEmpty {
+            let at = Date().timeIntervalSince(s0), keys = line.phrases.joined(separator: ",")
+            if line.isPartial { print(String(format: "PARTIAL_AT %.2f (audio clock) chunk@%.2f end=%.2f keys=%@: %@", at, line.t, line.end, keys, line.text)) }
+            else { print(String(format: "LINE_AT %.2f (audio clock) chunk@%.2f end=%.2f keys=%@: %@", at, line.t, line.end, keys, line.text)) }
+            fflush(stdout)
+        }
+        guard !line.isPartial, !line.text.isEmpty else { return }
         if liveLines.count > 400 { liveLines.removeFirst(100) }
         recorder?.liveLog("\(line.who == "me" ? "Me" : line.who == "room" ? "Room" : "Them"): \(line.text)")
         guard line.who != "me", config.prompterAutoAnswer,
               (config.prompterProvider ?? config.provider) != .none || !notesText.isEmpty,
               var q = line.question else { return }
         // A short or cut-off question gets the line before it as context ("…for the launch. What do you think?").
-        let others = liveLines.filter { $0.who != "me" }
+        let others = finalLines.filter { $0.who != "me" }
         if q.split(separator: " ").count < 7, others.count >= 2 { q = others[others.count - 2].text + " " + q }
         answer(q)
     }
@@ -172,7 +181,7 @@ final class AppModel: ObservableObject {
     }
 
     func answerLastQuestion() {
-        guard let last = liveLines.last(where: { $0.who != "me" }) else { prompterStatus = "No question heard yet"; return }
+        guard let last = liveLines.last(where: { $0.who != "me" && !$0.isPartial }) else { prompterStatus = "No question heard yet"; return }
         answer(QuestionDetector.question(in: last.text) ?? last.text)
     }
 
@@ -183,7 +192,7 @@ final class AppModel: ObservableObject {
         recorder?.liveLog("QUESTION caught: \(question)")
         prompterQuestion = question; prompterAnswer = ""; prompterStatus = "Drafting answer…"
         presentAnswer()
-        let recent = liveLines.suffix(40).map { "\($0.who == "me" ? (config.userName.isEmpty ? "Me" : config.userName) : "Them"): \($0.text)" }.joined(separator: "\n")
+        let recent = finalLines.suffix(40).map { "\($0.who == "me" ? (config.userName.isEmpty ? "Me" : config.userName) : "Them"): \($0.text)" }.joined(separator: "\n")
         let ctxPath = (config.contextFile as NSString).expandingTildeInPath
         let ctx = config.contextFile.isEmpty ? "" : ((try? String(contentsOfFile: ctxPath, encoding: .utf8)) ?? "")
         let sys = Answerer.system(userName: config.userName), user = Answerer.prompt(question: question, recent: recent, context: ctx)
@@ -245,7 +254,7 @@ final class AppModel: ObservableObject {
 
     private func liveTranscript(since: Date? = nil) -> String {
         let me = config.userName.isEmpty ? "Me" : config.userName
-        return liveLines.filter { since == nil || $0.heardAt >= since! }
+        return finalLines.filter { since == nil || $0.heardAt >= since! }
             .map { "\($0.who == "me" ? me : "Them"): \($0.text)" }.joined(separator: "\n")
     }
 
@@ -254,7 +263,7 @@ final class AppModel: ObservableObject {
         guard !catchUpBusy else { return }
         guard let p = AI.provider(config, forPrompter: true) else {
             let cutoff = Date().addingTimeInterval(-300)
-            let lines = liveLines.filter { $0.heardAt >= cutoff }.map { (who: $0.who == "me" ? "You" : "Them", text: $0.text) }
+            let lines = finalLines.filter { $0.heardAt >= cutoff }.map { (who: $0.who == "me" ? "You" : "Them", text: $0.text) }
             let picked = Retrieval.catchUp(lines)
             catchUp = picked.isEmpty ? ["Nothing important was said in the last 5 minutes."] : picked + ["(Key lines, no AI. Set up an AI for a real summary.)"]
             return
@@ -281,7 +290,7 @@ final class AppModel: ObservableObject {
         let q = askText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty, !askBusy else { return }
         guard let p = AI.provider(config, forPrompter: true) else {
-            let hits = Retrieval.best(q, in: liveLines.map { ($0.who == "me" ? "You: " : "Them: ") + $0.text }, k: 3)
+            let hits = Retrieval.best(q, in: finalLines.map { ($0.who == "me" ? "You: " : "Them: ") + $0.text }, k: 3)
             askAnswer = hits.isEmpty ? "No line in this meeting matches that. (No AI: Hush searches the transcript by words.)"
                                      : hits.joined(separator: "\n") + "\n(Matching lines, no AI.)"
             return
@@ -355,10 +364,13 @@ final class AppModel: ObservableObject {
         }
     }
 
+    var simStats: String { feeder?.live.summary ?? "" }
+
     func simulate(_ url: URL) {
         _ = try? WhisperServer.shared.ensureRunning(config: config, live: true)   // a real recording warms it at start, too
         let f = FileFeeder()
         f.onLine = { [weak self] l in DispatchQueue.main.async { self?.addLive(l) } }
+        print("LIVE_PARTIALS \(f.live.partials ? "on" : "off") model \(Engines.asrModel(config, live: true).lastPathComponent)"); fflush(stdout)
         feeder = f; isRecording = true; prompterStatus = "Simulating from \(url.lastPathComponent)"; simStart = Date()
         f.run(url)
     }

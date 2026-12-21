@@ -520,6 +520,37 @@ test("Speech regions without the speaker engine: two bursts with a long pause be
     expect(Pipeline.speechRegions([Float](repeating: 0, count: 16000)).isEmpty, "silence → none")
 }
 
+test("Live partials: a partial updates in place, the final replaces it, late partials and empty finals") {
+    let a = LiveLine.phraseKey("them", 0), b = LiveLine.phraseKey("them", 4.2)
+    var lines: [LiveLine] = [], done: Set<String> = []
+    LiveLine.merge(LiveLine(t: 0, who: "them", text: "halo", isPartial: true, phrases: [a]), into: &lines, finalized: &done)
+    let rowID = lines.first?.id
+    LiveLine.merge(LiveLine(t: 0, who: "them", text: "halo daniel", isPartial: true, phrases: [a]), into: &lines, finalized: &done)
+    LiveLine.merge(LiveLine(t: 4.2, who: "them", text: "thanks", isPartial: true, phrases: [b]), into: &lines, finalized: &done)
+    expect(lines.map(\.text) == ["halo daniel", "thanks"] && lines.first?.id == rowID, "\(lines.map(\.text))")
+    LiveLine.merge(LiveLine(t: 0, who: "them", text: "Halo Daniel, terima kasih.", phrases: [a]), into: &lines, finalized: &done)
+    expect(lines.map(\.text) == ["Halo Daniel, terima kasih.", "thanks"] && !lines[0].isPartial && lines[0].id == rowID, "final in place: \(lines.map(\.text))")
+    expect(!LiveLine.merge(LiveLine(t: 0, who: "them", text: "halo dan", isPartial: true, phrases: [a]), into: &lines, finalized: &done), "late partial refused")
+    LiveLine.merge(LiveLine(t: 4.2, who: "them", text: "", phrases: [b]), into: &lines, finalized: &done)
+    expect(lines.map(\.text) == ["Halo Daniel, terima kasih."], "empty final removes its partial: \(lines.map(\.text))")
+}
+
+test("Live partials: one partial per second of a growing phrase, skipped while the queue is busy, then the final") {
+    let live = LiveASR(partials: true)
+    live.transcribe = { audio, _ in usleep(300_000); return TranscriptPiece(text: "words \(audio.count)", language: "en", noSpeech: 0, avgLogprob: 0) }
+    var got: [LiveLine] = []; let lock = NSLock(), finalSeen = DispatchSemaphore(value: 0)
+    live.onLine = { l in lock.lock(); got.append(l); lock.unlock(); if !l.isPartial { finalSeen.signal() } }
+    let audio = sine(3, amp: 0.3) + [Float](repeating: 0, count: 8000)     // 3 s of sound, then a 0.5 s pause cuts the phrase
+    var ch = Chunker(), i = 0
+    while i < audio.count { let j = min(audio.count, i + 1600); let done = ch.push(Array(audio[i..<j])); live.feed(who: "them", finished: done, chunker: ch); i = j }
+    expect(finalSeen.wait(timeout: .now() + 5) == .success, "final arrives")
+    lock.lock(); let lines = got; lock.unlock()
+    // Fed faster than real time: the 1 s partial runs, the 2 s and 3 s ones find the queue busy and are skipped.
+    expect(lines.map(\.isPartial) == [true, false], "\(lines.map { ($0.isPartial, $0.text) })")
+    expect(lines.first?.phrases == lines.last?.phrases && lines.last?.phrases == [LiveLine.phraseKey("them", 0)], "same phrase key")
+    expect(live.summary.hasPrefix("partials sent=1 skipped=2"), live.summary)
+}
+
 print("\n\(passed) passed, \(failed.count) failed")
 for f in failed { print("  ✗ \(f)") }
 try? FileManager.default.removeItem(at: home)

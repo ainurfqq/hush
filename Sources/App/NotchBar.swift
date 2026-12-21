@@ -231,7 +231,7 @@ struct NotchView: View {
             }
             if let l = model.liveLines.last {
                 (Text(l.who == "me" ? "You  " : l.who == "room" ? "Room  " : "Them  ").bold().foregroundColor(Color(red: 0.95, green: 0.76, blue: 0.55))
-                 + Text(l.text).foregroundColor(.white.opacity(0.85)))
+                 + Text(l.text).foregroundColor(.white.opacity(l.isPartial ? 0.5 : 0.85)))   // rough text is dimmer
                     .font(.system(size: 13)).lineLimit(2)
             } else {
                 Text("Listening…").font(.system(size: 13)).foregroundStyle(.white.opacity(0.6))
