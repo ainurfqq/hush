@@ -306,6 +306,8 @@ test("Calendar names: you, the only other guest, or a guess to check") {
     expect(many["me"] == nil, "no name in Settings → Me stays")
     expect(many["spk1"]?.name == "Sari" && many["spk2"]?.name == "budi" && many["spk1"]?.certain == false, "more guests: a guess")
     expect(CalendarNames.suggest(speakers: ["spk1", "spk2"], attendees: [], me: "Rina").isEmpty, "no guests, no me → nothing")
+    let withMe = CalendarNames.suggest(speakers: ["me", "spk1"], attendees: ["Rina Wijaya", "Daniel Hart"], me: "Rina Wijaya")
+    expect(withMe["spk1"]?.name == "Daniel" && withMe["spk1"]?.certain == true, "you on the guest list are skipped: \(String(describing: withMe["spk1"]))")
     expect(CalendarNames.names(attendees: ["Daniel Hart"], me: "Rina W") == ["Daniel", "Rina"], "names for the chip mark")
 }
 

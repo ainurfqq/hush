@@ -38,14 +38,15 @@ public enum CalendarNames {
         return String(base.split(separator: " ").first ?? Substring(base))
     }
 
-    /// "me" gets your name from Settings. The other voices get the guests in order; with one other voice and one guest that is certain,
+    /// "me" gets your name from Settings. The other voices get the other guests in order; with one other voice and one guest that is certain,
     /// with more it is a guess to check. Speakers with no guest left get nothing.
     public static func suggest(speakers: [String], attendees: [String], me: String) -> [String: Suggestion] {
         var out: [String: Suggestion] = [:]
         let myName = firstName(me)
         if speakers.contains("me"), !myName.isEmpty { out["me"] = Suggestion(name: myName, certain: true, note: "You, from your name in Settings") }
         let others = speakers.filter { $0 != "me" }
-        let guests = attendees.map(firstName).filter { !$0.isEmpty }
+        // Your own name can be on the guest list too: it is never another voice.
+        let guests = attendees.map(firstName).filter { !$0.isEmpty && $0.lowercased() != myName.lowercased() }
         let certain = others.count == 1 && guests.count == 1
         for (spk, g) in zip(others, guests) {
             out[spk] = Suggestion(name: g, certain: certain, note: certain ? "The only other guest" : "A guess from the guest list. Check it.")
