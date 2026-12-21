@@ -66,7 +66,8 @@ public struct ErrorNote: Equatable {
 
     /// The AI did not write the summary; local rules made the transcript and tasks.
     public static func summaryFailed(provider: ProviderKind, raw: String, meetingID: String) -> ErrorNote {
-        let l = raw.lowercased()
+        // Codex errors end with a fixed hint about `codex login`: judge only the text before it.
+        let l = (raw.components(separatedBy: "If it says you are not logged in").first ?? raw).lowercased()
         let signIn = ["not logged in", "log in", "login", "sign in", "401", "unauthorized", "api key"].contains { l.contains($0) }
         let why = signIn ? "\(provider.shortName) is not signed in." : "\(provider.shortName) did not answer."
         return ErrorNote(title: "Summary not written", body: "\(why) The transcript and tasks are ready.",
@@ -79,8 +80,8 @@ public struct ErrorNote: Equatable {
     }
 }
 
-/// The alert before "Delete meeting" removes a meeting folder. Cancel is the first button and answers Escape; macOS gives
-/// a destructive alert no Return button, so a stray Return never deletes.
+/// The alert before "Delete meeting" removes a meeting folder. Cancel is the first button and the default (Return);
+/// "Delete meeting" is drawn red and has no key, so a stray key press never deletes.
 public enum DeleteConfirm {
     public static func message(title: String) -> String { "Delete “\(title)”?" }
     public static let info = "The recording, transcript, summary and your notes are removed from this Mac. This cannot be undone."

@@ -466,13 +466,14 @@ final class AppModel: ObservableObject {
     func save(_ m: Meeting) { try? Store.save(m); reload() }
     func delete(_ id: String) { try? Store.delete(id); reload() }
 
-    /// "Delete meeting": a macOS alert first (Cancel = Escape, Return does nothing). Returns true when the meeting was deleted.
+    /// "Delete meeting": a macOS alert first (Cancel = Return, Delete has no key). Returns true when the meeting was deleted.
     @discardableResult func confirmDelete(_ m: Meeting) -> Bool {
         let a = NSAlert()
         a.messageText = DeleteConfirm.message(title: m.title)
         a.informativeText = DeleteConfirm.info
         DeleteConfirm.buttons.forEach { a.addButton(withTitle: $0) }
         a.buttons.last?.hasDestructiveAction = true
+        a.buttons.first?.keyEquivalent = "\r"   // Cancel is the default (Cape row "Alerts and errors", B)
         if QA.on {   // QA: which key presses which button
             print("DELETE_BUTTONS " + a.buttons.map { "\($0.title)=\($0.keyEquivalent == "\r" ? "Return" : $0.keyEquivalent == "\u{1b}" ? "Escape" : "none")" }
                 .joined(separator: ", ")); fflush(stdout)

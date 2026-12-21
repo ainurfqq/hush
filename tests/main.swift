@@ -641,8 +641,8 @@ test("Calendar: the fake needs --qa; the event that overlaps the recording most 
     expect(CalendarService(fake: true).upcoming(now: day).count == 3, "today and tomorrow")
 }
 
-test("Delete meeting asks first: only the \"Delete meeting\" button deletes; Cancel answers Escape") {
-    expect(DeleteConfirm.buttons.first == "Cancel", "Cancel first (Escape)")
+test("Delete meeting asks first: only the \"Delete meeting\" button deletes; Cancel is the default") {
+    expect(DeleteConfirm.buttons.first == "Cancel", "Cancel first (the default)")
     expect(!DeleteConfirm.shouldDelete(clicked: 0), "Cancel keeps it")
     expect(DeleteConfirm.shouldDelete(clicked: 1), "Delete meeting deletes")
     expect(!DeleteConfirm.shouldDelete(clicked: 2) && !DeleteConfirm.shouldDelete(clicked: -1000), "anything else keeps it")
@@ -655,6 +655,8 @@ test("Error notes: engine missing offers the download; AI sign-in failure names 
     expect(ErrorNote.notesFailed(HushError.engine("x"), title: "Kickoff", meetingID: "m1").action == .transcribeAgain("m1"), "other failure")
     let s = ErrorNote.summaryFailed(provider: .claudeCLI, raw: "claude exit 1: Not logged in", meetingID: "m1")
     expect(s.body.hasPrefix("Claude Code is not signed in.") && s.action == .summarizeAgain("m1"), s.body)
+    let codex = ErrorNote.summaryFailed(provider: .codexCLI, raw: "codex exit 1: stream error: timeout. If it says you are not logged in, run: codex login", meetingID: "m1")
+    expect(codex.body.hasPrefix("Codex did not answer."), "codex hint must not read as sign-in: \(codex.body)")
     var sum = MeetingSummary(summary: "", decisions: [], actionItems: [], openQuestions: [], provider: "local rules (AI failed: boom)")
     expect(Summarizer.aiFailure(sum) == "boom", "aiFailure \(Summarizer.aiFailure(sum) ?? "nil")")
     sum.provider = "claude-cli"; expect(Summarizer.aiFailure(sum) == nil, "AI worked")
