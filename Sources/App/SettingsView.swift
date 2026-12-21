@@ -158,12 +158,12 @@ struct SettingsView: View {
         case .codexCLI: return (name, "Free", ai.codex)
         case .gemini: return (name, "Free · fast", ai.gemini)
         case .openAICompatible:
-            return localServer ? (name, "Fully private", ai.ollama) : ("OpenAI-compatible server", nil, false)
+            return localServer ? (name, "Fully private", ai.ollama) : (AIChoiceText.remoteServer, nil, false)
         case .anthropic, .none: return (name, nil, false)
         }
     }
 
-    var localServer: Bool { ["127.0.0.1", "localhost"].contains(URL(string: model.config.openAIBaseURL)?.host ?? "") }
+    var localServer: Bool { AIChoiceText.isLocal(model.config.openAIBaseURL) }
 
     var aiCaption: String { AIChoiceText.caption(model.config.provider, local: localServer) }
 

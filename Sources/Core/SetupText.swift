@@ -127,6 +127,10 @@ public enum HiddenCheckText {
 public enum AIChoiceText {
     /// The green tag of an AI that is ready, on the first-run cards and in Settings.
     public static let ready = "Ready on this Mac"
+    /// The name of an OpenAI-compatible server that is not on this Mac (the Ollama card name would be false there).
+    public static let remoteServer = "OpenAI-compatible server"
+    /// The server runs on this Mac (Ollama, LM Studio). Same hosts as `Config.aiStaysOnMac`.
+    public static func isLocal(_ baseURL: String) -> Bool { ["127.0.0.1", "localhost", "::1", "[::1]"].contains(URL(string: baseURL)?.host ?? "") }
 
     /// The name on the choice card. `.openAICompatible` is the Ollama card; a server elsewhere is named by Settings.
     public static func name(_ kind: ProviderKind) -> String {

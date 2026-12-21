@@ -7,6 +7,11 @@ public extension ProviderKind {
     var shortName: String? {
         self == .none ? nil : AIChoiceText.name(self).components(separatedBy: ",")[0]
     }
+
+    /// The menu header name, as Settings names it: a server not on this Mac is "OpenAI-compatible server".
+    func menuName(baseURL: String) -> String? {
+        self == .openAICompatible && !AIChoiceText.isLocal(baseURL) ? AIChoiceText.remoteServer : shortName
+    }
 }
 
 /// The notes Hush is making right now, as the menu bar's "Writing notes" card shows them.

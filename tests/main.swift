@@ -800,6 +800,9 @@ test("Menu bar: notes progress card and short AI names") {
     expect(NotesProgress.pick(busy: [:], order: ["a"]) == nil, "nothing busy, no card")
     expect(ProviderKind.claudeCLI.shortName == "Claude Code" && ProviderKind.gemini.shortName == "Google Gemini" && ProviderKind.none.shortName == nil, "short names")
     expect(ProviderKind.codexCLI.shortName == "ChatGPT", "a ChatGPT user never reads Codex")
+    expect(ProviderKind.openAICompatible.menuName(baseURL: "http://127.0.0.1:11434/v1") == "Only on this Mac", "Ollama on this Mac")
+    expect(ProviderKind.openAICompatible.menuName(baseURL: "https://openrouter.ai/api/v1") == "OpenAI-compatible server", "a remote server is never called on this Mac")
+    expect(ProviderKind.codexCLI.menuName(baseURL: "https://openrouter.ai/api/v1") == "ChatGPT" && ProviderKind.none.menuName(baseURL: "") == nil, "other kinds keep their name")
     for k in ProviderKind.allCases where k != .none { expect(AIChoiceText.name(k).hasPrefix(k.shortName ?? "?"), "menu name is the card name: \(k)") }
 }
 

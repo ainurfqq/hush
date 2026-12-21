@@ -48,7 +48,7 @@ struct MenuContent: View {
             HushGlyph.onLight.frame(width: 30, height: 27)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Hush").font(Theme.ui(Theme.TextSize.title, .semibold)).kerning(Theme.Tracking.title * Theme.TextSize.title)
-                Text(model.config.provider.shortName.map { "Ready · AI: \($0)" } ?? "Ready · No AI")
+                Text(model.config.provider.menuName(baseURL: model.config.openAIBaseURL).map { "Ready · AI: \($0)" } ?? "Ready · No AI")
                     .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).lineLimit(1)
             }
             Spacer()
