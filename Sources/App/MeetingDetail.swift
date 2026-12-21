@@ -165,19 +165,21 @@ struct MeetingDetail: View {
         return parts.joined(separator: " · ")
     }
 
-    var calendarNames: Set<String> { st.event.map { CalendarNames.names(attendees: $0.attendees, me: model.config.userName) } ?? [] }
+    func fromCalendar(_ spk: String) -> Bool {
+        guard let e = st.event else { return false }
+        return CalendarNames.fromCalendar(speaker: spk, name: meeting.displayName(spk), attendees: e.attendees, me: model.config.userName)
+    }
 
     /// Speakers with their turn counts; before the transcript, the guests of the Calendar event.
     @ViewBuilder var speakerRow: some View {
         if !meeting.speakers.isEmpty {
-            let fromCal = meeting.speakers.contains { calendarNames.contains(meeting.displayName($0)) }
+            let fromCal = meeting.speakers.contains(where: fromCalendar)
             HStack(spacing: Theme.Space.s8) {
                 Text("Speakers").font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3)
                 ForEach(Array(meeting.speakers.enumerated()), id: \.offset) { i, spk in
-                    let name = meeting.displayName(spk)
                     Button { st.tab = 4; st.jump = nil } label: {
                         SpeakerChip(text: chipName(spk) + " · \(meeting.segments.filter { $0.speaker == spk }.count)",
-                                    calendar: calendarNames.contains(name), color: Self.chipColors[i % 4])
+                                    calendar: fromCalendar(spk), color: Self.chipColors[i % 4])
                     }.buttonStyle(ChipStyle()).help("Rename speakers")
                 }
                 if fromCal, let e = st.event {
@@ -239,6 +241,7 @@ struct MeetingDetail: View {
             } else {
                 // Summaries made before 2026-12 (and the no-AI local rules) are one paragraph.
                 Text(s.summary).font(Theme.ui(Theme.TextSize.bodyL)).lineSpacing(4).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                if s.provider == "local rules" && model.config.provider == .none { setUpAI }
             }
             if !s.decisions.isEmpty { heading("Decisions"); ForEach(s.decisions, id: \.self) { bullet($0, at: s.time(of: $0)) } }
             if !s.actionItems.isEmpty {
@@ -255,14 +258,16 @@ struct MeetingDetail: View {
         } else {
             Text("No summary yet. The transcript is ready.").font(Theme.ui(Theme.TextSize.body)).foregroundStyle(Theme.ink)
             Button("Write the summary") { model.summarize(meeting.id) }.buttonStyle(OutlineButton()).fixedSize()
-            if model.config.provider == .none {
-                (Text("Set up AI for a written summary. Transcript, tasks and search work without it. ")
-                 + Text("Set up AI…").foregroundColor(Theme.accent))
-                    .font(Theme.ui(Theme.TextSize.bodyS)).foregroundStyle(Theme.ink3)
-                    .onTapGesture { model.openWindowAction?("settings") }
-                    .padding(.top, Theme.Space.s4)
-            }
+            if model.config.provider == .none { setUpAI }
         }
+    }
+
+    /// No AI set: the summary is the local rules' paragraph. One way forward.
+    var setUpAI: some View {
+        HStack(spacing: Theme.Space.s4) {
+            Text("Set up AI for a written summary. Transcript, tasks and search work without it.").foregroundStyle(Theme.ink3)
+            Button("Set up AI…") { model.openWindowAction?("settings") }.buttonStyle(LinkStyle())
+        }.font(Theme.ui(Theme.TextSize.bodyS)).padding(.top, Theme.Space.s4)
     }
 
     /// "Writing your notes": three plain steps, one bar.
@@ -491,7 +496,7 @@ struct MeetingDetail: View {
         return VStack(alignment: .leading, spacing: Theme.Space.s6) {
             HStack(spacing: Theme.Space.s12) {
                 Text(spk == "me" ? "Me" : spk.replacingOccurrences(of: "spk", with: "Speaker ")).font(Theme.ui(Theme.TextSize.bodyS)).frame(width: 90, alignment: .leading)
-                TextField(s?.name ?? "Name", text: Binding(get: { name }, set: { st.meeting.speakerNames[spk] = $0 }), onCommit: { st.saveEdits(); model.reload() })
+                TextField("Name", text: Binding(get: { name }, set: { st.meeting.speakerNames[spk] = $0 }), onCommit: { st.saveEdits(); model.reload() })
                     .textFieldStyle(.plain).font(Theme.ui(Theme.TextSize.bodyS))
                     .padding(.horizontal, Theme.Space.s10).padding(.vertical, Theme.Space.s8)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.input))

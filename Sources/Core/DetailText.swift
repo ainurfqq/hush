@@ -54,9 +54,12 @@ public enum CalendarNames {
         return out
     }
 
-    /// The names that came from the event (guests, and you): a speaker chip with one of these shows the calendar mark.
-    public static func names(attendees: [String], me: String) -> Set<String> {
-        Set((attendees + [me]).map(firstName).filter { !$0.isEmpty })
+    /// Whether a speaker's name matches the event: your name on "me", another guest's name on the other voices.
+    /// A name match, not a stored origin: a typed name that equals a guest's also shows the calendar mark.
+    public static func fromCalendar(speaker: String, name: String, attendees: [String], me: String) -> Bool {
+        let myName = firstName(me)
+        if speaker == "me" { return !myName.isEmpty && name == myName }
+        return attendees.map(firstName).contains { !$0.isEmpty && $0 == name && $0.lowercased() != myName.lowercased() }
     }
 }
 

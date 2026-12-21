@@ -308,7 +308,10 @@ test("Calendar names: you, the only other guest, or a guess to check") {
     expect(CalendarNames.suggest(speakers: ["spk1", "spk2"], attendees: [], me: "Rina").isEmpty, "no guests, no me → nothing")
     let withMe = CalendarNames.suggest(speakers: ["me", "spk1"], attendees: ["Rina Wijaya", "Daniel Hart"], me: "Rina Wijaya")
     expect(withMe["spk1"]?.name == "Daniel" && withMe["spk1"]?.certain == true, "you on the guest list are skipped: \(String(describing: withMe["spk1"]))")
-    expect(CalendarNames.names(attendees: ["Daniel Hart"], me: "Rina W") == ["Daniel", "Rina"], "names for the chip mark")
+    expect(CalendarNames.fromCalendar(speaker: "me", name: "Rina", attendees: ["Daniel Hart"], me: "Rina W"), "you on me: mark")
+    expect(CalendarNames.fromCalendar(speaker: "spk1", name: "Daniel", attendees: ["Daniel Hart"], me: "Rina W"), "guest on a voice: mark")
+    expect(!CalendarNames.fromCalendar(speaker: "spk2", name: "Rina", attendees: ["Rina W", "Daniel Hart"], me: "Rina W"), "your name on another voice: no mark")
+    expect(!CalendarNames.fromCalendar(speaker: "spk1", name: "Ayu", attendees: ["Daniel Hart"], me: ""), "typed name: no mark")
 }
 
 test("Meeting page texts: steps, failure, notes language, WhatsApp, live captions") {
