@@ -18,6 +18,10 @@ Arm B (sherpa zipformer) was not run.
 What changed since the first report (A2, conditional GO):
 1. **Cap on partials.** No partials while the prompter writes an answer. A partial slower than 1.5 s turns off partials for the rest of its phrase.
 2. **No short encoder window.** The bug behind the different final lines is found and fixed. Partials now cost more (median 0.53 s, was 0.30 s).
+3. **A user setting.** Settings → Transcription → "Show rough text while people speak" (`Config.livePartials`, default on).
+   With it off, text shows only when a phrase ends, as on `main`. It takes effect at the next recording.
+4. **One QA flag.** Every QA hook added in this spike works only when Hush starts with `--qa` (`QA.on`). The list is on `TestHooks` in `Sources/App/HushApp.swift`.
+   Without `--qa`, the general log has no transcript text: a dropped live final logs its scores, not its words.
 
 ## Method
 
@@ -34,14 +38,15 @@ What changed since the first report (A2, conditional GO):
   - Both are made by `tests/fixtures/make_meeting.sh`; the text is in `*.tsv`.
 - **Prompter.** Local Ollama `qwen2.5:3b` (OpenAI-compatible, on this Mac; no paid API, no cloud).
   Each run is the first 150 s of `meeting1.wav`, which has 4 questions. 9 runs with partials off and 9 with partials on,
-  alternated, same binary (`HUSH_LIVE_PARTIALS=0/1`): 36 answers per arm.
+  alternated, same binary (`--qa` with `HUSH_LIVE_PARTIALS=0/1`): 36 answers per arm.
 - **Tools** (this folder):
   - `run_sim.sh` runs one simulation and samples `ps` once a second for Hush, whisper-server and the Ollama model process.
-    It sets `HUSH_QA_ASR_LOG=1`, so the log has one `asr …` line per whisper request.
+    It starts Hush with `--qa` and `HUSH_QA_ASR_LOG=1`, so the log has one `asr …` line per whisper request.
   - `chunks/main.swift` prints the exact phrase cuts of a WAV (the same `Chunker`).
   - `replay/main.swift` sends the whisper requests of one run again, in the same order and with the same audio, to a fresh whisper-server.
   - `analyze.py` turns one run into numbers.
-  - `raw/` holds the logs of every run cited here. The A3/A4 runs, the replays and the new prompter runs are in `raw/v2/`.
+  - `raw/SUMMARY.md` has one row per run (from `raw/metrics.jsonl`). `raw/` keeps only the logs this report quotes.
+    All other run logs are in git history at commit `d09cf12`.
 
 ### Metrics
 
@@ -58,7 +63,7 @@ What changed since the first report (A2, conditional GO):
 ## Arms
 
 - **Baseline:** `main` at `9071fab`. A phrase shows only when it ends (2.5–9 s, cut at a 0.4 s pause).
-- **Control:** this branch, partials off (`HUSH_LIVE_PARTIALS=0`). Its final lines are the same as the baseline's, line for line, on both clips.
+- **Control:** this branch, partials off (`--qa` with `HUSH_LIVE_PARTIALS=0`). Its final lines are the same as the baseline's, line for line, on both clips.
 - **A, plain re-decode (first version).** After each new second of a growing phrase, the whole phrase goes to whisper-server.
   This happens only when nothing runs or waits; otherwise that partial is skipped. Calls go one at a time, final text first, call audio first.
 - **A2 (`c760f76`, first report).** A, plus a short encoder window (`audio_ctx`) for partials, plus the language lock (below).
@@ -68,7 +73,7 @@ What changed since the first report (A2, conditional GO):
   - Cap. No partials while a prompter answer is being written (`LiveASR.holdPartials`, set by `AppModel.answer`).
     A partial that takes over 1.5 s turns off the partials for the rest of its phrase (`LiveASR.slowPartialMs`). The final still comes.
   - No `audio_ctx`. Every request uses the full window, like a final.
-- A3 was A2 with the cap. It was used only to find the cause of the different lines (`raw/v2/A3_m1.*`).
+- A3 was A2 with the cap. It was used only to find the cause of the different lines (`raw/v2/A3_m1.log`).
 
 ## Numbers
 
@@ -124,7 +129,7 @@ The time runs from the end of the phrase with the question to the answer on scre
 
 ### Mic test (speakers → mic, A4 build)
 
-`Hush --mic-status` (a new QA flag that only reads the permission, never asks) gave `3` = authorized, so no dialog could show.
+`Hush --qa --mic-status` (a new QA flag that only reads the permission, never asks) gave `3` = authorized, so no dialog could show.
 It was run from the same terminal as the recording. A process started from a terminal can use the terminal's mic permission,
 so this does not prove that the Hush build itself has the permission. The recording used the A5 build.
 The room recording was deleted after the numbers were taken; only the log is kept.
@@ -159,7 +164,7 @@ The cap stops the later partials of such a phrase, but not the first slow one. A
 
 ## Screenshots
 
-Live window (A2 build, `--simulate meeting1.wav --open live`):
+Live window (A4 build, `--qa --simulate meeting1.wav 120 --open live`, taken again for this version):
 
 | | |
 |---|---|
@@ -178,7 +183,7 @@ Notch (A4 build, `prompterStyle: notch`, open view):
 | 6. Rough text dimmed (50% white) | 7. Final text (85% white) |
 
 - The notch panel is hidden from screen capture on purpose, and `screencapture -l` failed on it even with `HUSH_QA_CAPTURABLE=1`.
-  So the app draws its own notch view to a PNG: QA flag `HUSH_QA_NOTCH_SNAPSHOT=<folder>`, plus `HUSH_QA_NOTCH_OPEN=1` to open it without a pointer.
+  So the app draws its own notch view to a PNG: `--qa` with `HUSH_QA_NOTCH_SNAPSHOT=<folder>`, plus `HUSH_QA_NOTCH_OPEN=1` to open it without a pointer.
   No screen area was captured. The white area under the bar is the clear part of the panel.
 - `--simulate` now shows the notch when `prompterStyle` is `notch`, as a real recording does.
 - The Live window scroll was a real scroll-wheel event sent through `orca computer scroll`, and the button was clicked through the accessibility tree.
@@ -202,7 +207,7 @@ Notch (A4 build, `prompterStyle: notch`, open view):
      Only the replay of the whole run shows the difference: the state builds up over many requests.
    - `replay_all_v2.txt` is the same check with the committed tool (it sends the old `audio_ctx` requests directly): again 8 lines differ from the control, 0 from A3.
 
-   Fix: partials do not send `audio_ctx` (`Transcriber.transcribe(..., partial:)`). Result: on clip 2 A4's final lines are the same as the control's,
+   Fix: `Transcriber` sends no `audio_ctx` at all. (Its `partial:` flag only stops a partial from changing the "last language heard".) Result: on clip 2 A4's final lines are the same as the control's,
    and on clip 1 only the join in point 4 is different. Cost: the median partial decode went from 0.30 s to 0.53 s, and the first word from 1.4 s to 2.0 s.
 4. **A slow partial can join two finals.** On clip 1, a 7.4 s partial made two finished phrases wait. The queue then joined them into one line
    ("…untuk bulan pertama. Nanti kita evaluasi lagi di akhir Janu ari."). One line instead of two, and the joined decode split
@@ -248,9 +253,20 @@ HUSH_HOME=<throwaway> ../../build/replay raw/v2/A3_m1.log ../../tests/fixtures/m
 ```
 
 The fixture WAVs are not committed: run `tests/fixtures/make_meeting.sh`, as `scripts/test.sh` does.
-`raw/metrics.jsonl` has every number above. `raw/a2-ctx-bug/` and `raw/a2-lang-v1/` hold the runs from before the first two fixes.
+`raw/metrics.jsonl` has every number above, and `raw/SUMMARY.md` shows it as a table. The runs from before the first two fixes
+(`raw/a2-ctx-bug/`, `raw/a2-lang-v1/`) and all other run logs are in git history at commit `d09cf12`.
 
 ## Tests
 
-`HUSH_HOME=<throwaway> scripts/test.sh`: 43 passed, 0 failed. e2e PASS (speaker accuracy 97.9%, WER 10.1%, 38/38 turns, 8 action items; the same as `main`).
-New unit test: "Live partials cap: none while the prompter answers, none for the rest of a phrase after a slow one".
+`HUSH_HOME=<throwaway, provider none> scripts/test.sh` on the branch head: 44 passed, 0 failed. e2e PASS (speaker accuracy 97.9%, WER 10.1%, 38/38 turns, 8 action items; the same as `main`).
+New unit tests: "Live partials cap: none while the prompter answers, none for the rest of a phrase after a slow one";
+"Live partials setting: on by default, kept when off; QA values ignored without --qa".
+
+`verify-hush` (run `run-20261221-140653`, isolated `HUSH_HOME`, provider `none`; evidence in `qa/verify-hush/`, not committed):
+- `doctor`: every line `ok`.
+- Settings → "Show rough text while people speak": switch value `1` (default), click, value `0`, click Save → `config.json` has `"livePartials" : false`.
+- Second view: `--qa --simulate` with that home printed `LIVE_PARTIALS off` and `partials sent=0`.
+- Without `--qa`: 0 QA lines on stdout, 0 `asr` lines in `hush.log` (with `HUSH_QA_ASR_LOG=1` set), and `--mic-status` printed nothing.
+- Notch snapshot hook: 8 PNGs with `--qa`, 0 without.
+- Live window: the 5 shots above (grey partial, final in the same row, scroll up → "Jump to bottom", click → button gone and the view at the bottom).
+- The cmux-cua tools were not in this session. Clicks and scrolls went through `orca computer`, and window shots through `screencapture -l <window id>`.
