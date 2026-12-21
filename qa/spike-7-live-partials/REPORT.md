@@ -5,14 +5,14 @@ This is a measurement. Nothing here is released.
 
 ## Verdict
 
-**GO for arm A4:** whisper re-decode on the same whisper-server, with a per-phrase language lock and a cap on partials.
+**GO for arm A4, with the first word at the limit of the target:** whisper re-decode on the same whisper-server, with a per-phrase language lock and a cap on partials.
 A4 is the final build of this branch. It replaces A2 (A2 used a short encoder window, and that window changed the final text: see "What I found", point 3).
 Arm B (sherpa zipformer) was not run.
 
 | Target | Baseline (today) | A4 | Met? |
 |---|---|---|---|
-| First word under ~2 s | 10.1 s | **1.98 s** (clip start); 2.94 s median per phrase | Yes for the first word, with almost no margin. Per phrase it is about 1 s over. |
-| Final quality no worse | WER 11.2% / 29.0% | **11.4% / 29.0%** | Yes. Clip 2: the same lines as the control, word for word. Clip 1: 1 line differs (two phrases joined, see point 4). |
+| First word under ~2 s | 10.1 s | **1.97–2.35 s** (clip start, 11 runs); 2.94 s median per phrase | At the limit: 8 of 11 runs at 2.02 s or less, worst 2.35 s. Per phrase it is about 1 s over. |
+| Final quality no worse | WER 11.2% / 29.0% | **11.4% / 29.0%** | Yes. Clip 2: the same lines as the control, word for word. Clip 1: 1 line differs (two phrases joined, with one word split; see point 4). |
 | Prompter not slower | 0 of 36 answers over 6 s, median 3.12 s (partials off) | **0 of 36 over 6 s**, median 3.18 s | Yes. Mean +1.6%, p90 +2%. |
 
 What changed since the first report (A2, conditional GO):
@@ -113,7 +113,11 @@ The time runs from the end of the phrase with the question to the answer on scre
 | **Over 6 s** | **0 of 36** | **0 of 36** |
 | Ollama time alone, median / worst | 1.85 / 2.89 s | 1.77 / 3.71 s |
 
+- Build: A5 = A4 plus the QA hooks (notch snapshot, `--mic-status`). The live code is the same as A4.
 - Every "on" run held some partials during answers (`held=5` to `held=11` per run), so the cap was active.
+- Ollama did not stall in either arm in this session (its worst time was 2.89 s off, 3.71 s on). So the target is met,
+  but the cap was not tested against an Ollama stall like the 10.4 s one in the first report.
+- First word on screen in the 9 "on" runs: 1.97–2.35 s (off: 10.09–10.64 s).
 - First report (A2, no cap): 1 of 36 over 6 s with partials off and 6 of 36 with partials on. The target "no more than off" is now met.
 - While an answer is written, no grey text shows. In these runs the first word per phrase was about 4.0 s median (2.9 s without questions).
 - `ps` showed about 725 MB RSS for the Ollama model process. RSS does not count GPU memory well on Apple Silicon, so treat all RSS numbers as a lower bound.
@@ -121,6 +125,9 @@ The time runs from the end of the phrase with the question to the answer on scre
 ### Mic test (speakers → mic, A4 build)
 
 `Hush --mic-status` (a new QA flag that only reads the permission, never asks) gave `3` = authorized, so no dialog could show.
+It was run from the same terminal as the recording. A process started from a terminal can use the terminal's mic permission,
+so this does not prove that the Hush build itself has the permission. The recording used the A5 build.
+The room recording was deleted after the numbers were taken; only the log is kept.
 Recording: `--record 128 room` (mic only, no system audio, so no screen-recording permission either), while
 `afplay -t 120 tests/fixtures/meeting1.wav` played through the MacBook speakers. Log: `raw/v2/mic_room.log`.
 
@@ -191,13 +198,15 @@ Notch (A4 build, `prompterStyle: notch`, open view):
    - Only the finals, replayed: the control's text (`replay_finals.txt`, 0 of 57 differ from the control).
    - All requests, but partials without `audio_ctx`: the control's text (`replay_ctx0.txt`).
    - All requests, but partials with language detection instead of the lock: still 8 lines differ (`replay_auto.txt`). So the lock is not the cause.
-   - My first replay (in the first report) used the phrase start rounded to 0.1 s, and it did not show the difference.
+   - A replay of one phrase only (its partials, then its final, on a fresh server) gave the control's text, with the exact cut too.
+     Only the replay of the whole run shows the difference: the state builds up over many requests.
+   - `replay_all_v2.txt` is the same check with the committed tool (it sends the old `audio_ctx` requests directly): again 8 lines differ from the control, 0 from A3.
 
    Fix: partials do not send `audio_ctx` (`Transcriber.transcribe(..., partial:)`). Result: on clip 2 A4's final lines are the same as the control's,
    and on clip 1 only the join in point 4 is different. Cost: the median partial decode went from 0.30 s to 0.53 s, and the first word from 1.4 s to 2.0 s.
 4. **A slow partial can join two finals.** On clip 1, a 7.4 s partial made two finished phrases wait. The queue then joined them into one line
-   ("…untuk bulan pertama. Nanti kita evaluasi lagi di akhir Janu ari."). Same words, one line instead of two. This is the existing
-   "join waiting chunks" rule, not new text.
+   ("…untuk bulan pertama. Nanti kita evaluasi lagi di akhir Janu ari."). One line instead of two, and the joined decode split
+   "Januari" into "Janu ari". That one word is the WER change on clip 1 (11.2% → 11.4%). The join is the existing "join waiting chunks" rule.
 5. **`--simulate` used its own queue.** It now uses the recording's scheduler, so simulated numbers describe a real call.
 
 ## Arm B (sherpa-onnx streaming zipformer): not run
