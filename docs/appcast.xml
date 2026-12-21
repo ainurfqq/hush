@@ -3,13 +3,13 @@
   <channel>
     <title>Hush</title>
     <item>
-      <title>Hush 0.1.11</title>
-      <pubDate>Fri, 18 Dec 2026 23:09:14 +0000</pubDate>
-      <sparkle:version>0.1.11</sparkle:version>
-      <sparkle:shortVersionString>0.1.11</sparkle:shortVersionString>
+      <title>Hush 0.2.0</title>
+      <pubDate>Mon, 21 Dec 2026 12:28:50 +0000</pubDate>
+      <sparkle:version>0.2.0</sparkle:version>
+      <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.4</sparkle:minimumSystemVersion>
-      <sparkle:releaseNotesLink>https://github.com/ainurfqq/hush/releases/tag/v0.1.11</sparkle:releaseNotesLink>
-      <enclosure url="https://github.com/ainurfqq/hush/releases/download/v0.1.11/Hush-0.1.11.dmg" type="application/octet-stream" sparkle:edSignature="B8LtRJy9p2yI/WHi1XA1mcEKmHC9RFSdjHsxYFeaoXqDZkc5XnUFHNoH6pHD68wI09y0aA+ogaRbDhRaE+MTCg==" length="6309180" />
+      <sparkle:releaseNotesLink>https://github.com/ainurfqq/hush/releases/tag/v0.2.0</sparkle:releaseNotesLink>
+      <enclosure url="https://github.com/ainurfqq/hush/releases/download/v0.2.0/Hush-0.2.0.dmg" type="application/octet-stream" sparkle:edSignature="08qMHW32+kC8JOHATBoovrcW0ht3JI/yHEFyHqeyRyvlBB0RWMtl8Eyw+mgfyyKap+to8qlFQBw4cDbpPCF7CQ==" length="7707617" />
     </item>
   </channel>
 </rss>
