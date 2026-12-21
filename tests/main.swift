@@ -662,6 +662,16 @@ test("Error notes: engine missing offers the download; AI sign-in failure names 
     sum.provider = "claude-cli"; expect(Summarizer.aiFailure(sum) == nil, "AI worked")
 }
 
+test("Menu bar: notes progress card and short AI names") {
+    let busy = ["old": "Summarizing…", "new": "Transcribing 2/5 (53%)"]
+    expect(NotesProgress.pick(busy: busy, order: ["new", "old"]) == NotesProgress(id: "new", step: "Writing the transcript", percent: 53), "newest busy first")
+    expect(NotesProgress.pick(busy: busy, order: ["old", "new"]) == NotesProgress(id: "old", step: "Writing the summary", percent: nil), "summary step has no percent")
+    expect(NotesProgress.pick(busy: ["x": "Starting…"], order: []) == NotesProgress(id: "x", step: "Starting", percent: nil), "a meeting not yet in the list still shows")
+    expect(NotesProgress.pick(busy: ["x": "Finding speakers (5%)"], order: ["x"])?.step == "Finding speakers", "other steps keep their words")
+    expect(NotesProgress.pick(busy: [:], order: ["a"]) == nil, "nothing busy, no card")
+    expect(ProviderKind.claudeCLI.shortName == "Claude Code" && ProviderKind.gemini.shortName == "Google Gemini" && ProviderKind.none.shortName == nil, "short names")
+}
+
 print("\n\(passed) passed, \(failed.count) failed")
 for f in failed { print("  ✗ \(f)") }
 try? FileManager.default.removeItem(at: home)

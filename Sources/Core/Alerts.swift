@@ -69,7 +69,8 @@ public struct ErrorNote: Equatable {
         // Codex errors end with a fixed hint about `codex login`: judge only the text before it.
         let l = (raw.components(separatedBy: "If it says you are not logged in").first ?? raw).lowercased()
         let signIn = ["not logged in", "log in", "login", "sign in", "401", "unauthorized", "api key"].contains { l.contains($0) }
-        let why = signIn ? "\(provider.shortName) is not signed in." : "\(provider.shortName) did not answer."
+        let name = provider.shortName ?? "The AI"
+        let why = signIn ? "\(name) is not signed in." : "\(name) did not answer."
         return ErrorNote(title: "Summary not written", body: "\(why) The transcript and tasks are ready.",
                          action: .summarizeAgain(meetingID), details: raw)
     }

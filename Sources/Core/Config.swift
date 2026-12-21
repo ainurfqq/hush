@@ -31,18 +31,6 @@ public enum ProviderKind: String, Codable, CaseIterable {
         case .gemini: return "Google Gemini API (free key from AI Studio)"
         }
     }
-
-    /// The name in plain sentences ("Claude Code is not signed in.").
-    public var shortName: String {
-        switch self {
-        case .none: return "No AI"
-        case .claudeCLI: return "Claude Code"
-        case .codexCLI: return "Codex"
-        case .openAICompatible: return "The AI server"
-        case .anthropic: return "The Anthropic API"
-        case .gemini: return "Gemini"
-        }
-    }
 }
 
 /// The "Notes language" setting: one language for everything Hush writes, so one screen never mixes two.
