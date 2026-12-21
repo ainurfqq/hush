@@ -156,7 +156,8 @@ public enum Transcriber {
         // Auto mode with a language list: a guess outside the list (Greek, Korean… on short or noisy audio) is redone
         // in the last listed language heard, so the line keeps its words instead of turning into another script.
         if language == "auto", !config.languages.isEmpty, !text.isEmpty, let got = piece.language {
-            if config.languages.contains(got) { lastListed.set(got) }
+            // A partial (short window, short audio) guesses too often wrong to steer the redo of later finals.
+            if config.languages.contains(got) { if audioCtx == 0 { lastListed.set(got) } }
             else {
                 let redo = lastListed.get(in: config.languages) ?? config.languages[0]
                 Log.write("language guess \(got) not in \(config.languages.joined(separator: ",")); redoing as \(redo)")

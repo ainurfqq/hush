@@ -47,7 +47,7 @@ public struct LiveLine: Identifiable, Equatable {
 /// Mic chunks are context only: kept to the newest 3 and skipped when quiet.
 /// Partials (spike #7): after each new second of a still-growing phrase, that phrase is sent too,
 /// but only when the queue is idle; otherwise that partial is skipped. A partial uses a short encoder window,
-/// and only the first partial of a phrase detects the language; the later ones reuse it (detection is a second pass).
+/// and once a phrase has 3 s of audio its language is locked for its later partials (detection is a second pass).
 public final class LiveASR {
     public var onLine: ((LiveLine) -> Void)?
     public let partials: Bool
@@ -135,7 +135,9 @@ public final class LiveASR {
             let lang = self.phraseLang[who].flatMap { $0.key == key ? $0.lang : nil }
             let ctx = min(1500, Int((Double(samples.count) / 16000 * 50).rounded(.up)) + 64)   // + ~1 s of margin
             let p = try? self.transcribe(samples, (lang, ctx))
-            if lang == nil, let l = p?.language { self.phraseLang[who] = (key, l) }
+            // Lock the phrase's language only from 3 s of audio: a guess on 1-2 s is often wrong, and a wrong
+            // language makes whisper translate (and run slow) for the rest of the phrase.
+            if lang == nil, samples.count >= 3 * 16000, let l = p?.language { self.phraseLang[who] = (key, l) }
             let ms = Date().timeIntervalSince(t0) * 1000
             if let p, Self.usable(p, duration: Double(samples.count) / 16000) {
                 self.onLine?(LiveLine(t: t, who: who, text: p.text, isPartial: true, phrases: [key], end: end))
