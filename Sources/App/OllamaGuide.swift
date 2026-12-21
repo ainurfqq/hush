@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// "Use free AI on this Mac": a 4-step guide to Ollama with live status for each step.
+/// "Only on this Mac": a 4-step guide to Ollama with live status for each step.
 /// Model picks come from ollama.com/library/qwen2.5 (checked 2026-11-16): 3b = 1.9 GB (Qwen license), 7b = 4.7 GB (Apache 2.0).
 final class OllamaGuideState: ObservableObject {
     static let shared = OllamaGuideState()
@@ -10,9 +10,12 @@ final class OllamaGuideState: ObservableObject {
     @Published var models: [String] = []
     @Published var pulling = false
     @Published var pullLine = ""
-    @Published var testResult = ""
+    @Published var testResult = AITestResult.none
 
-    let ramGB = Int(ProcessInfo.processInfo.physicalMemory / 1_073_741_824)
+    var ramGBOverride: Int?          // QA pictures: the small-Mac model on any Mac
+    var ramGB: Int { ramGBOverride ?? Int(ProcessInfo.processInfo.physicalMemory / 1_073_741_824) }
+    /// The pull line in plain words with its bar fraction ("Downloading · 722 MB of 1.9 GB · about 1 min left").
+    var pullProgress: PullProgress? { pulling ? PullProgress.parse(pullLine) : nil }
     var recommended: (tag: String, size: String, note: String) {
         ramGB >= 16 ? ("qwen2.5:7b", "4.7 GB", "Good for summaries and live answers on your \(ramGB) GB Mac.")
                     : ("qwen2.5:3b", "1.9 GB", "Your Mac has \(ramGB) GB of memory. This small model is fine for summaries after the meeting. For live answers Hush keeps using your notes file, because a local AI next to live speech-to-text is too slow on \(ramGB) GB.")
@@ -21,6 +24,7 @@ final class OllamaGuideState: ObservableObject {
     var hasModel: Bool { models.contains { $0.hasPrefix(recommended.tag) } }
 
     func refresh() {
+        guard !OnboardingQA.frozen else { return }
         DispatchQueue.global().async {
             let inst = self.ollamaPath != nil || FileManager.default.fileExists(atPath: "/Applications/Ollama.app")
             var req = URLRequest(url: URL(string: "http://127.0.0.1:11434/api/tags")!); req.timeoutInterval = 1.5
@@ -60,11 +64,12 @@ final class OllamaGuideState: ObservableObject {
             pipe.fileHandleForReading.readabilityHandler = nil
             DispatchQueue.main.async {
                 self.pulling = false
-                self.pullLine = proc.terminationStatus == 0 ? "Downloaded \(self.recommended.tag)." : "Download failed (exit \(proc.terminationStatus)). Check the internet connection and try again."
+                if proc.terminationStatus != 0 { Log.write("ollama pull exit \(proc.terminationStatus): \(self.pullLine)") }
+                self.pullLine = proc.terminationStatus == 0 ? "Downloaded." : "The download stopped. Check the internet connection and try again."
                 self.refresh()
             }
         }
-        do { try p.run() } catch { pulling = false; pullLine = "Could not start ollama: \(error.localizedDescription)" }
+        do { try p.run() } catch { pulling = false; pullLine = "Hush could not start Ollama. Start Ollama (step 2), then try again." }
     }
 }
 
@@ -75,41 +80,33 @@ struct OllamaGuideView: View {
     var inUse: Bool { model.config.provider == .openAICompatible && model.config.openAIBaseURL.contains("11434") && model.config.model.hasPrefix(st.recommended.tag) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            (Text("Free AI ").font(Theme.serif(36)) + Text("on this Mac").font(Theme.serif(36, italic: true)))
-            Text("Ollama runs an AI model on your Mac. No account, no subscription, nothing leaves the Mac. Hush uses it for summaries, and on Macs with 16 GB or more also for live answers.")
-                .font(Theme.ui(14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
-
-            step(1, done: st.installed, title: "Install Ollama", detail: st.installed ? "Installed." : "Free download from ollama.com (about 200 MB).") {
+        GuidePage(plain: "Free AI ", italic: "on this Mac",
+                  lead: "Ollama runs an AI model on your Mac. No account, no subscription, nothing leaves the Mac. Hush uses it for summaries, and on Macs with 16 GB or more also for live answers.") {
+            GuideStep(n: 1, done: st.installed, title: "Install Ollama", detail: st.installed ? "Installed." : "Free download from ollama.com (about 200 MB).") {
                 if !st.installed {
                     Button("Download Ollama") { NSWorkspace.shared.open(URL(string: "https://ollama.com/download/mac")!) }.buttonStyle(FilledButton(bg: Theme.indigo))
-                    if Shell.which("brew") != nil {
-                        Button("Copy: brew install ollama") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString("brew install ollama", forType: .string) }
-                            .buttonStyle(OutlineButton())
-                    }
+                    if Shell.which("brew") != nil { copyButton("brew install ollama") }
                 }
             }
-            step(2, done: st.running, title: "Start Ollama", detail: st.running ? "Running." : "It runs in the background after you open it once.") {
+            GuideStep(n: 2, done: st.running, title: "Start Ollama", detail: st.running ? "Running." : "It runs in the background after you open it once.") {
                 if st.installed && !st.running { Button("Start Ollama") { st.start() }.buttonStyle(FilledButton(bg: Theme.indigo)) }
             }
-            step(3, done: st.hasModel, title: "Download a model: \(st.recommended.tag) (\(st.recommended.size))", detail: st.pulling || !st.pullLine.isEmpty ? st.pullLine : st.recommended.note) {
-                if st.running && !st.hasModel {
-                    Button(st.pulling ? "Downloading…" : "Download") { st.pull() }.buttonStyle(FilledButton(bg: Theme.indigo)).disabled(st.pulling)
-                }
+            GuideStep(n: 3, done: st.hasModel, title: "Download a model: \(st.recommended.tag) (\(st.recommended.size))",
+                      detail: st.pullProgress?.text ?? (st.pulling ? "Downloading…" : st.pullLine.isEmpty ? st.recommended.note : st.pullLine),
+                      progress: st.pulling ? (st.pullProgress?.fraction ?? 0) : nil) {
+                if st.running && !st.hasModel && !st.pulling { Button("Download") { st.pull() }.buttonStyle(FilledButton(bg: Theme.indigo)) }
             }
-            step(4, done: inUse, title: "Use it in Hush", detail: inUse ? (st.testResult.isEmpty ? "Hush uses Ollama now." : st.testResult) : "Switches Hush's AI to Ollama and runs a short test.") {
-                if st.hasModel && !inUse {
-                    Button("Use Ollama") { useOllama() }.buttonStyle(FilledButton(bg: Theme.ink))
-                }
+            GuideStep(n: 4, done: inUse && st.testResult != .testing && !isFailed, title: "Use it in Hush",
+                      detail: st.testResult.text ?? (inUse ? "Hush uses Ollama now." : "Switches Hush's AI to Ollama and runs a short test."), detailOK: st.testResult.passed) {
+                if st.hasModel && (!inUse || isFailed) { Button("Use Ollama") { useOllama() }.buttonStyle(FilledButton(bg: Theme.ink)) }
             }
-
-            Text("Want better answers? Claude Code or an API key gives stronger summaries. You can switch any time in Settings → AI provider.")
-                .font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+            guideNote("Want better answers? Claude Code or an API key gives stronger summaries. You can switch any time in Settings → AI.")
             HStack { Spacer(); Button("Check again") { st.refresh() }.buttonStyle(OutlineButton()) }
         }
-        .padding(32).frame(width: 580).background(Theme.panel).tint(Theme.indigo)
         .onAppear { st.refresh() }
     }
+
+    var isFailed: Bool { if case .failed = st.testResult { return true }; return false }
 
     func useOllama() {
         model.config.provider = .openAICompatible
@@ -118,34 +115,7 @@ struct OllamaGuideView: View {
         // On small Macs keep live answers on the notes file (no local AI next to live speech-to-text).
         model.config.prompterProvider = st.ramGB >= 16 ? nil : ProviderKind.none
         model.saveConfig()
-        st.testResult = "Testing…"
-        let cfg = model.config
-        DispatchQueue.global().async {
-            let t0 = Date()
-            let r: String
-            if let p = AI.provider(cfg) {
-                do { let a = try p.complete(system: "Reply with one short sentence.", user: "Say hello in Indonesian.", fast: false)
-                     r = String(format: "Works: answered in %.1f s (“%@”).", Date().timeIntervalSince(t0), String(a.prefix(60))) }
-                catch { r = "Test failed: \(error)" }
-            } else { r = "No provider." }
-            DispatchQueue.main.async { st.testResult = r }
-        }
-    }
-
-    func step<B: View>(_ n: Int, done: Bool, title: String, detail: String, @ViewBuilder buttons: () -> B) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                Circle().fill(done ? Theme.ok : Theme.chip).frame(width: 26, height: 26)
-                if done { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.onFill) }
-                else { Text("\(n)").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.ink2) }
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(Theme.ui(14, .semibold))
-                Text(detail).font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) { buttons() }.padding(.top, 4)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
+        st.testResult = .testing
+        runAITest(model.config, name: "Ollama", fast: false) { OllamaGuideState.shared.testResult = $0 }
     }
 }
