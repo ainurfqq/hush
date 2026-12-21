@@ -696,6 +696,44 @@ test("Library: open tasks, home line, people and search line") {
     expect(LibraryText.stepLine(NotesProgress(id: "x", step: "Writing the summary", percent: nil)) == "Writing the summary…", "no percent")
 }
 
+test("First run: check cards, speech files, hidden check, AI test words, Ollama pull") {
+    let idle = FirstRunChecks(mic: .allowed)
+    expect(idle.callCard.actions == [.test] && idle.micCard.mark == .ok && !idle.ready, "idle: Test button, mic allowed")
+    expect(FirstRunChecks(mic: .allowed, running: true, secondsLeft: 7).callCard == CheckCard(mark: .listening, detail: "Listening… 7 s left. Keep the video playing."), "running")
+    let ready = FirstRunChecks(mic: .allowed, done: true, heardMic: true, heardCall: true)
+    expect(ready.ready && ready.callCard.actions == [.testAgainLink], "both heard")
+    let noCall = FirstRunChecks(mic: .allowed, done: true, heardMic: true)
+    expect(!noCall.ready && noCall.callCard.actions == [.openAudioPrivacy, .testAgain] && noCall.micCard.mark == .ok, "heard you, not the call")
+    let noMic = FirstRunChecks(mic: .allowed, done: true, heardCall: true)
+    expect(noMic.micCard.actions == [.openSound, .testAgain] && noMic.callCard.mark == .ok && noMic.callCard.actions.isEmpty, "heard the call, not you: one Test again")
+    expect(FirstRunChecks(mic: .allowed, done: true).callCard.actions == [.testAgain], "heard nothing")
+    expect(FirstRunChecks(mic: .off, done: true, heardMic: true, heardCall: true).micCard.actions == [.openMicPrivacy]
+           && !FirstRunChecks(mic: .off, done: true, heardMic: true, heardCall: true).ready, "mic off wins, not ready")
+    expect(!FirstRunChecks(mic: .allowed, error: "boom").callCard.detail.contains("✓"), "no check characters in sentences")
+
+    expect(SpeechFiles.percent("######################                    41.2%") == 41, "curl percent")
+    expect(SpeechFiles.percent("  get  ggml-large-v3-turbo.bin") == nil, "no percent between files")
+    expect(SpeechFiles.line(ready: false, downloading: true, log: "### 41.2%").text == "Speech files downloading in the background · 41%", "downloading line")
+    expect(SpeechFiles.line(ready: false, downloading: false, log: "Download failed. Check the internet connection and try again.") == .failed, "failed")
+    expect(SpeechFiles.line(ready: true, downloading: false, log: "") == .ready, "ready")
+
+    expect(HiddenCheckText.words("hidden|21 Dec 2026", today: "21 Dec 2026")?.text.hasPrefix("Checked on this Mac today.") == true, "today")
+    expect(HiddenCheckText.words("hidden|15 Dec 2026", today: "21 Dec 2026")?.text.hasPrefix("Checked on this Mac on 15 Dec 2026.") == true, "other day")
+    expect(HiddenCheckText.words("visible|15 Dec 2026", today: "x")?.hidden == false && HiddenCheckText.words("", today: "x") == nil, "visible, never")
+
+    expect(AITestResult.works("Gemini", seconds: 1.42) == .works("It works. Gemini answered in 1.4 s."), "works text")
+    expect(AITestResult.failed("Gemini", error: "AI provider error: HTTP 400: API key not valid. Please pass a valid API key.").text
+           == "It didn’t work: the key was refused. Check it in AI Studio and paste it again.", "Gemini key refused")
+    expect(AITestResult.failed("ChatGPT", error: "codex failed: not logged in. If it says you are not logged in, run: codex login").text?.contains("not signed in") == true, "Codex sign-in")
+    expect(AITestResult.failed("Ollama", error: "HTTP 404: model not found").text?.contains("step 3") == true, "Ollama model missing")
+    expect(AITestResult.failed("Gemini", error: "weird").text?.contains("weird") == false && !AITestResult.failed("Gemini", error: "x").passed, "no raw error")
+
+    expect(PullProgress.parse("pulling 5ee4f07cdb9b:  38% ▕███████          ▏ 722 MB/1.9 GB   25 MB/s     1m12s")
+           == PullProgress(fraction: 0.38, text: "Downloading · 722 MB of 1.9 GB · about 1 min left"), "pull line")
+    expect(PullProgress.parse("pulling 5ee4f07cdb9b:  97% ▕██████████████▏ 1.8 GB/1.9 GB   25 MB/s     4s")?.text.hasSuffix("less than a minute left") == true, "seconds left")
+    expect(PullProgress.parse("pulling manifest")?.fraction == nil && PullProgress.parse("gibberish") == nil, "steps without a number")
+}
+
 print("\n\(passed) passed, \(failed.count) failed")
 for f in failed { print("  ✗ \(f)") }
 try? FileManager.default.removeItem(at: home)

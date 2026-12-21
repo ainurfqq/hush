@@ -2,12 +2,14 @@ import SwiftUI
 import AppKit
 import AVFoundation
 
-// MARK: - welcome guide (first run, re-openable from Settings)
+// MARK: - first run (re-openable from Settings)
+// Step 1 "Get ready" (page 0): the mic and call-audio checks, then Start.
+// Optional step 2 "AI and prompter": the AI list (page 1), then the prompter (page 2), then Done.
+// The speech files download in the background; the consent reminder and the tips live in the menu bar.
 
 final class OnboardingState: ObservableObject {
     static let shared = OnboardingState()
-    @Published var step = 0
-    let steps = ["Welcome", "Permissions", "AI", "Prompter", "How to use"]
+    @Published var step = 0          // page: 0 checks, 1 AI, 2 prompter
 }
 
 /// Records 10 seconds of call + mic so macOS asks for permissions before the first real meeting.
@@ -17,6 +19,8 @@ final class PermissionTest: ObservableObject {
     @Published var secondsLeft = 0
     @Published var micPeak: Float = 0
     @Published var sysPeak: Float = 0
+    @Published var micLevel: Float = 0      // live, for the level bars while the test runs
+    @Published var sysLevel: Float = 0
     @Published var done = false
     @Published var error: String?
     private var rec: Recorder?
@@ -28,10 +32,12 @@ final class PermissionTest: ObservableObject {
         guard !running else { return }
         error = nil; done = false; micPeak = 0; sysPeak = 0
         MicCapture.requestAccess { ok in
-            guard ok else { self.error = "Microphone access is off. Turn on Hush in System Settings → Privacy & Security → Microphone."; return }
+            guard ok else { self.objectWillChange.send(); return }   // the mic card shows "turned off" from the permission itself
             do {
                 let r = try Recorder(mode: .call, title: "Hush setup test")
-                r.onLevels = { [weak self] m, s in DispatchQueue.main.async { self?.micPeak = max(self?.micPeak ?? 0, m); self?.sysPeak = max(self?.sysPeak ?? 0, s) } }
+                r.onLevels = { m, s in DispatchQueue.main.async {   // the shared test object lives as long as the app
+                    self.micLevel = m; self.sysLevel = s; self.micPeak = max(self.micPeak, m); self.sysPeak = max(self.sysPeak, s)
+                } }
                 try r.start(warmASR: false)
                 self.rec = r; self.running = true; self.secondsLeft = 10
                 self.tick()
@@ -58,285 +64,510 @@ struct OnboardingView: View {
     @ObservedObject var setup = SetupState.shared
     @ObservedObject var perm = PermissionTest.shared
 
+    var page: Int { min(max(ob.step, 0), 2) }
+
     var body: some View {
         VStack(spacing: 0) {
-            // progress
-            HStack(spacing: 8) {
-                ForEach(Array(ob.steps.enumerated()), id: \.offset) { i, name in
-                    HStack(spacing: 6) {
-                        Circle().fill(i <= ob.step ? Theme.indigo : Theme.line).frame(width: 8, height: 8)
-                        Text(name).font(Theme.ui(12, i == ob.step ? .semibold : .regular)).foregroundStyle(i == ob.step ? Theme.ink : Theme.ink3)
-                    }
-                    if i < ob.steps.count - 1 { Rectangle().fill(Theme.line).frame(height: 1).frame(maxWidth: 24) }
-                }
-            }
-            .padding(.horizontal, 32).padding(.top, 22).padding(.bottom, 8)
-
+            progress
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    switch ob.step {
-                    case 0: welcome
-                    case 1: permissions
-                    case 2: aiChoice
-                    case 3: prompter
-                    default: howTo
+                VStack(alignment: .leading, spacing: Theme.Space.s16) {
+                    switch page {
+                    case 0: getReady
+                    case 1: aiChoice
+                    default: prompter
                     }
                 }
-                .padding(.horizontal, 32).padding(.vertical, 16).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Theme.Space.s32).padding(.top, Theme.Space.s16).padding(.bottom, Theme.Space.s24)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-
-            Divider().overlay(Theme.line)
-            HStack {
-                if ob.step > 0 { Button("Back") { ob.step -= 1 }.buttonStyle(OutlineButton()) }
-                Spacer()
-                if ob.step < ob.steps.count - 1 {
-                    Button("Skip setup") { finish() }.buttonStyle(LinkStyle(color: Theme.ink3)).font(Theme.ui(12)).padding(.trailing, 8)
-                    Button(ob.step == 0 ? "Get started" : "Next") { ob.step += 1 }.buttonStyle(FilledButton(bg: Theme.indigo))
-                } else {
-                    Button("Start using Hush") { finish() }.buttonStyle(FilledButton(bg: Theme.ink))
-                }
-            }
-            .padding(.horizontal, 32).padding(.vertical, 14)
+            Rectangle().fill(Theme.line).frame(height: 1)
+            footer.padding(.horizontal, Theme.Space.s32).padding(.vertical, Theme.Space.s14)
         }
-        .frame(width: 640, height: 720)
+        .frame(width: 640, height: 640)
         .background(Theme.panel).tint(Theme.indigo)
-        .onAppear { setup.refresh(); AIChoices.shared.refresh() }
+        .onAppear {
+            guard !OnboardingQA.frozen else { return }
+            setup.refresh(); AIChoices.shared.refresh()
+            // Speech files download quietly while the user runs the checks (QA runs with -- flags never download).
+            if !setup.engines && !setup.downloading && !CommandLine.arguments.contains(where: { $0.hasPrefix("--") }) { setup.downloadModels() }
+        }
     }
+
+    // MARK: frame
+
+    var progress: some View {
+        HStack(spacing: Theme.Space.s8) {
+            stepLabel("Get ready", on: page == 0, reached: true)
+            Rectangle().fill(Theme.line).frame(width: 24, height: 1)
+            stepLabel("Optional: AI and prompter", on: page > 0, reached: page > 0)
+            Spacer()
+        }
+        .padding(.horizontal, Theme.Space.s32).padding(.top, Theme.Space.s22).padding(.bottom, Theme.Space.s8)
+    }
+
+    func stepLabel(_ name: String, on: Bool, reached: Bool) -> some View {
+        HStack(spacing: Theme.Space.s6) {
+            Circle().fill(reached ? Theme.indigo : Theme.line).frame(width: 8, height: 8)
+            Text(name).font(Theme.ui(Theme.TextSize.small, on ? .semibold : .regular)).foregroundStyle(on ? Theme.ink : Theme.ink3)
+        }
+    }
+
+    @ViewBuilder var footer: some View {
+        HStack(spacing: Theme.Space.s12) {
+            switch page {
+            case 0:
+                Button("Set up AI and the prompter now") { ob.step = 1 }.buttonStyle(LinkStyle(color: Theme.ink3)).font(Theme.ui(Theme.TextSize.small))
+                Spacer()
+                Button { finish() } label: { big("Start") }.buttonStyle(FilledButton(bg: Theme.indigo)).disabled(perm.running)
+            case 1:
+                Button("Back") { ob.step = 0 }.buttonStyle(OutlineButton())
+                Spacer()
+                Button("Skip") { finish() }.buttonStyle(LinkStyle(color: Theme.ink3)).font(Theme.ui(Theme.TextSize.small))
+                Button { ob.step = 2 } label: { big("Next: prompter") }.buttonStyle(FilledButton(bg: Theme.indigo))
+            default:
+                Button("Back") { ob.step = 1 }.buttonStyle(OutlineButton())
+                Spacer()
+                Button { finish() } label: { big("Done") }.buttonStyle(FilledButton(bg: Theme.indigo))
+            }
+        }
+    }
+
+    /// The large footer button (40 pt tall, 16 pt sides).
+    func big(_ s: String) -> some View { Text(s).padding(.horizontal, Theme.Space.s4).padding(.vertical, Theme.Space.s8) }
 
     func finish() { model.config.setupDone = true; model.saveConfig(); ob.step = 0; dismissWindow(id: "setup") }
 
-    func title(_ a: String, _ b: String) -> some View { (Text(a).font(Theme.serif(36)) + Text(b).font(Theme.serif(36, italic: true))) }
-    func lead(_ s: String) -> some View { Text(s).font(Theme.ui(14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true) }
+    func title(_ a: String, _ b: String) -> some View {
+        (Text(a).font(Theme.serif(Theme.TextSize.displayXL)) + Text(b).font(Theme.serif(Theme.TextSize.displayXL, italic: true))).foregroundStyle(Theme.ink)
+    }
+    func lead(_ s: String) -> some View {
+        Text(s).font(Theme.ui(Theme.TextSize.body)).foregroundStyle(Theme.ink2).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+    }
 
-    // 1
-    @ViewBuilder var welcome: some View {
+    // MARK: page 0: get ready
+
+    var micAccess: MicAccess {
+        if let m = OnboardingQA.mic { return m }
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .authorized: return .allowed
+        case .notDetermined: return .notAsked
+        default: return .off
+        }
+    }
+
+    var checks: FirstRunChecks {
+        FirstRunChecks(mic: micAccess, running: perm.running, secondsLeft: perm.secondsLeft, done: perm.done,
+                       heardMic: perm.heardMic, heardCall: perm.heardCall, error: perm.error)
+    }
+
+    @ViewBuilder var getReady: some View {
+        let c = checks
         HushGlyph.onLight.frame(width: 56, height: 50)
-        title("Meet ", "Hush")
-        lead("Your quiet meeting assistant. It takes notes of online and in-room meetings, without joining the call.")
-        VStack(spacing: 10) {
-            feature("waveform", "Listens quietly", "No bot joins your Zoom, Meet or Teams. Hush hears your Mac's sound and your mic.")
-            feature("text.bubble", "Writes the notes", "Who said what, in Indonesian and English. Then a summary, decisions and tasks with names and dates.")
-            feature("sparkles", "Helps you answer", "When someone asks you a question, a private prompter suggests an answer. It is hidden from screen sharing.")
+        if c.ready {
+            title("You’re ", "ready")
+            lead("Hush heard you and the call. Record your first meeting from the menu bar, or press ⌃⌥R anywhere.")
+        } else {
+            title("Let Hush ", "listen")
+            lead("Hush hears your mic and your Mac’s sound, so no bot joins the call. Two quick checks and you can record your first meeting.")
         }
-        HStack(spacing: 8) {
-            Image(systemName: "lock.fill").foregroundStyle(Theme.ok)
-            Text("Audio and notes stay on this Mac. Nothing is uploaded unless you choose an online AI.").font(Theme.ui(12)).foregroundStyle(Theme.ok)
+        CheckCardView(title: "Your microphone", card: c.micCard, level: perm.running && c.mic == .allowed ? ("You", perm.micLevel) : nil, act: act)
+        CheckCardView(title: "The other people on the call", card: c.callCard, level: perm.running ? ("Call audio", perm.sysLevel) : nil, act: act)
+        speechFilesLine
+        HStack(spacing: Theme.Space.s8) {
+            Image(systemName: "lock.fill").font(Theme.symbol(Theme.TextSize.small))
+            Text("Audio and notes stay on this Mac.").font(Theme.ui(Theme.TextSize.small))
         }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Theme.okSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.button))
+        .foregroundStyle(Theme.ok)
+        .padding(Theme.Space.s12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.okSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.button))
     }
 
-    func feature(_ icon: String, _ t: String, _ d: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Theme.indigo).frame(width: 34, height: 34).background(Theme.indigoSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(t).font(Theme.ui(14, .semibold))
-                Text(d).font(Theme.ui(13)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+    func act(_ a: CheckCard.Action) {
+        switch a {
+        case .test, .testAgain, .testAgainLink: perm.run()
+        case .openMicPrivacy: openSettings("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+        case .openAudioPrivacy: openSettings("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+        case .openSound: openSettings("x-apple.systempreferences:com.apple.preference.sound")
+        }
+    }
+    func openSettings(_ url: String) { if let u = URL(string: url) { NSWorkspace.shared.open(u) } }
+
+    /// One quiet line: no file names, no size, no button unless it failed or never started.
+    var speechFilesLine: some View {
+        let l = SpeechFiles.line(ready: setup.engines, downloading: setup.downloading, log: setup.downloadLine)
+        return HStack(spacing: Theme.Space.s10) {
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Theme.line)
+                    Capsule().fill(Theme.indigo).frame(width: g.size.width * l.fraction)
+                }
             }
-            Spacer(minLength: 0)
-        }
-        .padding(12).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
-    }
-
-    // 2
-    @ViewBuilder var permissions: some View {
-        title("Let Hush ", "listen")
-        lead("macOS asks once for two permissions. Do it now, so nothing pops up during your first real meeting.")
-        card(done: setup.engines, title: "Speech engine and models", detail: setup.downloading ? setup.downloadLine : setup.enginesDetail) {
-            if !setup.engines { Button(setup.downloading ? "Downloading…" : "Download (about 800 MB)") { setup.downloadModels() }
-                .buttonStyle(FilledButton(bg: Theme.indigo)).disabled(setup.downloading) }
-        }
-        card(done: AVCaptureDeviceAuthorized(), title: "Microphone", detail: "For your side of the call, or the whole room.") {
-            if !AVCaptureDeviceAuthorized() { Button("Allow") { MicCapture.requestAccess { _ in setup.refresh(); perm.objectWillChange.send() } }.buttonStyle(FilledButton(bg: Theme.indigo)) }
-        }
-        card(done: perm.done && perm.heardCall, title: "Call audio + a 10-second test",
-             detail: perm.running ? "Recording… \(perm.secondsLeft) s. Play any video with sound and say a few words."
-                : perm.done ? testResult : "Click Test, then play any video with sound and say something. If macOS asks for \"System Audio Recording\", click Allow.") {
-            if !perm.running { Button(perm.done ? "Test again" : "Test 10 seconds") { perm.run() }.buttonStyle(FilledButton(bg: Theme.indigo)) }
-        }
-        if let e = perm.error { Text(e).font(Theme.ui(12)).foregroundStyle(Theme.rec) }
-    }
-
-    var testResult: String {
-        switch (perm.heardMic, perm.heardCall) {
-        case (true, true): return "Heard your mic ✓ and the call audio ✓. You are ready."
-        case (true, false): return "Heard your mic ✓, but no call audio. Did a video play? If macOS showed a prompt, allow it and test again. Or turn on Hush under System Settings → Privacy & Security → Screen & System Audio Recording."
-        case (false, true): return "Heard the call audio ✓, but not your mic. Check the input in System Settings → Sound."
-        default: return "Heard nothing. Play a video with sound and speak, then test again."
-        }
-    }
-
-    func card<B: View>(done: Bool, title: String, detail: String, @ViewBuilder button: () -> B) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 20)).foregroundStyle(done ? Theme.ok : Theme.ink3)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(Theme.ui(14, .semibold))
-                Text(detail).font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+            .frame(width: 120, height: 4)
+            Text(l.text).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3)
+            if l == .failed || l == .notStarted {
+                Button(l == .failed ? "Try again" : "Download now") { setup.downloadModels() }
+                    .buttonStyle(LinkStyle()).font(Theme.ui(Theme.TextSize.small, .medium))
             }
-            Spacer(minLength: 8)
-            button()
         }
-        .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
     }
 
-    // 3
+    // MARK: page 1: AI
+
     @ViewBuilder var aiChoice: some View {
-        title("Choose your ", "AI")
-        lead("AI writes the summary and the prompter answers. It is optional: transcripts, speakers, tasks and search work without it.")
+        title("Pick an ", "AI")
+        lead("It writes the summary and suggests answers. You can skip it: the transcript, speakers, tasks and search work without AI.")
         AIChoiceCards()
+        Text("Audio never leaves your Mac. With Claude, ChatGPT or Gemini, the meeting’s text goes to that company when Hush writes a summary or an answer.")
+            .font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
     }
 
-    // 4
+    // MARK: page 2: prompter
+
     @ViewBuilder var prompter: some View {
         title("Your private ", "prompter")
-        lead("When someone asks you a question during a recording, Hush shows a suggested answer only you can see.")
-        HStack(spacing: 10) {
-            styleCard("notch", "Notch bar", "Grows out of the top of the screen while recording. Opens by itself when you are asked.")
-            styleCard("panel", "Floating panel", "A small window you can move anywhere, for example next to your camera.")
+        lead("When someone asks you a question, Hush suggests an answer that only you can see. Pick where it shows up.")
+        HStack(alignment: .top, spacing: Theme.Space.s10) {
+            styleCard("notch", "In the notch", recommended: true, "Grows from the top of the screen while you record.")
+            styleCard("panel", "Floating panel", recommended: false, "A small window you can put next to your camera.")
         }
-        card(done: model.config.lastHiddenCheck.hasPrefix("hidden"), title: "Hidden from screen sharing",
-             detail: model.hiddenCheck ?? "A 3-second check that the prompter does not show when you share your screen.") {
-            Button(model.needsScreenPermission ? "Open Settings" : "Run check") {
-                model.needsScreenPermission ? model.openScreenRecordingSettings() : model.checkPrompterHidden()
-            }.buttonStyle(FilledButton(bg: Theme.indigo))
-        }
-        card(done: !model.config.contextFile.isEmpty, title: "Your prepared answers",
-             detail: model.config.contextFile.isEmpty ? "A short file with facts about you and answers you want ready. The prompter uses it with or without AI."
-                                                       : "Using \((model.config.contextFile as NSString).lastPathComponent). Edit it any time.") {
-            Button(model.config.contextFile.isEmpty ? "Create my answers file" : "Open file") { AnswersTemplate.createAndOpen(model) }.buttonStyle(OutlineButton())
-        }
+        hiddenCard
+        answersCard
     }
 
-    func styleCard(_ tag: String, _ t: String, _ d: String) -> some View {
+    func styleCard(_ tag: String, _ t: String, recommended: Bool, _ d: String) -> some View {
         let on = model.config.prompterStyle == tag
         return Button { model.config.prompterStyle = tag; model.saveConfig() } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack { Text(t).font(Theme.ui(14, .semibold)); Spacer(); Image(systemName: on ? "largecircle.fill.circle" : "circle").foregroundStyle(on ? Theme.indigo : Theme.ink3) }
-                Text(d).font(Theme.ui(12)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+            VStack(alignment: .leading, spacing: Theme.Space.s8) {
+                HStack(spacing: Theme.Space.s8) {
+                    Text(t).font(Theme.ui(Theme.TextSize.body, .semibold)).foregroundStyle(Theme.ink)
+                    Spacer(minLength: 0)
+                    if recommended { Pill(text: "Recommended", fg: Theme.indigo, bg: Theme.indigoSoft) }
+                }
+                StylePreview(notch: tag == "notch")
+                Text(d).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
             }
-            .padding(14).frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+            .padding(Theme.Space.s14).frame(maxWidth: .infinity, alignment: .topLeading)
             .background(on ? Theme.indigoSoft : Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
             .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(on ? Theme.indigo : Theme.line, lineWidth: on ? 2 : 1))
-        }.buttonStyle(RowStyle(radius: Theme.Radius.card))
+        }
+        .buttonStyle(RowStyle(radius: Theme.Radius.card))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    // 5
-    @ViewBuilder var howTo: some View {
-        title("How to ", "use Hush")
-        VStack(spacing: 10) {
-            tip("1", "Start", "Click the Hush icon in the menu bar → Start recording. Or press ⌃⌥R anywhere.")
-            tip("2", "During the meeting", "The live window shows the transcript. Lost focus? Click What did I miss?. Write your own points in My notes.")
-            tip("3", "When you are asked", "The answer appears in the \(model.config.prompterStyle == "notch" ? "notch bar" : "prompter"). Wrong question? Pick another one. ⌃⌥H shows or hides it.")
-            tip("4", "After the meeting", "Click Stop. In about two minutes the notes are ready: summary, tasks with names and dates, the full transcript.")
+    static let dayFormat: DateFormatter = { let f = DateFormatter(); f.dateFormat = "d MMM yyyy"; return f }()
+
+    @ViewBuilder var hiddenCard: some View {
+        let checking = model.hiddenCheck?.hasPrefix("Checking") == true
+        let saved = HiddenCheckText.words(model.config.lastHiddenCheck, today: Self.dayFormat.string(from: Date()))
+        let card: CheckCard = checking ? CheckCard(mark: .listening, detail: "Checking… the prompter blinks twice.")
+            : model.needsScreenPermission ? CheckCard(mark: .open, detail: "Hush needs Screen Recording permission for this check, only to take the test pictures. Turn on Hush in System Settings, then check again.")
+            : saved.map { CheckCard(mark: $0.hidden ? .ok : .off, detail: $0.text) }
+            ?? CheckCard(mark: .open, detail: model.hiddenCheck ?? "A 3-second check that the prompter stays hidden when you share your screen.")
+        CheckCardView(title: "Hidden when you share your screen", card: card, level: nil, act: { _ in }) {
+            if checking { EmptyView() }
+            else if model.needsScreenPermission { Button("Open System Settings") { model.openScreenRecordingSettings() }.buttonStyle(FilledButton(bg: Theme.indigo)) }
+            else if saved != nil { Button("Check again") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(Theme.ui(Theme.TextSize.small)) }
+            else { Button("Run check") { model.checkPrompterHidden() }.buttonStyle(OutlineButton()) }
         }
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Before you record people").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.warningTitle)
-            Text("Tell them you are taking notes. Hush has a message ready to paste in the chat.").font(Theme.ui(13)).foregroundStyle(Theme.warningText)
-            Button("Copy consent message") { model.copyConsent() }.buttonStyle(LinkStyle()).font(Theme.ui(13))
-        }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.warningBg, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.warningLine))
     }
 
-    func tip(_ n: String, _ t: String, _ d: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Text(n).font(Theme.serif(26)).foregroundStyle(Theme.indigo).frame(width: 26)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(t).font(Theme.ui(14, .semibold))
-                Text(d).font(Theme.ui(13)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
+    var answersCard: some View {
+        let file = model.config.contextFile
+        let card = file.isEmpty ? CheckCard(mark: .open, detail: "A short file with facts about you. Hush shows the matching part, even without AI.")
+                                : CheckCard(mark: .ok, detail: "Using \((file as NSString).lastPathComponent). Edit it any time.")
+        return CheckCardView(title: "Answers you prepared", card: card, level: nil, act: { _ in }) {
+            Button(file.isEmpty ? "Create the file" : "Open file") { AnswersTemplate.createAndOpen(model) }.buttonStyle(OutlineButton())
         }
-        .padding(12).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
     }
 }
 
-// MARK: - AI choice cards (used in onboarding and Settings)
+/// The tiny picture of where the prompter appears: the notch at the top, or a small panel at the side.
+struct StylePreview: View {
+    let notch: Bool
+    var body: some View {
+        ZStack(alignment: notch ? .top : .topTrailing) {
+            RoundedRectangle(cornerRadius: Theme.Radius.input).fill(Theme.paper)
+            if notch {
+                UnevenRoundedRectangle(bottomLeadingRadius: Theme.Radius.input, bottomTrailingRadius: Theme.Radius.input).fill(Theme.notch).frame(width: 110, height: 18)
+            } else {
+                RoundedRectangle(cornerRadius: Theme.Radius.segment).fill(Theme.night).frame(width: 58, height: 28).padding(.top, Theme.Space.s8).padding(.trailing, Theme.Space.s14)
+            }
+        }
+        .frame(height: 44).frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - shared pieces (first run and the AI guides)
+
+/// The round mark of a check: green tick, empty ring, red ring (off), or a dashed ring while it listens.
+struct CheckMark: View {
+    let mark: CheckCard.Mark
+    var body: some View {
+        ZStack {
+            switch mark {
+            case .ok:
+                Circle().fill(Theme.ok)
+                Image(systemName: "checkmark").font(Theme.symbol(10, .bold)).foregroundStyle(Theme.onFill)
+            case .open: Circle().strokeBorder(Theme.ink3, lineWidth: 1.5)
+            case .off: Circle().strokeBorder(Theme.rec, lineWidth: 1.5)
+            case .listening: Circle().strokeBorder(Theme.indigo, style: StrokeStyle(lineWidth: 1.5, dash: [14, 6]))
+            }
+        }
+        .frame(width: 20, height: 20)
+        .accessibilityLabel(mark == .ok ? "Done" : mark == .off ? "Turned off" : mark == .listening ? "Listening" : "Not done")
+    }
+}
+
+/// A check card: mark, title, one sentence, an optional level bar, and the fix buttons (or a trailing control).
+struct CheckCardView<Trailing: View>: View {
+    let title: String
+    let card: CheckCard
+    let level: (String, Float)?
+    let act: (CheckCard.Action) -> Void
+    @ViewBuilder var trailing: Trailing
+
+    init(title: String, card: CheckCard, level: (String, Float)?, act: @escaping (CheckCard.Action) -> Void, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+        self.title = title; self.card = card; self.level = level; self.act = act; self.trailing = trailing()
+    }
+
+    var fixes: [CheckCard.Action] { card.actions.filter { $0 != .test && $0 != .testAgainLink } }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Theme.Space.s12) {
+            CheckMark(mark: card.mark).padding(.top, 1)
+            VStack(alignment: .leading, spacing: Theme.Space.s3) {
+                Text(title).font(Theme.ui(Theme.TextSize.body, .semibold)).foregroundStyle(Theme.ink)
+                Text(card.detail).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                if let level {
+                    HStack(spacing: Theme.Space.s10) {
+                        Text(level.0).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink2).frame(width: 70, alignment: .leading)
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Theme.line)
+                                Capsule().fill(Theme.ok).frame(width: g.size.width * CGFloat(min(1, level.1 * 8)))
+                            }
+                        }
+                        .frame(height: 6)
+                    }
+                    .padding(.top, Theme.Space.s8)
+                }
+                if !fixes.isEmpty {
+                    HStack(spacing: Theme.Space.s8) {
+                        ForEach(Array(fixes.enumerated()), id: \.offset) { i, a in
+                            if i == 0 { Button(label(a)) { act(a) }.buttonStyle(FilledButton(bg: Theme.indigo)) }
+                            else { Button(label(a)) { act(a) }.buttonStyle(OutlineButton()) }
+                        }
+                    }
+                    .padding(.top, Theme.Space.s10)
+                }
+            }
+            Spacer(minLength: Theme.Space.s8)
+            if card.actions.contains(.test) { Button("Test") { act(.test) }.buttonStyle(FilledButton(bg: Theme.indigo)) }
+            if card.actions.contains(.testAgainLink) { Button("Test again") { act(.testAgain) }.buttonStyle(LinkStyle()).font(Theme.ui(Theme.TextSize.small)) }
+            trailing
+        }
+        .padding(Theme.Space.s14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
+    }
+
+    func label(_ a: CheckCard.Action) -> String {
+        switch a {
+        case .openMicPrivacy, .openAudioPrivacy: return "Open System Settings"
+        case .openSound: return "Open Sound settings"
+        default: return "Test again"
+        }
+    }
+}
+
+/// A numbered step of an AI setup guide: number (or green tick), title, one line, then its buttons.
+struct GuideStep<Buttons: View>: View {
+    let n: Int
+    let done: Bool
+    let title: String
+    let detail: String
+    var detailOK = false             // a passed test reads in green
+    var vertical = false             // copy buttons stack, others sit in a row
+    var progress: Double? = nil      // a download bar under the line
+    @ViewBuilder var buttons: Buttons
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Theme.Space.s12) {
+            ZStack {
+                Circle().fill(done ? Theme.ok : Theme.chip)
+                if done { Image(systemName: "checkmark").font(Theme.symbol(12, .bold)).foregroundStyle(Theme.onFill) }
+                else { Text("\(n)").font(Theme.ui(Theme.TextSize.bodyS, .semibold)).foregroundStyle(Theme.ink2) }
+            }
+            .frame(width: 26, height: 26)
+            VStack(alignment: .leading, spacing: Theme.Space.s4) {
+                Text(title).font(Theme.ui(Theme.TextSize.body, .semibold)).foregroundStyle(Theme.ink)
+                Text(detail).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(detailOK ? Theme.ok : Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                if let progress {
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Theme.line)
+                            Capsule().fill(Theme.indigo).frame(width: g.size.width * progress)
+                        }
+                    }
+                    .frame(height: 4).padding(.top, Theme.Space.s4)
+                }
+                Group {
+                    if vertical { VStack(alignment: .leading, spacing: Theme.Space.s8) { buttons } }
+                    else { HStack(spacing: Theme.Space.s8) { buttons } }
+                }
+                .padding(.top, Theme.Space.s4)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(Theme.Space.s14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
+    }
+}
+
+/// The frame every AI guide shares: title, lead line, its steps, a small closing line.
+struct GuidePage<Steps: View>: View {
+    let plain: String
+    let italic: String
+    let lead: String
+    @ViewBuilder var steps: Steps
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.s14) {
+            (Text(plain).font(Theme.serif(Theme.TextSize.displayXL)) + Text(italic).font(Theme.serif(Theme.TextSize.displayXL, italic: true)))
+                .foregroundStyle(Theme.ink)
+            Text(lead).font(Theme.ui(Theme.TextSize.body)).foregroundStyle(Theme.ink2).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+            steps
+        }
+        .padding(.horizontal, Theme.Space.s32).padding(.top, Theme.Space.s24).padding(.bottom, Theme.Space.s32)
+        .frame(width: 580).background(Theme.panel).tint(Theme.indigo)
+    }
+}
+
+/// Small grey closing line of a guide.
+func guideNote(_ s: String) -> some View {
+    Text(s).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+}
+
+/// Copies a Terminal command; the button says what it copies.
+func copyButton(_ cmd: String) -> some View {
+    Button("Copy: \(cmd)") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(cmd, forType: .string) }.buttonStyle(OutlineButton())
+}
+
+/// Switches nothing: runs one short request with `cfg` and reports it in plain words (the raw error goes to hush.log).
+func runAITest(_ cfg: Config, name: String, fast: Bool, done: @escaping (AITestResult) -> Void) {
+    DispatchQueue.global().async {
+        let t0 = Date(); let r: AITestResult
+        if let p = AI.provider(cfg) {
+            do { _ = try p.complete(system: "Reply with one short sentence.", user: "Say hello in Indonesian.", fast: fast)
+                 r = .works(name, seconds: Date().timeIntervalSince(t0)) }
+            catch { Log.write("AI test \(name) failed: \(error)"); r = .failed(name, error: "\(error)") }
+        } else { r = .failed(name, error: "no provider") }
+        DispatchQueue.main.async { done(r) }
+    }
+}
+
+// MARK: - AI choice list (used in the first run and Settings)
 
 final class AIChoices: ObservableObject {
     static let shared = AIChoices()
     @Published var claude = false
-    @Published var codex = false
-    @Published var ollama = false
-    @Published var gemini = false
+    @Published var codex = false       // installed and signed in
+    @Published var ollama = false      // running with a model
+    @Published var gemini = false      // a key is saved
     func refresh() {
+        guard !OnboardingQA.frozen else { return }
         DispatchQueue.global().async {
-            let c = Shell.which("claude") != nil, x = Shell.which("codex") != nil
-            let o = Shell.which("ollama") != nil || FileManager.default.fileExists(atPath: "/Applications/Ollama.app")
+            let c = Shell.which("claude") != nil
+            var x = false
+            if let exe = Shell.which("codex"), let r = try? Shell.run(exe, ["login", "status"], timeout: 15) { x = (r.stdout + r.stderr).lowercased().contains("logged in") }
+            var req = URLRequest(url: URL(string: "http://127.0.0.1:11434/api/tags")!); req.timeoutInterval = 1.5
+            var o = false
+            if let (d, s) = try? HTTP.send(req), s == 200 {
+                o = !(((try? JSONSerialization.jsonObject(with: d) as? [String: Any])?["models"] as? [[String: Any]]) ?? []).isEmpty
+            }
             let g = Keychain.get("gemini") != nil
             DispatchQueue.main.async { self.claude = c; self.codex = x; self.ollama = o; self.gemini = g }
         }
     }
 }
 
+/// Five options in one list: a name, one line, one tag ("Ready on this Mac", or "Set up →" for the guided ones).
 struct AIChoiceCards: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject var ai = AIChoices.shared
 
     var body: some View {
-        VStack(spacing: 10) {
-            choice(.claudeCLI, "Claude Code", found: ai.claude, badge: "Best quality",
-                   pros: "Strong summaries and answers, uses your Claude login.", cons: "Needs a Claude subscription. Text goes to Anthropic.") {
-                model.config.provider = .claudeCLI; model.saveConfig()
-            }
-            choice(.codexCLI, "Free ChatGPT account (Codex)", found: ai.codex, badge: "Free",
-                   pros: "Works with a free OpenAI account. Good summaries (tested).", cons: "Text goes to OpenAI. Free usage limits are not published.") {
-                model.openWindowAction?("codex")
-            }
-            choice(.gemini, "Free Google Gemini", found: ai.gemini, badge: "Free · fast",
-                   pros: "Quick answers and good Indonesian. A free API key from Google AI Studio.", cons: "On the free tier Google may use the text Hush sends (meeting transcript) to improve its products.") {
-                model.openWindowAction?("gemini")
-            }
-            choice(.openAICompatible, "Free on this Mac (Ollama)", found: ai.ollama, badge: "Fully private",
-                   pros: "Nothing leaves your Mac, no account.", cons: "Weaker; slow on 8 GB Macs. About 2–5 GB download.") {
-                model.openWindowAction?("ollama")
-            }
-            choice(.none, "Without AI", found: true, badge: nil,
-                   pros: "Transcripts, speakers, tasks and search still work. The prompter shows your prepared answers.", cons: "No written summary or new answers.") {
-                model.config.provider = .none; model.saveConfig()
-            }
+        VStack(spacing: 0) {
+            row(.claudeCLI, "Claude Code", "The best summaries. Uses your Claude subscription.", ready: ai.claude, guide: nil)
+            Rectangle().fill(Theme.line).frame(height: 1)
+            row(.codexCLI, "ChatGPT, free account", "Good summaries with a free OpenAI login.", ready: ai.codex, guide: "codex")
+            Rectangle().fill(Theme.line).frame(height: 1)
+            row(.gemini, "Google Gemini, free key", "Fast, good Indonesian. Google may read the text on the free tier.", ready: ai.gemini, guide: "gemini")
+            Rectangle().fill(Theme.line).frame(height: 1)
+            row(.openAICompatible, "Only on this Mac", "Nothing leaves your Mac. Slower, simpler summaries.", ready: ai.ollama, guide: "ollama")
+            Rectangle().fill(Theme.line).frame(height: 1)
+            row(.none, "No AI", "Transcript, speakers, tasks and search only.", ready: false, guide: nil)
         }
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
         .onAppear { ai.refresh() }
     }
 
-    func choice(_ kind: ProviderKind, _ title: String, found: Bool, badge: String?, pros: String, cons: String, action: @escaping () -> Void) -> some View {
+    /// Guided options open their guide (it switches Hush and runs a test); the others switch at once.
+    func row(_ kind: ProviderKind, _ title: String, _ line: String, ready: Bool, guide: String?) -> some View {
         let on = model.config.provider == kind
-        return Button(action: action) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: on ? "largecircle.fill.circle" : "circle").font(.system(size: 18)).foregroundStyle(on ? Theme.indigo : Theme.ink3)
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 6) {
-                        Text(title).font(Theme.ui(14, .semibold)).foregroundStyle(Theme.ink)
-                        if let badge { Pill(text: badge, fg: Theme.indigo, bg: Theme.indigoSoft) }
-                        if found && kind != .none { Pill(text: "Found on this Mac", fg: Theme.ok, bg: Theme.okSoft) }
-                    }
-                    Text("+ " + pros).font(Theme.ui(12)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
-                    Text("– " + cons).font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
-                    if (kind == .codexCLI || kind == .openAICompatible || kind == .gemini) && !on {
-                        Text("Opens a short setup guide →").font(Theme.ui(12, .medium)).foregroundStyle(Theme.indigo)
-                    }
+        return Button {
+            if let guide { model.openWindowAction?(guide) } else { model.config.provider = kind; model.saveConfig() }
+        } label: {
+            HStack(spacing: Theme.Space.s12) {
+                Radio(on: on)
+                VStack(alignment: .leading, spacing: Theme.Space.s2) {
+                    Text(title).font(Theme.ui(Theme.TextSize.body, .semibold)).foregroundStyle(Theme.ink)
+                    Text(line).font(Theme.ui(Theme.TextSize.small)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: Theme.Space.s8)
+                if ready { Pill(text: "Ready on this Mac", fg: Theme.ok, bg: Theme.okSoft) }
+                else if guide != nil { Text("Set up →").font(Theme.ui(Theme.TextSize.small, .medium)).foregroundStyle(Theme.indigo) }
             }
-            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(on ? Theme.indigoSoft : Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
-            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(on ? Theme.indigo : Theme.line, lineWidth: on ? 2 : 1))
+            .padding(.vertical, Theme.Space.s12).padding(.horizontal, Theme.Space.s14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(on ? Theme.indigoSoft : Color.clear)
+            .overlay(alignment: .leading) { if on { Rectangle().fill(Theme.indigo).frame(width: 3) } }
+            .contentShape(Rectangle())
         }
-        .buttonStyle(RowStyle(radius: Theme.Radius.card))
+        .buttonStyle(RowStyle(radius: 0))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
-// MARK: - Codex guide
+/// A radio mark drawn like the design (a ring, filled in the middle when chosen).
+struct Radio: View {
+    let on: Bool
+    var body: some View {
+        ZStack {
+            Circle().strokeBorder(on ? Theme.indigo : Theme.ink3, lineWidth: 1.5)
+            if on { Circle().fill(Theme.indigo).frame(width: 9, height: 9) }
+        }
+        .frame(width: 18, height: 18)
+    }
+}
+
+// MARK: - ChatGPT (Codex) guide
 
 final class CodexGuideState: ObservableObject {
     static let shared = CodexGuideState()
     @Published var installed = false
     @Published var loggedIn = false
     @Published var loginRunning = false
-    @Published var testResult = ""
-    var hasNpm: Bool { Shell.which("npm") != nil }
-    var hasBrew: Bool { Shell.which("brew") != nil }
+    @Published var testResult = AITestResult.none
+    var hasNpm: Bool { OnboardingQA.frozen || Shell.which("npm") != nil }
+    var hasBrew: Bool { OnboardingQA.frozen || Shell.which("brew") != nil }
 
     func refresh() {
+        guard !OnboardingQA.frozen else { return }
         DispatchQueue.global().async {
             let exe = Shell.which("codex")
             var li = false
@@ -362,64 +593,95 @@ struct CodexGuideView: View {
     var inUse: Bool { model.config.provider == .codexCLI }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            (Text("Free AI with ").font(Theme.serif(34)) + Text("ChatGPT").font(Theme.serif(34, italic: true)))
-            Text("Hush can use OpenAI's Codex with a free ChatGPT account. No API key: Hush uses the Codex login on this Mac. Transcript text goes to OpenAI when Hush summarizes or answers.")
-                .font(Theme.ui(14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
-            step(1, st.installed, "Install Codex", st.installed ? "Installed." : "A small free command-line tool from OpenAI. Run one of these in Terminal:") {
+        GuidePage(plain: "Free AI with ", italic: "ChatGPT",
+                  lead: "Hush can use OpenAI's Codex with a free ChatGPT account. No API key: Hush uses the Codex login on this Mac. Transcript text goes to OpenAI when Hush summarizes or answers.") {
+            GuideStep(n: 1, done: st.installed, title: "Install Codex",
+                      detail: st.installed ? "Installed." : "A small free command-line tool from OpenAI. Run one of these in Terminal:", vertical: true) {
                 if !st.installed {
                     if st.hasNpm { copyButton("npm i -g @openai/codex") }
                     if st.hasBrew { copyButton("brew install --cask codex") }
                 }
             }
-            step(2, st.loggedIn, "Sign in with your ChatGPT account", st.loggedIn ? "Signed in." : st.loginRunning ? "Finish signing in in your browser…" : "Opens your browser. A free account is fine.") {
+            GuideStep(n: 2, done: st.loggedIn, title: "Sign in with your ChatGPT account",
+                      detail: st.loggedIn ? "Signed in." : st.loginRunning ? "Finish signing in in your browser…" : "Opens your browser. A free account is fine.") {
                 if st.installed && !st.loggedIn { Button(st.loginRunning ? "Waiting…" : "Sign in") { st.login() }.buttonStyle(FilledButton(bg: Theme.indigo)).disabled(st.loginRunning) }
             }
-            step(3, inUse && st.testResult.hasPrefix("Works"), "Use it in Hush", st.testResult.isEmpty ? "Switches Hush's AI to Codex and runs a short test." : st.testResult) {
-                if st.loggedIn { Button("Use Codex") { use() }.buttonStyle(FilledButton(bg: Theme.ink)) }
+            GuideStep(n: 3, done: inUse && st.testResult.passed, title: "Use it in Hush",
+                      detail: st.testResult.text ?? "Switches Hush's AI to ChatGPT and runs a short test.", detailOK: st.testResult.passed) {
+                if st.loggedIn { Button("Use Codex") { use() }.buttonStyle(FilledButton(bg: Theme.ink)).disabled(st.testResult == .testing) }
             }
-            Text("Free accounts can use the gpt-6-luna model; Hush switches to it by itself if your plan refuses another model. OpenAI does not publish the Free plan's limits.")
-                .font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+            guideNote("Free accounts can use the gpt-6-luna model; Hush switches to it by itself if your plan refuses another model. OpenAI does not publish the Free plan's limits.")
             HStack { Spacer(); Button("Check again") { st.refresh() }.buttonStyle(OutlineButton()) }
         }
-        .padding(32).frame(width: 580).background(Theme.panel).tint(Theme.indigo)
         .onAppear { st.refresh() }
-    }
-
-    func copyButton(_ cmd: String) -> some View {
-        Button("Copy: \(cmd)") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(cmd, forType: .string) }.buttonStyle(OutlineButton())
     }
 
     func use() {
         model.config.provider = .codexCLI; model.saveConfig()
-        st.testResult = "Testing…"
-        let cfg = model.config
-        DispatchQueue.global().async {
-            let t0 = Date(); let r: String
-            if let p = AI.provider(cfg) {
-                do { let a = try p.complete(system: "Reply with one short sentence.", user: "Say hello in Indonesian.", fast: true)
-                     r = String(format: "Works: answered in %.1f s (“%@”).", Date().timeIntervalSince(t0), String(a.prefix(60))) }
-                catch { r = "Test failed: \(error)" }
-            } else { r = "No provider." }
-            DispatchQueue.main.async { st.testResult = r }
-        }
+        st.testResult = .testing
+        runAITest(model.config, name: "ChatGPT", fast: true) { CodexGuideState.shared.testResult = $0 }
     }
+}
 
-    func step<B: View>(_ n: Int, _ done: Bool, _ title: String, _ detail: String, @ViewBuilder buttons: () -> B) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                Circle().fill(done ? Theme.ok : Theme.chip).frame(width: 26, height: 26)
-                if done { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.onFill) }
-                else { Text("\(n)").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.ink2) }
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(Theme.ui(14, .semibold))
-                Text(detail).font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
-                VStack(alignment: .leading, spacing: 6) { buttons() }.padding(.top, 4)
-            }
-            Spacer(minLength: 0)
+// MARK: - QA states and pictures
+
+/// QA only (--qa), for pictures of every first-run and guide state without touching macOS permissions or the network:
+///   HUSH_QA_SETUP=<states, comma-separated>
+///     step 1:  running, ready, nocall, nomic, micoff, nothing, micnotasked · dl41, dlready, dlfailed
+///     step 2:  claude (Claude Code ready and chosen), hidden (checked today), answers (file chosen), panel (floating panel chosen)
+///     guides:  codex-missing, gemini-passed, gemini-failed, gemini-save (types a key and clicks Save key: fake Keychain only),
+///              ollama-pulling
+///   HUSH_QA_SETUP_SNAPSHOT=<file.png>   after 3 s saves the open window (title bar included), then quits
+/// With HUSH_QA_SETUP set, the views do not read this Mac (refresh() is skipped), so the picture shows only the injected state.
+enum OnboardingQA {
+    static var frozen = false
+    static var mic: MicAccess?
+
+    static func run(_ m: AppModel) {
+        guard let s = QA.env("HUSH_QA_SETUP") else { return }
+        let on = Set(s.split(separator: ",").map { String($0) })
+        frozen = true
+        let p = PermissionTest.shared, setup = SetupState.shared, ai = AIChoices.shared
+        mic = on.contains("micoff") ? .off : on.contains("micnotasked") ? .notAsked : .allowed
+        if on.contains("running") { p.running = true; p.secondsLeft = 7; p.micLevel = 0.058; p.sysLevel = 0.078 }
+        if on.contains("ready") { p.done = true; p.micPeak = 0.2; p.sysPeak = 0.2 }
+        if on.contains("nocall") { p.done = true; p.micPeak = 0.2 }
+        if on.contains("nomic") { p.done = true; p.sysPeak = 0.2 }
+        if on.contains("nothing") { p.done = true }
+        setup.engines = on.contains("dlready")
+        if on.contains("dl41") { setup.downloading = true; setup.downloadLine = "##########################                    41.0%" }
+        if on.contains("dlfailed") { setup.downloadLine = "Download failed. Check the internet connection and try again." }
+        if on.contains("claude") { ai.claude = true; m.config.provider = .claudeCLI }
+        if on.contains("hidden") { m.config.lastHiddenCheck = "hidden|" + OnboardingView.dayFormat.string(from: Date()) }
+        if on.contains("answers") { m.config.contextFile = "~/Documents/Hush/My answers.md" }
+        m.config.prompterStyle = on.contains("panel") ? "panel" : "notch"
+
+        let c = CodexGuideState.shared
+        if on.contains("codex-missing") { c.installed = false; c.loggedIn = false }
+        let g = GeminiGuideState.shared
+        if on.contains("gemini-passed") { g.hasKey = true; m.config.provider = .gemini; g.testResult = .works("Gemini", seconds: 1.4) }
+        if on.contains("gemini-failed") {
+            g.hasKey = true; m.config.provider = .gemini
+            g.testResult = .failed("Gemini", error: "AI provider error: HTTP 400: API key not valid. Please pass a valid API key.")
         }
-        .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
+        if on.contains("gemini-save") { g.key = "qa-typed-key"; g.save() }
+        let o = OllamaGuideState.shared
+        if on.contains("ollama-pulling") {
+            o.installed = true; o.running = true; o.models = []; o.pulling = true; o.ramGBOverride = 8
+            o.pullLine = "pulling 5ee4f07cdb9b:  38% ▕███████          ▏ 722 MB/1.9 GB   25 MB/s     1m12s"
+        }
+
+        guard let file = QA.env("HUSH_QA_SETUP_SNAPSHOT") else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            let w = NSApp.windows.first { $0.isVisible && !$0.title.isEmpty && !String(describing: type(of: $0)).contains("StatusBar") }
+            let v = w?.contentView?.superview ?? w?.contentView
+            if let v, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) {
+                v.cacheDisplay(in: v.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: file))
+                print("SNAPSHOT \(w?.title ?? "") \(file)")
+            } else { print("SNAPSHOT_MISSING") }
+            fflush(stdout); exit(0)
+        }
     }
 }
 
