@@ -4,9 +4,10 @@ import Combine
 
 /// The notch bar: one black shape that grows out of the MacBook notch while Hush records.
 /// Collapsed = "ears" (time left, sound meter right). Hover = controls. Question = the prompter answer.
+/// Catch-up = "What did I miss?" answered in the notch itself, so during a call there is one place to look.
 /// Hidden from standard screen capture like the floating prompter (sharingType = .none).
 final class NotchState: ObservableObject {
-    enum Mode { case collapsed, hover, question }
+    enum Mode { case collapsed, hover, question, catchUp }
     @Published var mode: Mode = .collapsed { didSet { if mode != .collapsed { lastOpen = mode } } }
     /// The open content stays laid out while the shape closes over it (drawer effect).
     @Published var lastOpen: Mode = .hover
@@ -135,7 +136,7 @@ final class NotchController {
                 hoverWork = w
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: w)
             }
-        } else if state.mode == .hover || (state.mode == .question && !state.pinned && autoCloseDue) {
+        } else if state.mode == .hover || ((state.mode == .question || state.mode == .catchUp) && !state.pinned && autoCloseDue) {
             schedule(after: 0.45)
         }
     }
@@ -146,6 +147,14 @@ final class NotchController {
     func showQuestion() {
         if !panel.isVisible { show() }          // show() places the bar at the notch first (else it opens at 0,0)
         state.mode = .question
+        questionShownAt = Date()
+        schedule(after: 20)
+    }
+
+    /// "What did I miss?": the bullets open in the notch and close by themselves like an answer.
+    func showCatchUp() {
+        if !panel.isVisible { show() }
+        state.mode = .catchUp
         questionShownAt = Date()
         schedule(after: 20)
     }
@@ -178,7 +187,7 @@ struct NotchView: View {
     var notchW: CGFloat { NotchGeometry.notch.width }
     var barH: CGFloat { NotchGeometry.barHeight }
     var collapsedWidth: CGFloat { (notchW > 0 ? notchW : 120) + 2 * 92 }
-    func openWidth(_ m: NotchState.Mode) -> CGFloat { m == .question ? max(notchW + 120, 480) : max(notchW + 120, 460) }
+    func openWidth(_ m: NotchState.Mode) -> CGFloat { m == .hover ? max(notchW + 120, 460) : max(notchW + 120, 480) }
     var isOpen: Bool { st.mode != .collapsed }
     var shown: NotchState.Mode { isOpen ? st.mode : st.lastOpen }
 
@@ -197,7 +206,13 @@ struct NotchView: View {
             .frame(width: w, height: barH)
 
             // Always laid out at its open width; the shape's height reveals or hides it like a drawer.
-            Group { if shown == .question { questionContent } else { hoverContent } }
+            Group {
+                switch shown {
+                case .question: questionContent
+                case .catchUp: catchUpContent
+                default: hoverContent
+                }
+            }
                 .frame(width: openWidth(shown))
                 .fixedSize(horizontal: false, vertical: true)
                 .background(GeometryReader { g in
@@ -240,21 +255,23 @@ struct NotchView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text("Recording").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.notchText)
-                Text(model.liveTitle).font(Theme.ui(12)).foregroundStyle(Theme.notchText2).lineLimit(1)
+                Text(model.liveAttendees.isEmpty ? model.liveTitle : model.liveTitle + " · " + Asker.people(model.liveAttendees))
+                    .font(Theme.ui(12)).foregroundStyle(Theme.notchText2).lineLimit(1)
                 Spacer()
             }
             if let l = model.liveLines.last {
-                (Text(l.who == "me" ? "You  " : l.who == "room" ? "Room  " : "Them  ").bold().foregroundColor(Theme.notchSpeaker)
+                (Text(l.who == "me" ? "You  " : l.who == "room" ? "Room  " : (Asker.name(model.liveAttendees) ?? "Them") + "  ").bold().foregroundColor(Theme.notchSpeaker)
                  + Text(l.text).foregroundColor(Theme.notchText.opacity(l.isPartial ? 0.5 : 0.85)))   // rough text is dimmer
                     .font(Theme.ui(13)).lineLimit(2)
             } else {
                 Text("Listening…").font(Theme.ui(13)).foregroundStyle(Theme.notchText2)
             }
             HStack(spacing: 8) {
-                Button { model.openWindowAction?("live"); model.whatDidIMiss() } label: { Text("What did I miss?").frame(maxWidth: .infinity, minHeight: 30) }
+                Button { model.whatDidIMiss(); NotchController.current?.showCatchUp() } label: { Text("What did I miss?").frame(maxWidth: .infinity, minHeight: 30) }
                     .buttonStyle(FilledButton(bg: Theme.indigo))
                 Button { NotchController.current?.showQuestion() } label: { Text("Prompter").frame(minHeight: 30) }.buttonStyle(NotchOutline())
-                Button { LiveTab.shared.index = 0; model.openWindowAction?("live") } label: { Text("Notes").frame(minHeight: 30) }.buttonStyle(NotchOutline())
+                // The only way into the Live window during a call: it is for typing your own notes.
+                Button { LiveTab.shared.index = 0; model.openWindowAction?("live") } label: { Text("Open notes").frame(minHeight: 30) }.buttonStyle(NotchOutline())
                 Button { model.stopRecording() } label: { (Text("■").font(Theme.symbol(14, .semibold)) + Text(" Stop")).frame(minHeight: 30) }.buttonStyle(FilledButton(bg: Theme.notchStop))
             }
         }
@@ -264,12 +281,9 @@ struct NotchView: View {
     var questionContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text(model.prompterAskedAt.map { "They asked · " + ago($0) } ?? "Prompter").font(Theme.ui(12)).foregroundStyle(Theme.notchText.opacity(0.65))
+                AskedLine(idle: "Prompter")
                 Spacer()
-                if model.config.lastHiddenCheck.hasPrefix("hidden") {
-                    Text("Hidden ✓").font(Theme.ui(11, .semibold)).foregroundStyle(Theme.notchMeter)
-                        .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.notchOkBg, in: Capsule())
-                }
+                HiddenChip()
             }
             if let q = model.prompterQuestion {
                 Text("“\(q)”").font(Theme.ui(14).italic()).foregroundStyle(Theme.notchText.opacity(0.8)).lineLimit(2)
@@ -282,7 +296,9 @@ struct NotchView: View {
             HStack(spacing: 8) {
                 Text(model.prompterStatus).font(Theme.ui(11)).foregroundStyle(Theme.notchText.opacity(0.5)).lineLimit(1)
                 Spacer()
-                if let other = model.recentQuestions.compactMap(\.question).last(where: { $0 != model.prompterQuestion }) {
+                if model.prompterNeedsFile {
+                    Button("Add my answers file") { AnswersTemplate.createAndOpen(model); model.prompterNeedsFile = false }.buttonStyle(NotchChip())
+                } else if let other = model.recentQuestions.compactMap(\.question).last(where: { $0 != model.prompterQuestion }) {
                     Button("Wrong question?") { model.answer(other) }.buttonStyle(NotchChip()).help("Answer “\(other)” instead")
                 }
                 Button(st.pinned ? "Pinned" : "Pin") { st.pinned.toggle() }.buttonStyle(NotchChip(on: st.pinned))
@@ -292,6 +308,50 @@ struct NotchView: View {
             .overlay(Rectangle().fill(Theme.notchDivider).frame(height: 1), alignment: .top)
         }
         .padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 16)
+    }
+
+    /// "What did I miss?" inside the notch: up to five bullets in the notes language, then Pin and Hide.
+    var catchUpContent: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                (Text("What you ").font(Theme.serif(Theme.TextSize.displayS)) + Text("missed").font(Theme.serif(Theme.TextSize.displayS, italic: true)))
+                    .foregroundColor(Theme.notchText)
+                Text("last 5 minutes").font(Theme.ui(11)).foregroundStyle(Theme.notchText2)
+                Spacer()
+            }
+            if model.catchUpBusy {
+                Text("Catching up on the last 5 minutes…").font(Theme.ui(13)).foregroundStyle(Theme.notchText2)
+            } else if model.catchUpError != nil {
+                Text("The AI did not answer. Try again in a moment.").font(Theme.ui(13)).foregroundStyle(Theme.notchText2)   // raw error: Live window and log
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(model.catchUp.prefix(5).enumerated()), id: \.offset) { _, line in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("•").font(Theme.symbol(13))
+                            Text(line).font(Theme.ui(13)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .foregroundStyle(Theme.notchText.opacity(0.9))
+                    }
+                    if let note = model.catchUpNote { Text(note).font(Theme.ui(12)).foregroundStyle(Theme.notchText2).fixedSize(horizontal: false, vertical: true) }
+                }
+            }
+            HStack(spacing: 8) {
+                Text(languageLine).font(Theme.ui(11)).foregroundStyle(Theme.notchText.opacity(0.5)).lineLimit(1)
+                Spacer()
+                Button(st.pinned ? "Pinned" : "Pin") { st.pinned.toggle() }.buttonStyle(NotchChip(on: st.pinned))
+                Button("Hide") { NotchController.current?.collapse(force: true) }.buttonStyle(NotchChip()).keyboardShortcut(.cancelAction)
+            }
+            .padding(.top, 8)
+            .overlay(Rectangle().fill(Theme.notchDivider).frame(height: 1), alignment: .top)
+        }
+        .padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 16)
+    }
+
+    /// The notes language the catch-up is written in (Settings → Notes language).
+    var languageLine: String {
+        let code = model.config.notesLanguage
+        guard code != "follow", let label = NotesLanguage.choices.first(where: { $0.code == code })?.label else { return "Notes follow the meeting’s language" }
+        return "Notes in \(label)"
     }
 }
 

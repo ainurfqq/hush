@@ -44,6 +44,10 @@ final class AppModel: ObservableObject {
     @Published var askBusy = false
     @Published var liveTitle = ""
     @Published var prompterAskedAt: Date?
+    /// The other people in the Calendar event of this recording (empty without the Calendar setting or an event).
+    @Published var liveAttendees: [String] = []
+    /// No AI answer and no answers file: the prompter offers "Add my answers file".
+    @Published var prompterNeedsFile = false
     var recentQuestions: [LiveLine] { Array(liveLines.filter { $0.question != nil }.suffix(3)) }
     /// Set by a SwiftUI view that has `openWindow` in its environment.
     var openWindowAction: ((String) -> Void)?
@@ -106,6 +110,7 @@ final class AppModel: ObservableObject {
                 // opens only from "Open notes" (menu, notch), not by itself.
                 self.clearLiveHelp()
                 self.liveTitle = (try? Store.load(r.meetingID).title) ?? "Meeting"
+                self.liveAttendees = self.config.calendarNames ? CalendarService.shared.attendees(from: r.started, to: r.started.addingTimeInterval(60)) : []
                 if self.notchStyle { self.notch.show() }
                 _ = self.styleWatch
                 self.lastSound = Date(); self.silentWarning = false
@@ -196,10 +201,10 @@ final class AppModel: ObservableObject {
 
     func answer(_ question: String) {
         guard !answering, Date().timeIntervalSince(lastQuestionAt) > 2 else { return }
-        guard let provider = AI.provider(config, forPrompter: true) else { answerFromNotes(question, reason: nil); return }
+        guard let provider = AI.provider(config, forPrompter: true) else { answerFromNotes(question, aiFailed: false); return }
         answering = true; liveASR?.holdPartials = true; lastQuestionAt = Date(); prompterAskedAt = liveLines.last(where: { $0.question != nil })?.heardAt ?? Date()
         recorder?.liveLog("QUESTION caught: \(question)")
-        prompterQuestion = question; prompterAnswer = ""; prompterStatus = "Drafting answer…"
+        prompterQuestion = question; prompterAnswer = ""; prompterStatus = "Drafting answer…"; prompterNeedsFile = false
         presentAnswer()
         let recent = finalLines.suffix(40).map { "\($0.who == "me" ? (config.userName.isEmpty ? "Me" : config.userName) : "Them"): \($0.text)" }.joined(separator: "\n")
         let ctxPath = (config.contextFile as NSString).expandingTildeInPath
@@ -230,7 +235,7 @@ final class AppModel: ObservableObject {
                     }
                 case .failure(let e):
                     self.recorder?.liveLog("ANSWER failed: \(e)")
-                    self.answerFromNotes(question, reason: "AI failed (\(String(describing: e).prefix(60))…)")
+                    self.answerFromNotes(question, aiFailed: true)   // the raw error stays in the log above
                 }
             }
         }
@@ -243,20 +248,13 @@ final class AppModel: ObservableObject {
     }
 
     /// Notes mode: no AI needed. Shows the best matching pieces of the user's notes file.
-    func answerFromNotes(_ question: String, reason: String?) {
+    func answerFromNotes(_ question: String, aiFailed: Bool) {
         prompterQuestion = question; prompterAskedAt = Date()
         presentAnswer()
         let notes = notesText
-        if notes.isEmpty {
-            prompterAnswer = "No AI is set up, so Hush cannot write an answer. Add a notes file with prepared answers (Settings → Prompter → Context notes file) and Hush will show the matching points here."
-            prompterStatus = reason ?? "No AI · notes mode"
-        } else if let a = Retrieval.notesAnswer(question: question, notes: notes) {
-            prompterAnswer = a
-            prompterStatus = (reason.map { $0 + " · " } ?? "") + "From your notes · no AI"
-        } else {
-            prompterAnswer = "Nothing in your notes matches this question."
-            prompterStatus = (reason.map { $0 + " · " } ?? "") + "Notes mode"
-        }
+        let t = PrompterFallback.text(aiFailed: aiFailed, hasFile: !notes.isEmpty,
+                                      match: notes.isEmpty ? nil : Retrieval.notesAnswer(question: question, notes: notes))
+        prompterAnswer = t.answer; prompterStatus = t.status; prompterNeedsFile = t.needsFile
         recorder?.liveLog("NOTES ANSWER: " + prompterAnswer.replacingOccurrences(of: "\n", with: " / "))
         if let s0 = simStart { print(String(format: "NOTES_ANSWER_AT %.2f | Q: %@ | A: %@", Date().timeIntervalSince(s0), question, prompterAnswer.replacingOccurrences(of: "\n", with: " / "))); fflush(stdout) }
     }
@@ -340,6 +338,14 @@ final class AppModel: ObservableObject {
 
     @Published var hiddenCheck: String?
     @Published var needsScreenPermission = false
+    @Published var hiddenRunning = false
+    /// The last run in this session could not tell (inconclusive or failed); such a run is never saved.
+    @Published var hiddenNotSure = false
+    /// The capture numbers of the last run, behind "Details".
+    @Published var hiddenDetails: String?
+    var shareCheck: ShareCheck {
+        .state(saved: config.lastHiddenCheck, running: hiddenRunning, notSure: hiddenNotSure, needsPermission: needsScreenPermission)
+    }
     @Published var aiDetect: String?
 
     /// First run: pick the AI that is actually on this Mac (Claude Code, Codex, Ollama) or none.
@@ -362,9 +368,12 @@ final class AppModel: ObservableObject {
     func checkPrompterHidden(_ done: ((PrompterCheck.Result?) -> Void)? = nil) {
         showPrompter()
         guard let p = panel else { return }
-        hiddenCheck = "Checking… (the prompter blinks twice)"
+        hiddenCheck = "Checking… (the prompter blinks twice)"; hiddenRunning = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             PrompterCheck.run(panel: p) { r, err in
+                self.hiddenRunning = false
+                self.hiddenNotSure = err != nil ? err != PrompterCheck.needsPermission : r?.valid == false
+                self.hiddenDetails = r?.details
                 if err == PrompterCheck.needsPermission {
                     self.hiddenCheck = "Hush needs Screen Recording permission for this check (only to take the test screenshots). Turn on Hush in System Settings, then run the check again."
                     self.needsScreenPermission = true

@@ -841,6 +841,21 @@ test("First run: check cards, speech files, hidden check, AI test words, Ollama 
     expect(HiddenCheckText.words("hidden|15 Dec 2026", today: "21 Dec 2026")?.text.hasPrefix("Checked on this Mac on 15 Dec 2026.") == true, "other day")
     expect(HiddenCheckText.words("visible|15 Dec 2026", today: "x")?.hidden == false && HiddenCheckText.words("", today: "x") == nil, "visible, never")
 
+    // prompter: screen-share check states, who asked, answers without an AI
+    expect(ShareCheck.state(saved: "", running: false, notSure: false, needsPermission: false) == .never, "check: never")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: true, notSure: false, needsPermission: true) == .checking, "check: running wins")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: false, notSure: false, needsPermission: true) == .needsPermission, "check: permission")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: false, notSure: true, needsPermission: false).chip == "Not sure", "check: not sure is not saved")
+    expect(ShareCheck.state(saved: "hidden|15 Dec 2026", running: false, notSure: false, needsPermission: false).chip == "Hidden · 15 Dec", "check: dated chip")
+    expect(ShareCheck.state(saved: "visible|15 Dec 2026", running: false, notSure: false, needsPermission: false).menuLine.link == "Check again", "check: visible menu link")
+    expect(ShareCheck.checking.action == nil && ShareCheck.never.action == "Check now", "check: actions")
+    expect(Asker.name(["Daniel Hart"]) == "Daniel" && Asker.name(["Rina Wijaya", "Daniel Hart"]) == nil && Asker.name([]) == nil, "asker: name only with one guest")
+    expect(Asker.people(["Rina Wijaya", "daniel@x.com"]) == "Rina, daniel", "asker: first names")
+    expect(PrompterFallback.text(aiFailed: false, hasFile: false, match: nil).needsFile, "no AI, no file: button")
+    expect(PrompterFallback.text(aiFailed: true, hasFile: true, match: "Rp15 juta").status == "AI did not answer · from your notes", "AI failed: plain status")
+    expect(!PrompterFallback.text(aiFailed: true, hasFile: true, match: nil).status.contains("("), "AI failed: no raw error")
+    expect(PrompterFallback.text(aiFailed: false, hasFile: true, match: nil) == ("Nothing in your notes matches this question.", "Notes mode", false), "no match")
+
     expect(AITestResult.works("Gemini", seconds: 1.42) == .works("It works. Gemini answered in 1.4 s."), "works text")
     expect(AITestResult.failed("Gemini", error: "AI provider error: HTTP 400: API key not valid. Please pass a valid API key.").text
            == "It didn’t work: the key was refused. Check it in AI Studio and paste it again.", "Gemini key refused")
