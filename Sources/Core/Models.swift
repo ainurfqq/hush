@@ -20,18 +20,21 @@ public struct ActionItem: Codable, Equatable, Hashable {
     public var task: String
     public var due: String?
     public var done: Bool
+    /// Seconds into the meeting where the task was agreed, when known (summaries before 2026-12 have none).
+    public var at: Double?
 
-    public init(owner: String? = nil, task: String, due: String? = nil, done: Bool = false) {
-        self.owner = owner; self.task = task; self.due = due; self.done = done
+    public init(owner: String? = nil, task: String, due: String? = nil, done: Bool = false, at: Double? = nil) {
+        self.owner = owner; self.task = task; self.due = due; self.done = done; self.at = at
     }
 
-    enum CodingKeys: String, CodingKey { case owner, task, due, done }
+    enum CodingKeys: String, CodingKey { case owner, task, due, done, at }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         owner = try c.decodeIfPresent(String.self, forKey: .owner)
         task = try c.decode(String.self, forKey: .task)
         due = try c.decodeIfPresent(String.self, forKey: .due)
         done = try c.decodeIfPresent(Bool.self, forKey: .done) ?? false
+        at = try c.decodeIfPresent(Double.self, forKey: .at)
     }
 }
 
@@ -43,11 +46,21 @@ public struct MeetingSummary: Codable, Equatable {
     /// Which provider produced it, e.g. "claude-cli", "rules".
     public var provider: String
     public var createdAt: Date
+    /// Structured summary (2026-12): short TL;DR points. nil in older summaries, which have only `summary`.
+    /// `summary` is still filled (the points joined), so export, search and MCP keep working.
+    public var tldr: [String]?
+    /// Seconds into the meeting for a TL;DR point, decision or open question, keyed by its text. nil in older summaries.
+    public var times: [String: Double]?
 
-    public init(summary: String, decisions: [String], actionItems: [ActionItem], openQuestions: [String], provider: String, createdAt: Date = Date()) {
+    public init(summary: String, decisions: [String], actionItems: [ActionItem], openQuestions: [String], provider: String, createdAt: Date = Date(),
+                tldr: [String]? = nil, times: [String: Double]? = nil) {
         self.summary = summary; self.decisions = decisions; self.actionItems = actionItems
         self.openQuestions = openQuestions; self.provider = provider; self.createdAt = createdAt
+        self.tldr = tldr; self.times = times
     }
+
+    /// Where in the meeting a TL;DR point, decision or open question was said, when known.
+    public func time(of text: String) -> Double? { times?[text] }
 }
 
 public enum MeetingStatus: String, Codable {

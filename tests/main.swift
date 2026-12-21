@@ -247,6 +247,84 @@ test("Summarizer.parse accepts fenced JSON and nulls") {
     expect(Summarizer.parse("no json here", provider: "t") == nil, "garbage → nil")
 }
 
+test("Summarizer.parse reads the structured summary: tldr, points with times, task times") {
+    let raw = """
+    {"title":"Kickoff","tldr":[{"text":"Launch 5 Januari.","at":"03:12"},{"text":"Budget Rp45 juta.","at":"1:02:04"},"Plain point."],
+     "decisions":[{"text":"Tanggal tetap.","at":"21:15"},{"text":"No time.","at":null}],
+     "action_items":[{"owner":"Rina","task":"Kirim proposal","due":"Fri 19 Dec","at":"18:22"},{"owner":null,"task":"Finalisasi","due":null,"at":"soon"}],
+     "open_questions":[{"text":"Siapa approve?","at":"30:05"}]}
+    """
+    guard let s = Summarizer.parse(raw, provider: "t") else { expect(false, "parsed"); return }
+    expect(s.tldr == ["Launch 5 Januari.", "Budget Rp45 juta.", "Plain point."], "tldr: \(String(describing: s.tldr))")
+    expect(s.summary == "Launch 5 Januari. Budget Rp45 juta. Plain point.", "summary still filled for export/search: \(s.summary)")
+    expect(s.time(of: "Launch 5 Januari.") == 192 && s.time(of: "Budget Rp45 juta.") == 3724, "mm:ss and h:mm:ss")
+    expect(s.time(of: "Plain point.") == nil && s.time(of: "No time.") == nil, "plain string and null → no time")
+    expect(s.decisions == ["Tanggal tetap.", "No time."] && s.time(of: "Tanggal tetap.") == 1275, "decisions")
+    expect(s.actionItems[0].at == 1102 && s.actionItems[1].at == nil && s.actionItems[1].owner == nil, "task times; garbage → nil")
+    expect(s.openQuestions == ["Siapa approve?"] && s.time(of: "Siapa approve?") == 1805, "questions")
+}
+
+test("An old meeting.json (one summary paragraph, no times) still loads and shows as before") {
+    let json = """
+    {"id":"old","title":"Old","createdAt":"2026-11-01T10:00:00Z","duration":60,"source":"live","audioFiles":[],"speakerNames":{},
+     "segments":[],"status":"ready","summary":{"summary":"One paragraph.","decisions":["D"],"actionItems":[{"owner":"Rina","task":"T","due":null,"done":false}],
+     "openQuestions":["Q"],"provider":"rules","createdAt":"2026-11-01T10:00:00Z"}}
+    """
+    let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601
+    let m = try d.decode(Meeting.self, from: Data(json.utf8))
+    expect(m.summary?.tldr == nil && m.summary?.times == nil && m.summary?.actionItems.first?.at == nil, "new fields absent → nil")
+    expect(m.summary?.summary == "One paragraph." && m.summary?.time(of: "D") == nil, "old paragraph kept")
+    let md = Markdown.summary(m)
+    expect(md.contains("One paragraph.") && md.contains("- D\n") && !md.contains("TL;DR"), "old export unchanged: \(md)")
+    // and a new summary exports TL;DR bullets with their times
+    var n = m; n.summary = Summarizer.parse("{\"tldr\":[{\"text\":\"P\",\"at\":\"03:12\"}],\"decisions\":[],\"action_items\":[],\"open_questions\":[]}", provider: "t")
+    expect(Markdown.summary(n).contains("## TL;DR\n- P [03:12]\n"), Markdown.summary(n))
+}
+
+test("Stamp: times and the transcript line they open") {
+    expect(Stamp.seconds("03:12") == 192 && Stamp.seconds("[12:04]") == 724 && Stamp.seconds("1:00:00") == 3600, "formats")
+    expect(Stamp.seconds(nil) == nil && Stamp.seconds("") == nil && Stamp.seconds("12") == nil && Stamp.seconds("3:75") == nil && Stamp.seconds("a:b") == nil, "garbage")
+    expect(Stamp.seconds(90) == 90 && Stamp.seconds(-1) == nil, "numbers")
+    let segs = [Segment(start: 10, end: 20, speaker: "me", text: "a"), Segment(start: 20, end: 30, speaker: "spk1", text: "b"), Segment(start: 40, end: 50, speaker: "me", text: "c")]
+    expect(Stamp.segmentIndex(segs, at: 2) == 0, "before the first line → first")
+    expect(Stamp.segmentIndex(segs, at: 25) == 1 && Stamp.segmentIndex(segs, at: 40) == 2, "the line that holds it")
+    expect(Stamp.segmentIndex(segs, at: 999) == 2, "after the last → last")
+    expect(Stamp.segmentIndex([], at: 5) == nil, "no transcript")
+}
+
+test("Local rules give tasks and decisions a time") {
+    let s = Rules.summarize(sampleMeeting())
+    expect(s.actionItems.first?.at == 9, "task said in the turn at 0:09")
+    expect(s.decisions.first.flatMap { s.time(of: $0) } == 15, "decision at 0:15")
+}
+
+test("Calendar names: you, the only other guest, or a guess to check") {
+    let one = CalendarNames.suggest(speakers: ["me", "spk1"], attendees: ["Daniel Hart"], me: "Rina Wijaya")
+    expect(one["me"]?.name == "Rina" && one["me"]?.certain == true, "me → your name")
+    expect(one["spk1"] == CalendarNames.Suggestion(name: "Daniel", certain: true, note: "The only other guest"), "one guest, one voice: certain")
+    let many = CalendarNames.suggest(speakers: ["me", "spk1", "spk2"], attendees: ["Sari Putri", "budi@x.com", "Daniel Hart"], me: "")
+    expect(many["me"] == nil, "no name in Settings → Me stays")
+    expect(many["spk1"]?.name == "Sari" && many["spk2"]?.name == "budi" && many["spk1"]?.certain == false, "more guests: a guess")
+    expect(CalendarNames.suggest(speakers: ["spk1", "spk2"], attendees: [], me: "Rina").isEmpty, "no guests, no me → nothing")
+    expect(CalendarNames.names(attendees: ["Daniel Hart"], me: "Rina W") == ["Daniel", "Rina"], "names for the chip mark")
+}
+
+test("Meeting page texts: steps, failure, notes language, WhatsApp, live captions") {
+    func p(_ busy: String) -> NotesProgress { NotesProgress.pick(busy: ["x": busy], order: ["x"])! }
+    expect(DetailText.step(p("Starting…")).index == 0 && DetailText.step(p("Finding speakers (5%)")).index == 0, "step 1")
+    expect(DetailText.step(p("Transcribing 2/5 (53%)")) == (1, 53), "step 2 with percent")
+    expect(DetailText.step(p("Summarizing…")).index == 2, "step 3")
+    expect(DetailText.failedBody("Engine error: whisper exited 1").hasPrefix("The speech engine did not start. Your recording is safe"), "engine")
+    expect(DetailText.failedBody("Missing: model").hasPrefix("A speech file is missing.") && DetailText.failedBody(nil).hasPrefix("Hush could not transcribe it."), "other errors")
+    expect(DetailText.notesLanguage("en", spoken: ["id"]) == "English" && DetailText.notesLanguage("follow", spoken: ["id", "en", "id"]) == "Indonesian", "language")
+    expect(DetailText.notesLanguage("follow", spoken: []) == nil, "unknown yet")
+    let wa = DetailText.whatsApp(title: "Kickoff", items: [ActionItem(owner: "Rina", task: "Kirim", due: "Jumat"), ActionItem(task: "Cek"), ActionItem(task: "Done", done: true)])
+    expect(wa == "*Kickoff*\n• Kirim — Rina, Jumat\n• Cek — no owner said", wa)
+    let live = "# Live log\n\n[00:05] Them: Budget kita 45 juta.\n[00:09] QUESTION caught: Berapa?\n[00:12] Me: Oke.\n[00:13] ANSWER after 1.2 s (x): hi\n[00:20] Room: Halo.\n[00:21] Them: \n"
+    expect(DetailText.captions(live) == [.init(time: "00:05", who: "Others", text: "Budget kita 45 juta."), .init(time: "00:12", who: "You", text: "Oke."),
+                                        .init(time: "00:20", who: "Room", text: "Halo.")], "\(DetailText.captions(live))")
+}
+
 test("Summarizer falls back to local rules when the provider fails") {
     struct Broken: AIProvider { var name = "broken"; func complete(system: String, user: String, fast: Bool) throws -> String { throw HushError.provider("down") } }
     let (s, _) = try Summarizer.summarize(sampleMeeting(), provider: Broken())

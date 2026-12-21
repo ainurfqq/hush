@@ -6,9 +6,14 @@ public enum Summarizer {
     You turn meeting transcripts into notes. The transcript may mix Indonesian and English. \
     \(language) Use only facts said in the transcript; never invent \
     owners, dates or numbers. If a due date is relative ("hari Jumat", "by Wednesday"), keep the words as said. \
+    Use the speaker names exactly as the transcript gives them. Each transcript line starts with its time, [mm:ss]: \
+    for every point, copy the time of the line where it was said into "at", or null if no single line says it. \
     Reply with ONLY one JSON object, no markdown fences, with exactly these keys:
-    {"title": "short meeting title", "summary": "3-6 sentences", "decisions": ["..."], \
-    "action_items": [{"owner": "name or null", "task": "...", "due": "as said, or null"}], "open_questions": ["..."]}
+    {"title": "short meeting title", "tldr": [{"text": "one short point, most important first", "at": "mm:ss"}], \
+    "decisions": [{"text": "...", "at": "mm:ss"}], \
+    "action_items": [{"owner": "name or null", "task": "...", "due": "as said, or null", "at": "mm:ss"}], \
+    "open_questions": [{"text": "...", "at": "mm:ss"}]}
+    Give 2-5 tldr points.
     """ }
 
     static let aiFailedPrefix = "local rules (AI failed: "
@@ -67,14 +72,28 @@ public enum Summarizer {
         return (try? JSONSerialization.jsonObject(with: Data(raw[a...b].utf8))) as? [String: Any]
     }
 
+    /// Reads the model reply. Takes the structured shape (tldr, points as {"text", "at"}) and the older one
+    /// (a "summary" string, points as plain strings); a missing or unreadable "at" just gives no time.
     public static func parse(_ raw: String, provider: String) -> MeetingSummary? {
         guard let j = jsonObject(raw) else { return nil }
-        func strs(_ k: String) -> [String] { (j[k] as? [Any])?.compactMap { $0 as? String } ?? [] }
-        let items: [ActionItem] = ((j["action_items"] as? [[String: Any]]) ?? []).map {
-            ActionItem(owner: nonEmpty($0["owner"] as? String), task: ($0["task"] as? String) ?? "", due: nonEmpty($0["due"] as? String))
+        var times: [String: Double] = [:]
+        func points(_ k: String) -> [String] {
+            ((j[k] as? [Any]) ?? []).compactMap { v -> String? in
+                if let s = nonEmpty(v as? String) { return s }
+                guard let o = v as? [String: Any], let t = nonEmpty(o["text"] as? String) else { return nil }
+                if let at = Stamp.seconds(o["at"]) { times[t] = at }
+                return t
+            }
         }
-        return MeetingSummary(summary: (j["summary"] as? String) ?? "", decisions: strs("decisions"), actionItems: items,
-                              openQuestions: strs("open_questions"), provider: provider)
+        let items: [ActionItem] = ((j["action_items"] as? [[String: Any]]) ?? []).map {
+            ActionItem(owner: nonEmpty($0["owner"] as? String), task: ($0["task"] as? String) ?? "", due: nonEmpty($0["due"] as? String),
+                       at: Stamp.seconds($0["at"]))
+        }
+        let tldr = points("tldr")
+        let decisions = points("decisions"), questions = points("open_questions")
+        let summary = nonEmpty(j["summary"] as? String) ?? tldr.joined(separator: " ")
+        return MeetingSummary(summary: summary, decisions: decisions, actionItems: items, openQuestions: questions, provider: provider,
+                              tldr: tldr.isEmpty ? nil : tldr, times: times.isEmpty ? nil : times)
     }
 
     static func parseTitle(_ raw: String) -> String? { nonEmpty(jsonObject(raw)?["title"] as? String) }
@@ -118,7 +137,7 @@ public enum Rules {
                     let tail = sentence[r.lowerBound...]
                     return String(tail.prefix(40)).trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
                 }.first
-                out.append(ActionItem(owner: owner, task: sentence.trimmingCharacters(in: .whitespaces), due: due))
+                out.append(ActionItem(owner: owner, task: sentence.trimmingCharacters(in: .whitespaces), due: due, at: s.start))
             }
         }
         return out
@@ -134,7 +153,10 @@ public enum Rules {
         let text = "\(formatTime(m.duration)) meeting with \(who). \(m.segments.count) turns" +
             (langs.isEmpty ? "." : ", languages: " + langs.sorted { $0.value > $1.value }.map(\.key).joined(separator: ", ") + ".") +
             " Set an AI provider in Settings for a written summary."
-        return MeetingSummary(summary: text, decisions: decisions(m), actionItems: actionItems(m), openQuestions: [], provider: "local rules")
+        var times: [String: Double] = [:]
+        for s in m.segments { for d in sentences(s.text) where decisionCues.contains(where: { d.lowercased().contains($0) }) && times[d] == nil { times[d] = s.start } }
+        return MeetingSummary(summary: text, decisions: decisions(m), actionItems: actionItems(m), openQuestions: [], provider: "local rules",
+                              times: times.isEmpty ? nil : times)
     }
 
     static func sentences(_ t: String) -> [String] {
