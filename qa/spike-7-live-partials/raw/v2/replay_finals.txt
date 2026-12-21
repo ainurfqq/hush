@@ -1,0 +1,57 @@
+FINAL 8 0.00 Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+FINAL 10 8.80 baru kalian di bulan Januari.
+FINAL 19 11.40 Thanks Rina, happy to be here, we are quite excited about this launch.
+FINAL 21 16.60 Before we start, can you walk me through how your team usually plans a campaign like this?
+FINAL 31 22.30 Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+FINAL 38 29.05 Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+FINAL 47 38.00 That sounds sensible. Our main market is young professionals in Jakarta and Surabaya.
+FINAL 48 43.70 mostly between 25 and 35 years old.
+FINAL 57 47.30 Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu,
+FINAL 63 52.70 Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+FINAL 70 61.65 What is your timeline for the first campaign? We would like to go live on 5 January if possible.
+FINAL 74 68.60 5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+FINAL 80 74.35 Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+FINAL 86 83.10 Great, and how do you measure success? Our board will ask me about the numbers.
+FINAL 95 88.80 Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+FINAL 101 95.45 Dan ketiga jumlah lives yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+FINAL 109 103.10 I like that. Can we also track the cost per led? That is the number my finance team cares about the most.
+FINAL 118 110.30 Bisa, cost per lit akan kita masukkan ke dashboard mingguan . Kita juga bisa kasih target awal.
+FINAL 121 118.10 Misalnya di bawah 50 ribu rupiah per lit.
+FINAL 128 121.80 50,000 Rupiah per LED sounds reasonable for a start. Let us agree on that as the first target.
+FINAL 132 128.50 Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+FINAL 134 135.40 Nanti kita evaluasi lagi di akhir Januari.
+FINAL 143 139.20 Now let us talk about budget. We have around 45 million rup iah per month for this campaign, including the ad spend.
+FINAL 147 147.30 45 juta per bulan sudah cukup untuk mulai. Saran saya
+FINAL 151 153.00 Sekitar 60 persen untuk iklan berbayar dan sisanya untuk produksi konten dan management fee.
+FINAL 157 160.30 That split works for us, so we will go with 45 million per month.
+FINAL 160 165.40 60% for ads.
+FINAL 169 167.90 Baik, itu kita catat sebagai keputusan. Saya akan kirim proposal revisi dengan angka ini paling lambat hari jumat.
+FINAL 171 176.70 Tanggal 21 November
+FINAL 178 179.30 Perfect! On our side, I will share our brand guidelines and the product photos by Wednesday.
+FINAL 181 185.80 Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak salah warna dan tone of voice.
+FINAL 185 194.10 Who will be the main contact from your creative team?
+FINAL 194 197.70 Sari dari tim kreatif yang akan pegang, Sari akan bikin 3 draft.
+FINAL 195 203.05 Content Instagram untuk direviewa hari Senin depan.
+FINAL 200 207.10 Good. Can we schedule a weekly check-in call? Maybe every Tuesday at 10 in the morning.
+FINAL 209 213.00 Bisa, setiap selasa jam 10 pagi. Saya akan kirim undangan kalendernya hari ini.
+FINAL 216 220.20 One more question. What happens if the first two weeks do not perform well? How quickly can you adjust?
+FINAL 226 227.00 Kita pantau setiap hari selama dua minggu pertama, kalau performanya dibawah target.
+FINAL 230 233.50 Kita bisa ganti creative atau targeting dalam waktu 24 jam.
+FINAL 237 239.20 That is reassuring. We had a bad experience with an agency last year that took weeks to respond.
+FINAL 246 245.80 Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi harian, jadi responnya cepat.
+FINAL 253 254.20 Do you also handle influencer partnerships? Or should we find a separate agency for that?
+FINAL 262 260.40 Kita bisa bantu untuk mikroinfluencer. Untuk Influencer besar biasanya kita kerja sama dengan partner.
+FINAL 265 268.35 nanti saya masukkan opsinya ke proposal.
+FINAL 271 271.80 Please do, I think 3-5 micro-influencers would be enough for the launch.
+FINAL 276 277.30 Oke, 3-5 microinfluencer. Saya akan siapkan shortlist k andidatnya juga.
+FINAL 278 284.45 Paling lambat tanggal 25 November.
+FINAL 283 287.80 Excellent. Is there anything else you need from us before next week?
+FINAL 293 292.20 Kami butuh akses ke akun metabisnis kalian supaya bisa set ra pixel dan iklan.
+FINAL 295 298.80 kalau bisa dikirim sebelum akhir minggu ini.
+FINAL 299 302.30 Sure, our IT team will give you access to Meta Business Manager by Friday.
+FINAL 303 307.80 Mantap! Jadi rangkumannya, budget 45 juta per bulan, launch tanggal 5 Januari.
+FINAL 306 315.35 dan target cost per lit di bawah 50 ribu rupiah.
+FINAL 309 319.60 Yes, that is correct.
+FINAL 313 322.10 Thank you Rina. This was a very productive meeting.
+FINAL 321 325.40 Sama-sama Daniel, sampai ketemu hari selasa depan di Weekly Check-in. Have a nice day!
+FINAL 324 332.80 You too. Bye for now.

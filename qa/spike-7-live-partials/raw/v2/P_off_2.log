@@ -1,0 +1,88 @@
+2026-12-21T06:05:02Z whisper-server pid 18166 port 18952
+LIVE_PARTIALS off model ggml-small-q5_1.bin
+2026-12-21T06:05:13Z asr lang=auto pass=final bytes=281644 det=indonesian temps=[0.0,0.0,0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+LINE_AT 10.64 (audio clock) chunk@0.00 end=8.80 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+2026-12-21T06:05:15Z asr lang=auto pass=final bytes=83244 det=indonesian temps=[0.0] text=baru kalian di bulan Januari.
+LINE_AT 12.53 (audio clock) chunk@8.80 end=11.40 keys=them@8.80: baru kalian di bulan Januari.
+2026-12-21T06:05:24Z asr lang=auto pass=final bytes=166444 det=english temps=[0.0,0.0] text=Thanks Rina, happy to be here, we are quite excited about this launch.
+LINE_AT 21.46 (audio clock) chunk@11.40 end=16.60 keys=them@11.40: Thanks Rina, happy to be here, we are quite excited about this launch.
+2026-12-21T06:05:26Z asr lang=auto pass=final bytes=182444 det=english temps=[0.0,0.0] text=Before we start, can you walk me through how your team usually plans a campaign like this?
+LINE_AT 23.29 (audio clock) chunk@16.60 end=22.30 keys=them@16.60: Before we start, can you walk me through how your team usually plans a campaign like this?
+2026-12-21T06:05:27Z prompter first words 0.36 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:05:29Z prompter answer 2.89 s via openai-compatible:qwen2.5:3b
+ANSWER 2.89 s after question line | Q: Before we start, can you walk me through how your team usually plans a campaign like this? | A: Daniel: Sure, here’s how our team usually plans a campaign like this:  - We start with market research to understand our target audience and competitors. - Next, we create a detailed campaign strategy including goals and key messages. - Followed by design and content creation to match our branding and messaging. - Then, we plan the timeline, budget, and resources needed for each phase. - Finally, we monitor progress and adjust as necessary throughout the campaign.
+ANSWER_SHOWN_AT 26.83 (audio clock) | AI 2.89 s | Q: Before we start, can you walk me through how your team usually plans a campaign like this?
+2026-12-21T06:05:35Z asr lang=auto pass=final bytes=216044 det=indonesian temps=[0.0,0.0] text=Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+LINE_AT 32.37 (audio clock) chunk@22.30 end=29.05 keys=them@22.30: Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+2026-12-21T06:05:42Z asr lang=auto pass=final bytes=286444 det=indonesian temps=[0.0,0.0,0.0] text=Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+LINE_AT 39.32 (audio clock) chunk@29.05 end=38.00 keys=them@29.05: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+2026-12-21T06:05:51Z asr lang=auto pass=final bytes=182444 det=english temps=[0.0,0.0] text=That sounds sensible. Our main market is young professionals in Jakarta and Surabaya.
+LINE_AT 48.11 (audio clock) chunk@38.00 end=43.70 keys=them@38.00: That sounds sensible. Our main market is young professionals in Jakarta and Surabaya.
+2026-12-21T06:05:52Z asr lang=auto pass=final bytes=115244 det=english temps=[0.0] text=mostly between 25 and 35 years old.
+LINE_AT 49.09 (audio clock) chunk@43.70 end=47.30 keys=them@43.70: mostly between 25 and 35 years old.
+2026-12-21T06:06:00Z asr lang=auto pass=final bytes=172844 det=indonesian temps=[0.0,0.0] text=Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu,
+LINE_AT 57.39 (audio clock) chunk@47.30 end=52.70 keys=them@47.30: Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu,
+2026-12-21T06:06:05Z asr lang=auto pass=final bytes=286444 det=indonesian temps=[0.0,0.0] text=Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+LINE_AT 62.79 (audio clock) chunk@52.70 end=61.65 keys=them@52.70: Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+2026-12-21T06:06:12Z asr lang=auto pass=final bytes=222444 det=english temps=[0.0,0.0] text=What is your timeline for the first campaign? We would like to go live on 5 January if possible.
+LINE_AT 69.64 (audio clock) chunk@61.65 end=68.60 keys=them@61.65: What is your timeline for the first campaign? We would like to go live on 5 January if possible.
+2026-12-21T06:06:13Z prompter first words 0.76 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:06:14Z prompter answer 1.48 s via openai-compatible:qwen2.5:3b
+ANSWER 1.48 s after question line | Q: What is your timeline for the first campaign? | A: - First campaign planned for 10 January - Live on 15 January if possible - Follow up with exact dates later
+ANSWER_SHOWN_AT 71.15 (audio clock) | AI 1.48 s | Q: What is your timeline for the first campaign?
+2026-12-21T06:06:21Z asr lang=auto pass=final bytes=184044 det=indonesian temps=[0.0,0.0] text=5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+LINE_AT 78.63 (audio clock) chunk@68.60 end=74.35 keys=them@68.60: 5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+2026-12-21T06:06:27Z asr lang=auto pass=final bytes=280044 det=indonesian temps=[0.0,0.0,0.0] text=Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+LINE_AT 84.32 (audio clock) chunk@74.35 end=83.10 keys=them@74.35: Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+2026-12-21T06:06:32Z asr lang=auto pass=final bytes=182444 det=english temps=[0.0,0.0] text=Great, and how do you measure success? Our board will ask me about the numbers.
+LINE_AT 89.83 (audio clock) chunk@83.10 end=88.80 keys=them@83.10: Great, and how do you measure success? Our board will ask me about the numbers.
+2026-12-21T06:06:33Z prompter first words 0.54 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:06:34Z prompter answer 1.94 s via openai-compatible:qwen2.5:3b
+ANSWER 1.94 s after question line | Q: Great, and how do you measure success? | A: - We track reach and engagement on social media platforms like Instagram Reels, TikTok, and Linkin. - Success is measured by campaign reach, engagement rate, and conversion to website traffic. - Also, ROI on paid ads will be calculated for financial analysis.
+ANSWER_SHOWN_AT 91.79 (audio clock) | AI 1.94 s | Q: Great, and how do you measure success?
+2026-12-21T06:06:41Z asr lang=auto pass=final bytes=212844 det=indonesian temps=[0.0,0.0] text=Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+LINE_AT 98.80 (audio clock) chunk@88.80 end=95.45 keys=them@88.80: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+2026-12-21T06:06:47Z asr lang=auto pass=final bytes=244844 det=indonesian temps=[0.0,0.0] text=Dan ketiga jumlah lives yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+LINE_AT 104.15 (audio clock) chunk@95.45 end=103.10 keys=them@95.45: Dan ketiga jumlah lives yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+2026-12-21T06:06:54Z asr lang=auto pass=final bytes=230444 det=english temps=[0.0,0.0] text=I like that. Can we also track the cost per led? That is the number my finance team cares about the most.
+LINE_AT 111.42 (audio clock) chunk@103.10 end=110.30 keys=them@103.10: I like that. Can we also track the cost per led? That is the number my finance team cares about the most.
+2026-12-21T06:06:55Z prompter first words 0.57 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:06:57Z prompter answer 2.79 s via openai-compatible:qwen2.5:3b
+ANSWER 2.79 s after question line | Q: Can we also track the cost per led? | A: Can we also track the cost per lead? That's the number my finance team cares about the most.   - Use Instagram Reels and TikTok for first campaign segment. - Finalize strategy in 2 weeks, then focus on content production in December. - Measure success through rich clicks, engagement rates, and leads from landing page.   - Report monthly in PDF format.
+ANSWER_SHOWN_AT 114.26 (audio clock) | AI 2.79 s | Q: Can we also track the cost per led?
+2026-12-21T06:07:03Z asr lang=auto pass=final bytes=249644 det=indonesian temps=[0.0,0.0,0.0] text=Bisa, cost per lit akan kita masukkan ke dashboard mingguan . Kita juga bisa kasih target awal.
+LINE_AT 120.47 (audio clock) chunk@110.30 end=118.10 keys=them@110.30: Bisa, cost per lit akan kita masukkan ke dashboard mingguan . Kita juga bisa kasih target awal.
+2026-12-21T06:07:05Z asr lang=auto pass=final bytes=118444 det=indonesian temps=[0.0] text=Misalnya di bawah 50 ribu rupiah per lit.
+LINE_AT 122.93 (audio clock) chunk@118.10 end=121.80 keys=them@118.10: Misalnya di bawah 50 ribu rupiah per lit.
+2026-12-21T06:07:12Z asr lang=auto pass=final bytes=214444 det=english temps=[0.0,0.0] text=50,000 Rupiah per LED sounds reasonable for a start. Let us agree on that as the first target.
+LINE_AT 129.65 (audio clock) chunk@121.80 end=128.50 keys=them@121.80: 50,000 Rupiah per LED sounds reasonable for a start. Let us agree on that as the first target.
+2026-12-21T06:07:21Z asr lang=auto pass=final bytes=220844 det=indonesian temps=[0.0,0.0] text=Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+LINE_AT 138.65 (audio clock) chunk@128.50 end=135.40 keys=them@128.50: Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+2026-12-21T06:07:23Z asr lang=auto pass=final bytes=121644 det=indonesian temps=[0.0] text=Nanti kita evaluasi lagi di akhir Januari.
+LINE_AT 140.17 (audio clock) chunk@135.40 end=139.20 keys=them@135.40: Nanti kita evaluasi lagi di akhir Januari.
+2026-12-21T06:07:31Z asr lang=auto pass=final bytes=259244 det=english temps=[0.0,0.0] text=Now let us talk about budget. We have around 45 million rup iah per month for this campaign, including the ad spend.
+LINE_AT 148.48 (audio clock) chunk@139.20 end=147.30 keys=them@139.20: Now let us talk about budget. We have around 45 million rup iah per month for this campaign, including the ad spend.
+LIVE 0.0 them: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+LIVE 8.8 them: baru kalian di bulan Januari.
+LIVE 11.4 them: Thanks Rina, happy to be here, we are quite excited about this launch.
+LIVE 16.6 them: Before we start, can you walk me through how your team usually plans a campaign like this?
+LIVE 22.3 them: Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+LIVE 29.1 them: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+LIVE 38.0 them: That sounds sensible. Our main market is young professionals in Jakarta and Surabaya.
+LIVE 43.7 them: mostly between 25 and 35 years old.
+LIVE 47.3 them: Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu,
+LIVE 52.7 them: Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+LIVE 61.7 them: What is your timeline for the first campaign? We would like to go live on 5 January if possible.
+LIVE 68.6 them: 5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+LIVE 74.4 them: Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+LIVE 83.1 them: Great, and how do you measure success? Our board will ask me about the numbers.
+LIVE 88.8 them: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+LIVE 95.5 them: Dan ketiga jumlah lives yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+LIVE 103.1 them: I like that. Can we also track the cost per led? That is the number my finance team cares about the most.
+LIVE 110.3 them: Bisa, cost per lit akan kita masukkan ke dashboard mingguan . Kita juga bisa kasih target awal.
+LIVE 118.1 them: Misalnya di bawah 50 ribu rupiah per lit.
+LIVE 121.8 them: 50,000 Rupiah per LED sounds reasonable for a start. Let us agree on that as the first target.
+LIVE 128.5 them: Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+LIVE 135.4 them: Nanti kita evaluasi lagi di akhir Januari.
+LIVE 139.2 them: Now let us talk about budget. We have around 45 million rup iah per month for this campaign, including the ad spend.
+LIVE_STATS partials sent=0 skipped=0 held=0 slow=0 partialMs.median=0 partialMs.max=0 finals=23 finalMs.median=1166 finalMs.max=1688

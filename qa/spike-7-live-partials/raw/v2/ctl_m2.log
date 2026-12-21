@@ -1,0 +1,171 @@
+2026-12-21T05:45:23Z whisper-server pid 4014 port 18988
+LIVE_PARTIALS off model ggml-small-q5_1.bin
+2026-12-21T05:45:34Z asr lang=auto pass=final bytes=281644 det=indonesian temps=[0.0,0.0,0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+LINE_AT 10.15 (audio clock) chunk@0.00 end=8.80 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+2026-12-21T05:45:36Z asr lang=auto pass=final bytes=83244 det=indonesian temps=[0.0] text=baru kalian di bulan Januari.
+LINE_AT 12.34 (audio clock) chunk@8.80 end=11.40 keys=them@8.80: baru kalian di bulan Januari.
+2026-12-21T05:45:45Z asr lang=auto pass=final bytes=230444 det=english temps=[0.0,0.0] text=Thanks Rina, happy to be here. We are quite excited about this launch, before we start.
+LINE_AT 21.40 (audio clock) chunk@11.40 end=18.60 keys=them@11.40: Thanks Rina, happy to be here. We are quite excited about this launch, before we start.
+2026-12-21T05:45:48Z asr lang=auto pass=final bytes=156844 det=indonesian temps=[0.0,0.0] text=Boleh Anda memberi saya cara tim Anda biasanya membuat kamp anye seperti ini?
+LINE_AT 24.69 (audio clock) chunk@18.60 end=23.50 keys=them@18.60: Boleh Anda memberi saya cara tim Anda biasanya membuat kamp anye seperti ini?
+2026-12-21T05:45:57Z asr lang=auto pass=final bytes=217644 det=indonesian temps=[0.0,0.0] text=Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+LINE_AT 33.51 (audio clock) chunk@23.50 end=30.30 keys=them@23.50: Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+2026-12-21T05:46:04Z asr lang=auto pass=final bytes=283244 det=indonesian temps=[0.0,0.0,0.0] text=Terus kita bikin kalender konten untuk empat minggu pertama , setelah itu baru masuk ke tahap produksi dan iklan berbay ar.
+LINE_AT 40.44 (audio clock) chunk@30.30 end=39.15 keys=them@30.30: Terus kita bikin kalender konten untuk empat minggu pertama , setelah itu baru masuk ke tahap produksi dan iklan berbay ar.
+2026-12-21T05:46:13Z asr lang=auto pass=final bytes=216044 det=indonesian temps=[0.0,0.0] text=Itu berlaku sempat. Makaan kita adalah profesyonel yang mud ah di Jakarta dan Surabaya.
+LINE_AT 49.64 (audio clock) chunk@39.15 end=45.90 keys=them@39.15: Itu berlaku sempat. Makaan kita adalah profesyonel yang mud ah di Jakarta dan Surabaya.
+2026-12-21T05:46:15Z asr lang=auto pass=final bytes=140844 det=english temps=[0.0] text=Mostly between 25 and 35 years old.
+LINE_AT 51.25 (audio clock) chunk@45.90 end=50.30 keys=them@45.90: Mostly between 25 and 35 years old.
+2026-12-21T05:46:24Z asr lang=auto pass=final bytes=174444 det=indonesian temps=[0.0,0.0] text=Oke, itu cocok sekali dengan pengalaman kami, untuk segmen itu.
+LINE_AT 60.29 (audio clock) chunk@50.30 end=55.75 keys=them@50.30: Oke, itu cocok sekali dengan pengalaman kami, untuk segmen itu.
+2026-12-21T05:46:25Z asr lang=auto pass=final bytes=129644 det=indonesian temps=[0.0] text=Instagram Reels dan TikTok biasanya paling efektif.
+LINE_AT 61.30 (audio clock) chunk@55.75 end=59.80 keys=them@55.75: Instagram Reels dan TikTok biasanya paling efektif.
+2026-12-21T05:46:30Z asr lang=auto pass=final bytes=166444 det=indonesian temps=[0.0,0.0] text=Link in juga bisa kita pakai untuk konten yang lebih profesional.
+LINE_AT 66.00 (audio clock) chunk@59.80 end=65.00 keys=them@59.80: Link in juga bisa kita pakai untuk konten yang lebih profesional.
+2026-12-21T05:46:38Z asr lang=auto pass=final bytes=259244 det=indonesian temps=[0.0,0.0] text=Apa yang kamu berhasil untuk kecepatan pertama? Kita akan suka pergi hidup pada 5 Januari jika mungkin.
+LINE_AT 74.45 (audio clock) chunk@65.00 end=73.10 keys=them@65.00: Apa yang kamu berhasil untuk kecepatan pertama? Kita akan suka pergi hidup pada 5 Januari jika mungkin.
+2026-12-21T05:46:47Z asr lang=auto pass=final bytes=185644 det=indonesian temps=[0.0,0.0] text=5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+LINE_AT 83.20 (audio clock) chunk@73.10 end=78.90 keys=them@73.10: 5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+2026-12-21T05:46:52Z asr lang=auto pass=final bytes=281644 det=indonesian temps=[0.0,0.0,0.0] text=Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+LINE_AT 88.77 (audio clock) chunk@78.90 end=87.70 keys=them@78.90: Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+2026-12-21T05:46:59Z asr lang=auto pass=final bytes=198444 det=english temps=[0.0,0.0] text=Great, and how do you measure success? Our board will ask me about the numbers.
+LINE_AT 94.96 (audio clock) chunk@87.70 end=93.90 keys=them@87.70: Great, and how do you measure success? Our board will ask me about the numbers.
+2026-12-21T05:47:08Z asr lang=auto pass=final bytes=212844 det=indonesian temps=[0.0,0.0] text=Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+LINE_AT 103.96 (audio clock) chunk@93.90 end=100.55 keys=them@93.90: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+2026-12-21T05:47:13Z asr lang=auto pass=final bytes=244844 det=indonesian temps=[0.0,0.0] text=dan ketiga jumlah leads yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+LINE_AT 109.25 (audio clock) chunk@100.55 end=108.20 keys=them@100.55: dan ketiga jumlah leads yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+2026-12-21T05:47:21Z asr lang=auto pass=final bytes=265644 det=english temps=[0.0,0.0] text=I like that. Can we also track the cost per lead? That is the number my finance team chares about the most.
+LINE_AT 117.60 (audio clock) chunk@108.20 end=116.50 keys=them@108.20: I like that. Can we also track the cost per lead? That is the number my finance team chares about the most.
+2026-12-21T05:47:30Z asr lang=auto pass=final bytes=251244 det=indonesian temps=[0.0,0.0,0.0] text=Bisa, cost per live akan kita masukkan ke dashboard minggu an. Kita juga bisa kasih target awal.
+LINE_AT 126.53 (audio clock) chunk@116.50 end=124.35 keys=them@116.50: Bisa, cost per live akan kita masukkan ke dashboard minggu an. Kita juga bisa kasih target awal.
+2026-12-21T05:47:33Z asr lang=auto pass=final bytes=116844 det=indonesian temps=[0.0] text=Misalnya di bawah 50 ribu rupiah per lit.
+LINE_AT 128.97 (audio clock) chunk@124.35 end=128.00 keys=them@124.35: Misalnya di bawah 50 ribu rupiah per lit.
+2026-12-21T05:47:41Z asr lang=auto pass=final bytes=265644 det=indonesian temps=[0.0,0.0] text=50.000 rupiah per lit sesuai untuk kita mulai, biar kita bergabung dengan itu sebagai target pertama
+LINE_AT 137.36 (audio clock) chunk@128.00 end=136.30 keys=them@128.00: 50.000 rupiah per lit sesuai untuk kita mulai, biar kita bergabung dengan itu sebagai target pertama
+2026-12-21T05:47:50Z asr lang=auto pass=final bytes=220844 det=indonesian temps=[0.0,0.0] text=Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+LINE_AT 146.32 (audio clock) chunk@136.30 end=143.20 keys=them@136.30: Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+2026-12-21T05:47:52Z asr lang=auto pass=final bytes=121644 det=indonesian temps=[0.0] text=Nanti kita evaluasi lagi di akhir Januari.
+LINE_AT 147.95 (audio clock) chunk@143.20 end=147.00 keys=them@143.20: Nanti kita evaluasi lagi di akhir Januari.
+2026-12-21T05:48:01Z asr lang=auto pass=final bytes=238444 det=indonesian temps=[0.0,0.0] text=Sekarang mari kita berbicara tentang budget. Kita ada sek itar 45 milion rupiah per bulan untuk kampan ini.
+LINE_AT 157.05 (audio clock) chunk@147.00 end=154.45 keys=them@147.00: Sekarang mari kita berbicara tentang budget. Kita ada sek itar 45 milion rupiah per bulan untuk kampan ini.
+2026-12-21T05:48:08Z asr lang=auto pass=final bytes=246444 det=indonesian temps=[0.0,0.0,0.0] text=including the earth span. 45 juta per bulan sudah cukup untuk mulai. Saran saya?
+LINE_AT 164.56 (audio clock) chunk@154.45 end=162.15 keys=them@154.45: including the earth span. 45 juta per bulan sudah cukup untuk mulai. Saran saya?
+2026-12-21T05:48:14Z asr lang=auto pass=final bytes=235244 det=indonesian temps=[0.0,0.0] text=Sekitar 60 persen untuk iklan berbayar dan sisanya untuk produksi konten dan management fee.
+LINE_AT 170.55 (audio clock) chunk@162.15 end=169.50 keys=them@162.15: Sekitar 60 persen untuk iklan berbayar dan sisanya untuk produksi konten dan management fee.
+2026-12-21T05:48:23Z asr lang=auto pass=final bytes=272044 det=indonesian temps=[0.0,0.0] text=Itu split-work untuk kami, jadi kami akan pergi dengan 45 milion per bulan, 60% untuk kami
+LINE_AT 179.06 (audio clock) chunk@169.50 end=178.00 keys=them@169.50: Itu split-work untuk kami, jadi kami akan pergi dengan 45 milion per bulan, 60% untuk kami
+2026-12-21T05:48:32Z asr lang=auto pass=final bytes=286444 det=indonesian temps=[0.0,0.0] text=Baik, itu kita catat sebagai keputusan. Saya akan kirim proposal revisi dengan angka ini paling lambat hari jumat.
+LINE_AT 188.10 (audio clock) chunk@178.00 end=186.95 keys=them@178.00: Baik, itu kita catat sebagai keputusan. Saya akan kirim proposal revisi dengan angka ini paling lambat hari jumat.
+2026-12-21T05:48:34Z asr lang=auto pass=final bytes=88044 det=indonesian temps=[0.0] text=tanggal 21 november
+LINE_AT 190.62 (audio clock) chunk@186.95 end=189.70 keys=them@186.95: tanggal 21 november
+2026-12-21T05:48:42Z asr lang=auto pass=final bytes=230444 det=english temps=[0.0,0.0] text=Perfect! On our site, I will share our brand guidelines and the product photos by Wednesday.
+LINE_AT 197.96 (audio clock) chunk@189.70 end=196.90 keys=them@189.70: Perfect! On our site, I will share our brand guidelines and the product photos by Wednesday.
+2026-12-21T05:48:50Z asr lang=auto pass=final bytes=268844 det=indonesian temps=[0.0,0.0] text=Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak salah warna dan tone of voice.
+LINE_AT 206.33 (audio clock) chunk@196.90 end=205.30 keys=them@196.90: Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak salah warna dan tone of voice.
+2026-12-21T05:48:54Z asr lang=auto pass=final bytes=131244 det=english temps=[0.0] text=Who will be the main contact from your creative team?
+LINE_AT 210.37 (audio clock) chunk@205.30 end=209.40 keys=them@205.30: Who will be the main contact from your creative team?
+2026-12-21T05:49:03Z asr lang=auto pass=final bytes=286444 det=indonesian temps=[0.0,0.0] text=Sari dari tim kreatif yang akan pegang, sari akan bikin 3 draft content Instagram untuk direviewa hari Senin depan.
+LINE_AT 219.44 (audio clock) chunk@209.40 end=218.35 keys=them@209.40: Sari dari tim kreatif yang akan pegang, sari akan bikin 3 draft content Instagram untuk direviewa hari Senin depan.
+2026-12-21T05:49:10Z asr lang=auto pass=final bytes=235244 det=indonesian temps=[0.0,0.0] text=Bagus, bisa kita menghantar panggilan sekejap? Mungkin seti ap hari setiap hari di pagi.
+LINE_AT 226.79 (audio clock) chunk@218.35 end=225.70 keys=them@218.35: Bagus, bisa kita menghantar panggilan sekejap? Mungkin seti ap hari setiap hari di pagi.
+2026-12-21T05:49:18Z asr lang=auto pass=final bytes=227244 det=indonesian temps=[0.0,0.0] text=Bisa, setiap selasa jam 10 pagi. Saya akan kirim undangan kalendernya hari ini.
+LINE_AT 233.83 (audio clock) chunk@225.70 end=232.80 keys=them@225.70: Bisa, setiap selasa jam 10 pagi. Saya akan kirim undangan kalendernya hari ini.
+2026-12-21T05:49:26Z asr lang=auto pass=final bytes=259244 det=english temps=[0.0,0.0,0.0] text=One more question, what happens if the first two weeks do not perform well? How quickly can you adjust?
+LINE_AT 241.94 (audio clock) chunk@232.80 end=240.90 keys=them@232.80: One more question, what happens if the first two weeks do not perform well? How quickly can you adjust?
+2026-12-21T05:49:32Z asr lang=auto pass=final bytes=211244 det=indonesian temps=[0.0,0.0] text=Kita pantau setiap hari selama dua minggu pertama. Kalau performanya dibawah target, kita akan menyebabkan.
+LINE_AT 248.59 (audio clock) chunk@240.90 end=247.50 keys=them@240.90: Kita pantau setiap hari selama dua minggu pertama. Kalau performanya dibawah target, kita akan menyebabkan.
+2026-12-21T05:49:38Z asr lang=auto pass=final bytes=176044 det=indonesian temps=[0.0] text=kita bisa ganti creative atau targeting dalam waktu 24 jam.
+LINE_AT 253.98 (audio clock) chunk@247.50 end=253.00 keys=them@247.50: kita bisa ganti creative atau targeting dalam waktu 24 jam.
+2026-12-21T05:49:46Z asr lang=auto pass=final bytes=252844 det=english temps=[0.0,0.0] text=That is reassuring. We had a bad experience with an agency last year that took weeks to respond.
+LINE_AT 261.94 (audio clock) chunk@253.00 end=260.90 keys=them@253.00: That is reassuring. We had a bad experience with an agency last year that took weeks to respond.
+2026-12-21T05:49:54Z asr lang=auto pass=final bytes=268844 det=indonesian temps=[0.0,0.0] text=Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi harian, jadi responnya cepat.
+LINE_AT 270.37 (audio clock) chunk@260.90 end=269.30 keys=them@260.90: Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi harian, jadi responnya cepat.
+2026-12-21T05:50:01Z asr lang=auto pass=final bytes=233644 det=english temps=[0.0,0.0] text=Do you also handle influencer partnerships or should we find a separate agency for them?
+LINE_AT 277.59 (audio clock) chunk@269.30 end=276.60 keys=them@269.30: Do you also handle influencer partnerships or should we find a separate agency for them?
+2026-12-21T05:50:10Z asr lang=auto pass=final bytes=257644 det=indonesian temps=[0.0,0.0] text=Kita bisa bantu untuk mikroinfluencer. Untuk influencer besar biasanya kita kerja sama dengan partner.
+LINE_AT 286.63 (audio clock) chunk@276.60 end=284.65 keys=them@276.60: Kita bisa bantu untuk mikroinfluencer. Untuk influencer besar biasanya kita kerja sama dengan partner.
+2026-12-21T05:50:13Z asr lang=auto pass=final bytes=110444 det=indonesian temps=[0.0] text=nanti saya masukkan opsinya ke proposal.
+LINE_AT 289.05 (audio clock) chunk@284.65 end=288.10 keys=them@284.65: nanti saya masukkan opsinya ke proposal.
+2026-12-21T05:50:19Z asr lang=auto pass=final bytes=198444 det=english temps=[0.0,0.0] text=Please do, I think 3-5 micro-influencers would be enough for the launch.
+LINE_AT 295.44 (audio clock) chunk@288.10 end=294.30 keys=them@288.10: Please do, I think 3-5 micro-influencers would be enough for the launch.
+2026-12-21T05:50:28Z asr lang=auto pass=final bytes=228844 det=indonesian temps=[0.0,0.0] text=Oke, 3-5 microinfluencer. Saya akan siapkan shortlist k andidatnya juga.
+LINE_AT 304.34 (audio clock) chunk@294.30 end=301.45 keys=them@294.30: Oke, 3-5 microinfluencer. Saya akan siapkan shortlist k andidatnya juga.
+2026-12-21T05:50:29Z asr lang=auto pass=final bytes=104044 det=indonesian temps=[0.0] text=paling lambat tanggal 25 November.
+LINE_AT 305.62 (audio clock) chunk@301.45 end=304.70 keys=them@301.45: paling lambat tanggal 25 November.
+2026-12-21T05:50:35Z asr lang=auto pass=final bytes=172844 det=indonesian temps=[0.0,0.0] text=Bagus, ada apa-apa yang lain yang unik dari kita sebelum se gera?
+LINE_AT 311.15 (audio clock) chunk@304.70 end=310.10 keys=them@304.70: Bagus, ada apa-apa yang lain yang unik dari kita sebelum se gera?
+2026-12-21T05:50:44Z asr lang=auto pass=final bytes=209644 det=indonesian temps=[0.0,0.0] text=Kami butuh akses ke akun metabisnis kalian supaya bisa set ra pixel dan iklan.
+LINE_AT 320.15 (audio clock) chunk@310.10 end=316.65 keys=them@310.10: Kami butuh akses ke akun metabisnis kalian supaya bisa set ra pixel dan iklan.
+2026-12-21T05:50:45Z asr lang=auto pass=final bytes=110444 det=indonesian temps=[0.0] text=kalau bisa dikirim sebelum akhir minggu ini.
+LINE_AT 321.17 (audio clock) chunk@316.65 end=320.10 keys=them@316.65: kalau bisa dikirim sebelum akhir minggu ini.
+2026-12-21T05:50:51Z asr lang=auto pass=final bytes=198444 det=indonesian temps=[0.0,0.0] text=Pasti, tim kita akan memberi kalian kemahiran untuk metabis nis manager di Freipei.
+LINE_AT 327.54 (audio clock) chunk@320.10 end=326.30 keys=them@320.10: Pasti, tim kita akan memberi kalian kemahiran untuk metabis nis manager di Freipei.
+2026-12-21T05:51:00Z asr lang=auto pass=final bytes=240044 det=indonesian temps=[0.0,0.0] text=Mantap, jadi rangkumannya, budget 45 juta per bulan, launch tanggal 5 Januari.
+LINE_AT 336.33 (audio clock) chunk@326.30 end=333.80 keys=them@326.30: Mantap, jadi rangkumannya, budget 45 juta per bulan, launch tanggal 5 Januari.
+2026-12-21T05:51:03Z asr lang=auto pass=final bytes=137644 det=indonesian temps=[0.0] text=dan target cost per lit di bawah 50 ribu rupiah.
+LINE_AT 339.08 (audio clock) chunk@333.80 end=338.10 keys=them@333.80: dan target cost per lit di bawah 50 ribu rupiah.
+2026-12-21T05:51:05Z asr lang=auto pass=final bytes=83244 det=english temps=[0.0] text=Yes, that is correct.
+LINE_AT 341.60 (audio clock) chunk@338.10 end=340.70 keys=them@338.10: Yes, that is correct.
+2026-12-21T05:51:10Z asr lang=auto pass=final bytes=137644 det=english temps=[0.0] text=Thank you, Rina. This was a very productive meeting.
+LINE_AT 345.96 (audio clock) chunk@340.70 end=345.00 keys=them@340.70: Thank you, Rina. This was a very productive meeting.
+2026-12-21T05:51:17Z asr lang=auto pass=final bytes=233644 det=indonesian temps=[0.0,0.0] text=Sama-sama Daniel, sampai ketemu hari Selasa depan di Weekly Check-in. Have a nice day!
+LINE_AT 353.34 (audio clock) chunk@345.00 end=352.30 keys=them@345.00: Sama-sama Daniel, sampai ketemu hari Selasa depan di Weekly Check-in. Have a nice day!
+2026-12-21T05:51:19Z asr lang=auto pass=final bytes=80044 det=english temps=[0.0] text=You too, bye for now
+LINE_AT 355.72 (audio clock) chunk@352.30 end=354.80 keys=them@352.30: You too, bye for now
+LIVE 0.0 them: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+LIVE 8.8 them: baru kalian di bulan Januari.
+LIVE 11.4 them: Thanks Rina, happy to be here. We are quite excited about this launch, before we start.
+LIVE 18.6 them: Boleh Anda memberi saya cara tim Anda biasanya membuat kamp anye seperti ini?
+LIVE 23.5 them: Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+LIVE 30.3 them: Terus kita bikin kalender konten untuk empat minggu pertama , setelah itu baru masuk ke tahap produksi dan iklan berbay ar.
+LIVE 39.1 them: Itu berlaku sempat. Makaan kita adalah profesyonel yang mud ah di Jakarta dan Surabaya.
+LIVE 45.9 them: Mostly between 25 and 35 years old.
+LIVE 50.3 them: Oke, itu cocok sekali dengan pengalaman kami, untuk segmen itu.
+LIVE 55.8 them: Instagram Reels dan TikTok biasanya paling efektif.
+LIVE 59.8 them: Link in juga bisa kita pakai untuk konten yang lebih profesional.
+LIVE 65.0 them: Apa yang kamu berhasil untuk kecepatan pertama? Kita akan suka pergi hidup pada 5 Januari jika mungkin.
+LIVE 73.1 them: 5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+LIVE 78.9 them: Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+LIVE 87.7 them: Great, and how do you measure success? Our board will ask me about the numbers.
+LIVE 93.9 them: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+LIVE 100.5 them: dan ketiga jumlah leads yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+LIVE 108.2 them: I like that. Can we also track the cost per lead? That is the number my finance team chares about the most.
+LIVE 116.5 them: Bisa, cost per live akan kita masukkan ke dashboard minggu an. Kita juga bisa kasih target awal.
+LIVE 124.3 them: Misalnya di bawah 50 ribu rupiah per lit.
+LIVE 128.0 them: 50.000 rupiah per lit sesuai untuk kita mulai, biar kita bergabung dengan itu sebagai target pertama
+LIVE 136.3 them: Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+LIVE 143.2 them: Nanti kita evaluasi lagi di akhir Januari.
+LIVE 147.0 them: Sekarang mari kita berbicara tentang budget. Kita ada sek itar 45 milion rupiah per bulan untuk kampan ini.
+LIVE 154.5 them: including the earth span. 45 juta per bulan sudah cukup untuk mulai. Saran saya?
+LIVE 162.2 them: Sekitar 60 persen untuk iklan berbayar dan sisanya untuk produksi konten dan management fee.
+LIVE 169.5 them: Itu split-work untuk kami, jadi kami akan pergi dengan 45 milion per bulan, 60% untuk kami
+LIVE 178.0 them: Baik, itu kita catat sebagai keputusan. Saya akan kirim proposal revisi dengan angka ini paling lambat hari jumat.
+LIVE 186.9 them: tanggal 21 november
+LIVE 189.7 them: Perfect! On our site, I will share our brand guidelines and the product photos by Wednesday.
+LIVE 196.9 them: Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak salah warna dan tone of voice.
+LIVE 205.3 them: Who will be the main contact from your creative team?
+LIVE 209.4 them: Sari dari tim kreatif yang akan pegang, sari akan bikin 3 draft content Instagram untuk direviewa hari Senin depan.
+LIVE 218.3 them: Bagus, bisa kita menghantar panggilan sekejap? Mungkin seti ap hari setiap hari di pagi.
+LIVE 225.7 them: Bisa, setiap selasa jam 10 pagi. Saya akan kirim undangan kalendernya hari ini.
+LIVE 232.8 them: One more question, what happens if the first two weeks do not perform well? How quickly can you adjust?
+LIVE 240.9 them: Kita pantau setiap hari selama dua minggu pertama. Kalau performanya dibawah target, kita akan menyebabkan.
+LIVE 247.5 them: kita bisa ganti creative atau targeting dalam waktu 24 jam.
+LIVE 253.0 them: That is reassuring. We had a bad experience with an agency last year that took weeks to respond.
+LIVE 260.9 them: Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi harian, jadi responnya cepat.
+LIVE 269.3 them: Do you also handle influencer partnerships or should we find a separate agency for them?
+LIVE 276.6 them: Kita bisa bantu untuk mikroinfluencer. Untuk influencer besar biasanya kita kerja sama dengan partner.
+LIVE 284.6 them: nanti saya masukkan opsinya ke proposal.
+LIVE 288.1 them: Please do, I think 3-5 micro-influencers would be enough for the launch.
+LIVE 294.3 them: Oke, 3-5 microinfluencer. Saya akan siapkan shortlist k andidatnya juga.
+LIVE 301.4 them: paling lambat tanggal 25 November.
+LIVE 304.7 them: Bagus, ada apa-apa yang lain yang unik dari kita sebelum se gera?
+LIVE 310.1 them: Kami butuh akses ke akun metabisnis kalian supaya bisa set ra pixel dan iklan.
+LIVE 316.6 them: kalau bisa dikirim sebelum akhir minggu ini.
+LIVE 320.1 them: Pasti, tim kita akan memberi kalian kemahiran untuk metabis nis manager di Freipei.
+LIVE 326.3 them: Mantap, jadi rangkumannya, budget 45 juta per bulan, launch tanggal 5 Januari.
+LIVE 333.8 them: dan target cost per lit di bawah 50 ribu rupiah.
+LIVE 338.1 them: Yes, that is correct.
+LIVE 340.7 them: Thank you, Rina. This was a very productive meeting.
+LIVE 345.0 them: Sama-sama Daniel, sampai ketemu hari Selasa depan di Weekly Check-in. Have a nice day!
+LIVE 352.3 them: You too, bye for now
+LIVE_STATS partials sent=0 skipped=0 held=0 slow=0 partialMs.median=0 partialMs.max=0 finals=56 finalMs.median=1113 finalMs.max=1507

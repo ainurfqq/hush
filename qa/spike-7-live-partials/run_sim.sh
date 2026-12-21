@@ -17,7 +17,7 @@ fi
 # Live model pinned explicitly: an empty liveAsrModel would fall back to large-v3-turbo.
 echo "{${PROV}\"liveAsrModel\":\"ggml-small-q5_1.bin\",\"language\":\"auto\",\"languages\":[\"id\",\"en\"],\"setupDone\":true,\"acknowledgedConsent\":true,\"prompterStyle\":\"panel\",\"prompterAutoAnswer\":true}" > "$H/config.json"
 
-HUSH_HOME="$H" HUSH_LIVE_PARTIALS="$PARTIALS" "$APP/Contents/MacOS/Hush" --simulate "$WAV" "$SECS" --verbose > "$OUT/$LABEL.log" 2>&1 &
+HUSH_HOME="$H" HUSH_QA_ASR_LOG=1 HUSH_LIVE_PARTIALS="$PARTIALS" "$APP/Contents/MacOS/Hush" --simulate "$WAV" "$SECS" --verbose > "$OUT/$LABEL.log" 2>&1 &
 PID=$!
 printf 't\thush_cpu\thush_rss_kb\thush_time\twhisper_cpu\twhisper_rss_kb\twhisper_time\tollama_cpu\tollama_rss_kb\tollama_time\n' > "$OUT/$LABEL.ps.tsv"
 t=0

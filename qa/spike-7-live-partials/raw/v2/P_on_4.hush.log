@@ -1,0 +1,105 @@
+2026-12-21T06:18:05Z whisper-server pid 34961 port 18336
+2026-12-21T06:18:08Z asr lang=auto pass=partial bytes=32044 det=english temps=[0.0] text=Hello Danielle.
+2026-12-21T06:18:10Z asr lang=auto pass=partial bytes=96044 det=indonesian temps=[0.0] text=Halo Daniel, terima kasih sudah join meeting.
+2026-12-21T06:18:11Z asr lang=id pass=partial bytes=160044 det=indonesian temps=[0.0,0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita...
+2026-12-21T06:18:12Z asr lang=id pass=partial bytes=192044 det=indonesian temps=[0.0,0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana.
+2026-12-21T06:18:14Z asr lang=id pass=partial bytes=224044 det=indonesian temps=[0.0,0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign di
+2026-12-21T06:18:15Z asr lang=id pass=partial bytes=256044 det=indonesian temps=[0.0,0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk lalu.
+2026-12-21T06:18:16Z asr lang=auto pass=final bytes=281644 det=indonesian temps=[0.0,0.0,0.0] text=Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+2026-12-21T06:18:18Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Baru kalian di bulan Januari.
+2026-12-21T06:18:19Z asr lang=auto pass=final bytes=83244 det=indonesian temps=[0.0] text=baru kalian di bulan Januari.
+2026-12-21T06:18:20Z asr lang=auto pass=partial bytes=64044 det=english temps=[0.0,0.0] text=Thanks, Rina. Happy to be here.
+2026-12-21T06:18:22Z asr lang=auto pass=partial bytes=128044 det=english temps=[0.0,0.0,0.0] text=Thanks, Rinne. Happy to be here. We are quite excited about this.
+2026-12-21T06:18:24Z asr lang=en pass=partial bytes=192044 det=english temps=[0.0,0.0] text=Thanks Rina, happy to be here. We are quite excited about this launch, before we start
+2026-12-21T06:18:25Z asr lang=en pass=partial bytes=224044 det=english temps=[0.0,0.0,0.0] text=Thanks Rina, happy to be here. We are quite excited about this launch. Before we start, can you watch?
+2026-12-21T06:18:26Z asr lang=en pass=partial bytes=256044 det=english temps=[0.0,0.0,0.0] text=Thanks Rina, happy to be here. We are quite excited about this launch. Before we start, can you walk me through how your
+2026-12-21T06:18:27Z asr lang=auto pass=final bytes=166444 det=english temps=[0.0,0.0] text=Thanks Rina, happy to be here, we are quite excited about this launch.
+2026-12-21T06:18:29Z asr lang=auto pass=final bytes=182444 det=english temps=[0.0,0.0] text=Before we start, can you walk me through how your team usually plans a campaign like this?
+2026-12-21T06:18:33Z prompter first words 0.63 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:18:34Z prompter answer 1.55 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:18:36Z asr lang=auto pass=partial bytes=192044 det=indonesian temps=[0.0,0.0] text=Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun konten.
+2026-12-21T06:18:37Z asr lang=id pass=partial bytes=256044 det=indonesian temps=[0.0,0.0] text=Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar, terus kita bikin ke
+2026-12-21T06:18:38Z asr lang=auto pass=final bytes=216044 det=indonesian temps=[0.0,0.0] text=Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+2026-12-21T06:18:40Z asr lang=auto pass=partial bytes=136044 det=indonesian temps=[0.0] text=Terus kita bikin kalender konten untuk 4 minggu pertama.
+2026-12-21T06:18:42Z asr lang=id pass=partial bytes=200044 det=indonesian temps=[0.0,0.0] text=Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke
+2026-12-21T06:18:43Z asr lang=id pass=partial bytes=232044 det=indonesian temps=[0.0,0.0] text=Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi di
+2026-12-21T06:18:44Z asr lang=id pass=partial bytes=264044 det=indonesian temps=[0.0,0.0,0.0] text=Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbay ang.
+2026-12-21T06:18:45Z asr lang=auto pass=final bytes=286444 det=indonesian temps=[0.0,0.0,0.0] text=Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+2026-12-21T06:18:47Z asr lang=auto pass=partial bytes=64044 det=english temps=[0.0] text=That sounds sensible.
+2026-12-21T06:18:50Z asr lang=auto pass=partial bytes=128044 det=english temps=[0.0,0.0] text=That sounds sensible. Our main market is young professionals in
+2026-12-21T06:18:50Z live partial took 1512 ms: no more partials for them@38.00
+2026-12-21T06:18:54Z asr lang=auto pass=final bytes=182444 det=english temps=[0.0,0.0] text=That sounds sensible. Our main market is young professionals in Jakarta and Surabaya.
+2026-12-21T06:18:55Z asr lang=auto pass=final bytes=115244 det=english temps=[0.0] text=mostly between 25 and 35 years old.
+2026-12-21T06:18:56Z asr lang=auto pass=partial bytes=64044 det=malay temps=[0.0] text=Okey, itu cho-chop-chop.
+2026-12-21T06:18:56Z language guess ms not in id,en; redoing as en
+2026-12-21T06:18:57Z asr lang=en pass=partial bytes=64044 det=english temps=[0.0] text=Okay, it's a chop chop.
+2026-12-21T06:18:58Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0] text=Oke, itu cocok sekali dengan pengalaman kami.
+2026-12-21T06:19:00Z asr lang=id pass=partial bytes=192044 det=indonesian temps=[0.0,0.0] text=Oke, itu cocok sekali dengan pengalaman kami, untuk segmen itu, Instagram.
+2026-12-21T06:19:01Z asr lang=id pass=partial bytes=224044 det=indonesian temps=[0.0,0.0] text=Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu, Instagram Reels dan
+2026-12-21T06:19:02Z asr lang=id pass=partial bytes=256044 det=indonesian temps=[0.0,0.0] text=Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu, Instagram Reels dan TikTok biasanya.
+2026-12-21T06:19:03Z asr lang=auto pass=final bytes=172844 det=indonesian temps=[0.0,0.0] text=Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu,
+2026-12-21T06:19:05Z asr lang=auto pass=partial bytes=179244 det=indonesian temps=[0.0,0.0] text=Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa
+2026-12-21T06:19:07Z asr lang=id pass=partial bytes=243244 det=indonesian temps=[0.0,0.0] text=Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih
+2026-12-21T06:19:08Z asr lang=id pass=partial bytes=275244 det=indonesian temps=[0.0,0.0] text=Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+2026-12-21T06:19:09Z asr lang=auto pass=final bytes=286444 det=indonesian temps=[0.0,0.0] text=Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+2026-12-21T06:19:11Z asr lang=auto pass=partial bytes=65644 det=english temps=[0.0] text=What is your timeline for the future?
+2026-12-21T06:19:13Z asr lang=auto pass=partial bytes=129644 det=english temps=[0.0,0.0] text=What is your timeline for the first campaign? We would like to
+2026-12-21T06:19:14Z asr lang=en pass=partial bytes=193644 det=english temps=[0.0,0.0] text=What is your timeline for the first campaign? We would like to go live on the 5th of January of
+2026-12-21T06:19:16Z asr lang=auto pass=final bytes=222444 det=english temps=[0.0,0.0] text=What is your timeline for the first campaign? We would like to go live on 5 January if possible.
+2026-12-21T06:19:17Z prompter first words 0.87 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:19:18Z prompter answer 2.34 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:19:20Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0] text=5 Januari Masih Realistis. Minggu depan kita.
+2026-12-21T06:19:21Z asr lang=id pass=partial bytes=192044 det=indonesian temps=[0.0,0.0] text=5 Januari Masih Realistis. Minggu depan kita finalisasi strategi, langsung.
+2026-12-21T06:19:22Z asr lang=id pass=partial bytes=224044 det=indonesian temps=[0.0,0.0] text=5 Januari masih realistis. Minggu depan kita finalisasi strategi, lalu bulan Desember.
+2026-12-21T06:19:23Z asr lang=id pass=partial bytes=256044 det=indonesian temps=[0.0,0.0] text=5 Januari masih realistis. Minggu depan kita finalisasi strategi, lalu bulan Desember kita fokus
+2026-12-21T06:19:25Z asr lang=auto pass=final bytes=184044 det=indonesian temps=[0.0,0.0] text=5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+2026-12-21T06:19:27Z asr lang=auto pass=partial bytes=168044 det=indonesian temps=[0.0,0.0] text=Lalu bulan Desember kita fokus keproduksi konten. Jadi di akhir Desember,
+2026-12-21T06:19:28Z asr lang=id pass=partial bytes=232044 det=indonesian temps=[0.0,0.0,0.0] text=Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan bergerak .
+2026-12-21T06:19:29Z asr lang=id pass=partial bytes=264044 det=indonesian temps=[0.0,0.0] text=Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah dieprull.
+2026-12-21T06:19:30Z asr lang=auto pass=final bytes=280044 det=indonesian temps=[0.0,0.0,0.0] text=Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+2026-12-21T06:19:32Z asr lang=auto pass=partial bytes=64044 det=english temps=[0.0] text=Great, and how do you make
+2026-12-21T06:19:34Z asr lang=auto pass=partial bytes=128044 det=english temps=[0.0,0.0] text=Great, and how do you measure success? Our board will ask for your support.
+2026-12-21T06:19:36Z asr lang=auto pass=final bytes=182444 det=english temps=[0.0,0.0] text=Great, and how do you measure success? Our board will ask me about the numbers.
+2026-12-21T06:19:37Z prompter first words 0.59 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:19:37Z prompter answer 1.46 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:19:39Z asr lang=auto pass=partial bytes=96044 det=indonesian temps=[0.0] text=Kita pakai 3 metrik utama.
+2026-12-21T06:19:40Z asr lang=id pass=partial bytes=160044 det=indonesian temps=[0.0] text=Kita pakai 3 metrik utama, pertama rich dan impressions.
+2026-12-21T06:19:41Z asr lang=id pass=partial bytes=192044 det=indonesian temps=[0.0,0.0] text=Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement,
+2026-12-21T06:19:42Z asr lang=id pass=partial bytes=224044 det=indonesian temps=[0.0,0.0] text=Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate, dan yang lain.
+2026-12-21T06:19:43Z asr lang=id pass=partial bytes=256044 det=indonesian temps=[0.0,0.0] text=Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate, dan ketiga jumlah lalu.
+2026-12-21T06:19:45Z asr lang=auto pass=final bytes=212844 det=indonesian temps=[0.0,0.0] text=Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+2026-12-21T06:19:47Z asr lang=auto pass=partial bytes=139244 det=indonesian temps=[0.0,0.0] text=Dan ketiga jumlah leads yang masuk dari landing page setiap di
+2026-12-21T06:19:48Z asr lang=id pass=partial bytes=203244 det=indonesian temps=[0.0,0.0] text=Dan ketiga jumlah leads yang masuk dari landing page, seti ap bulan kita kirim report dalam bulan.
+2026-12-21T06:19:49Z asr lang=id pass=partial bytes=235244 det=indonesian temps=[0.0,0.0] text=Dan ketiga jumlah lives yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+2026-12-21T06:19:50Z asr lang=auto pass=final bytes=244844 det=indonesian temps=[0.0,0.0] text=Dan ketiga jumlah lives yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+2026-12-21T06:19:52Z asr lang=auto pass=partial bytes=64044 det=english temps=[0.0] text=I like that. Can we all?
+2026-12-21T06:19:54Z asr lang=auto pass=partial bytes=128044 det=english temps=[0.0] text=I like that. Can we also track the cost per lead, that
+2026-12-21T06:19:56Z asr lang=en pass=partial bytes=192044 det=english temps=[0.0,0.0] text=I like that. Can we also track the cost per led? That is the number my finance team cares
+2026-12-21T06:19:57Z asr lang=en pass=partial bytes=224044 det=english temps=[0.0,0.0] text=I like that. Can we also track the cost per led? That is the number my finance team cares about the most.
+2026-12-21T06:19:58Z asr lang=auto pass=final bytes=230444 det=english temps=[0.0,0.0] text=I like that. Can we also track the cost per led? That is the number my finance team cares about the most.
+2026-12-21T06:19:59Z prompter first words 0.87 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:20:00Z prompter answer 1.89 s via openai-compatible:qwen2.5:3b
+2026-12-21T06:20:01Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0] text=Bisa, cost per lit akan kita masukkan ke deskbuah.
+2026-12-21T06:20:03Z asr lang=id pass=partial bytes=192044 det=indonesian temps=[0.0,0.0,0.0] text=Bisa, cost per live akan kita masukkan ke dashboard minggu an. Kita juga bisa...
+2026-12-21T06:20:04Z asr lang=id pass=partial bytes=224044 det=indonesian temps=[0.0,0.0,0.0] text=Bisa, cost per live akan kita masukkan ke dashboard minggu an. Kita juga bisa kasih target.
+2026-12-21T06:20:05Z asr lang=id pass=partial bytes=256044 det=indonesian temps=[0.0,0.0,0.0] text=Bisa, cost per lit akan kita masukkan ke dashboard mingguan . Kita juga bisa kasih target awal,
+2026-12-21T06:20:06Z asr lang=auto pass=final bytes=249644 det=indonesian temps=[0.0,0.0,0.0] text=Bisa, cost per lit akan kita masukkan ke dashboard mingguan . Kita juga bisa kasih target awal.
+2026-12-21T06:20:08Z asr lang=auto pass=partial bytes=102444 det=indonesian temps=[0.0] text=Misalnya di bawah 50 ribu rupiah per litre.
+2026-12-21T06:20:09Z asr lang=auto pass=final bytes=118444 det=indonesian temps=[0.0] text=Misalnya di bawah 50 ribu rupiah per lit.
+2026-12-21T06:20:11Z asr lang=auto pass=partial bytes=64044 det=english temps=[0.0] text=50,000 rupee a pallet
+2026-12-21T06:20:12Z asr lang=auto pass=partial bytes=96044 det=english temps=[0.0] text=50,000 rupee a pallet sounds reasonable.
+2026-12-21T06:20:13Z asr lang=en pass=partial bytes=160044 det=english temps=[0.0,0.0] text=50,000 rupee a pallet sounds reasonable for a start. Let us agree on that.
+2026-12-21T06:20:14Z asr lang=en pass=partial bytes=192044 det=english temps=[0.0,0.0] text=50,000 rupee a pallet sounds reasonable for a start. Let us agree on that as the first time.
+2026-12-21T06:20:16Z asr lang=auto pass=final bytes=214444 det=english temps=[0.0,0.0] text=50,000 Rupiah per LED sounds reasonable for a start. Let us agree on that as the first target.
+2026-12-21T06:20:18Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=Setuju. Jadi tarji.
+2026-12-21T06:20:26Z asr lang=auto pass=partial bytes=128044 det=indonesian temps=[0.0] text=Setuju, jadi target cost per liter di bawah 5000.
+2026-12-21T06:20:26Z live partial took 7336 ms: no more partials for them@128.50
+2026-12-21T06:20:26Z live ASR caught up: joined 11.0 s of them audio
+2026-12-21T06:20:27Z asr lang=auto pass=final bytes=352044 det=indonesian temps=[0.0,0.0,0.0] text=Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama. Nanti kita evaluasi lagi di akhir Janu ari.
+2026-12-21T06:20:28Z asr lang=auto pass=partial bytes=64044 det=english temps=[0.0] text=Now let us talk about budget
+2026-12-21T06:20:30Z asr lang=auto pass=partial bytes=128044 det=english temps=[0.0] text=Now let us talk about budget. We have around 45 million
+2026-12-21T06:20:32Z asr lang=en pass=partial bytes=192044 det=english temps=[0.0,0.0] text=Now let us talk about budget. We have around 45 million rup iah per month for this campaign
+2026-12-21T06:20:33Z asr lang=en pass=partial bytes=224044 det=english temps=[0.0,0.0] text=Now let us talk about budget. We have around 45 million rup iah per month for this campaign, including the
+2026-12-21T06:20:34Z asr lang=en pass=partial bytes=256044 det=english temps=[0.0,0.0] text=Now let us talk about budget. We have around 45 million rup iah per month for this campaign, including the ad spend.
+2026-12-21T06:20:35Z asr lang=auto pass=final bytes=259244 det=english temps=[0.0,0.0] text=Now let us talk about budget. We have around 45 million rup iah per month for this campaign, including the ad spend.
+2026-12-21T06:20:36Z asr lang=auto pass=partial bytes=64044 det=indonesian temps=[0.0] text=45 juta.
