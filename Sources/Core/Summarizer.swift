@@ -178,10 +178,11 @@ public enum LiveHelp {
     points: decisions, numbers, questions aimed at them, and new tasks with owner and date. \(language) \
     Facts from the transcript only. Start each line with "- ". No intro.
     """ }
-    public static let askSystem = """
-    Answer a question about an ongoing meeting using only the transcript given. At most 3 short sentences, in the \
-    language of the question. If the transcript does not say, answer that it was not said.
-    """
+    /// `language` is the notes-language rule (`NotesLanguage.rule`): answers use the same one language as the catch-up.
+    public static func askSystem(language: String) -> String { """
+    Answer a question about an ongoing meeting using only the transcript given. At most 3 short sentences. \(language) \
+    If the transcript does not say, answer that it was not said.
+    """ }
 }
 
 /// Short answers for the prompter.
