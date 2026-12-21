@@ -1,0 +1,172 @@
+2026-12-21T04:01:26Z whisper-server pid 53918 port 18600
+LIVE_PARTIALS on model ggml-small-q5_1.bin
+PARTIAL_AT 1.43 (audio clock) chunk@0.00 end=1.00 keys=them@0.00: Hello Daniel
+PARTIAL_AT 2.09 (audio clock) chunk@0.00 end=2.00 keys=them@0.00: Halo Daniel, terima kasih.
+PARTIAL_AT 3.30 (audio clock) chunk@0.00 end=3.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting
+PARTIAL_AT 4.24 (audio clock) chunk@0.00 end=4.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini
+PARTIAL_AT 6.50 (audio clock) chunk@0.00 end=5.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita...
+PARTIAL_AT 7.22 (audio clock) chunk@0.00 end=7.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign
+PARTIAL_AT 10.64 (audio clock) chunk@0.00 end=8.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk langsung.
+LINE_AT 11.79 (audio clock) chunk@0.00 end=8.80 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+LINE_AT 13.35 (audio clock) chunk@8.80 end=11.40 keys=them@8.80: baru kalian di bulan Januari.
+PARTIAL_AT 14.28 (audio clock) chunk@11.40 end=13.40 keys=them@11.40: Thanks, Rinna, happy to be here.
+PARTIAL_AT 14.65 (audio clock) chunk@11.40 end=14.40 keys=them@11.40: Thanks, Rinna. Happy to be here. We are...
+PARTIAL_AT 16.03 (audio clock) chunk@11.40 end=15.40 keys=them@11.40: Thanks, Rinna, happy to be here. We are quite excited about ...
+PARTIAL_AT 17.04 (audio clock) chunk@11.40 end=16.40 keys=them@11.40: Thanks, Rinna, happy to be here. We are quite excited about this launch.
+PARTIAL_AT 17.73 (audio clock) chunk@11.40 end=17.40 keys=them@11.40: Thanks, Rina, happy to be here. We are quite excited about this launch before we start.
+PARTIAL_AT 19.10 (audio clock) chunk@11.40 end=18.40 keys=them@11.40: Thanks, Rina, happy to be here. We are quite excited about this launch. Before we start, can you walk?
+PARTIAL_AT 20.02 (audio clock) chunk@11.40 end=19.40 keys=them@11.40: Thanks, Rinne, happy to be here. We are quite excited about this launch. Before we start, can you walk me through how your
+LINE_AT 21.32 (audio clock) chunk@11.40 end=16.60 keys=them@11.40: Thanks Rina, happy to be here, we are quite excited about this launch.
+PARTIAL_AT 21.90 (audio clock) chunk@16.60 end=21.40 keys=them@16.60: Before we start, can you walk me through how your team usually plans a campaign like...
+LINE_AT 23.12 (audio clock) chunk@16.60 end=22.30 keys=them@16.60: Before we start, can you walk me through how your team usually plans a campaign like this?
+2026-12-21T04:01:51Z language guess hindi not in id,en; redoing as en
+PARTIAL_AT 26.89 (audio clock) chunk@22.30 end=25.30 keys=them@22.30: Tentu biasanya kita mulai dari resep
+PARTIAL_AT 26.89 (audio clock) chunk@22.30 end=26.30 keys=them@22.30: Tentu biasanya kita mulai dari reset audience dulu
+2026-12-21T04:01:54Z prompter first words 0.78 s via openai-compatible:qwen2.5:3b
+PARTIAL_AT 27.63 (audio clock) chunk@22.30 end=27.30 keys=them@22.30: Tentu biasanya kita mulai dari reset audience dulu Lalu kita
+PARTIAL_AT 28.64 (audio clock) chunk@22.30 end=28.30 keys=them@22.30: Biasanya kita mulai dari reset audience dulu, lalu kita sus un kanten
+2026-12-21T04:01:55Z prompter answer 2.04 s via openai-compatible:qwen2.5:3b
+ANSWER 2.04 s after question line | Q: Before we start, can you walk me through how your team usually plans a campaign like this? | A: I. We start with market research to understand our target audience. II. Then, we create a strategy based on findings. III. Lastly, we develop the campaign with visual and content plans.
+ANSWER_SHOWN_AT 28.74 (audio clock) | AI 2.04 s | Q: Before we start, can you walk me through how your team usually plans a campaign like this?
+PARTIAL_AT 29.49 (audio clock) chunk@22.30 end=29.30 keys=them@22.30: tentu biasanya kita mulai dari reset audience dulu lalu kita susun content pilar
+PARTIAL_AT 30.52 (audio clock) chunk@22.30 end=30.30 keys=them@22.30: Tentu biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar, terus kita bikin
+LINE_AT 32.10 (audio clock) chunk@22.30 end=29.05 keys=them@22.30: Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+PARTIAL_AT 32.72 (audio clock) chunk@29.05 end=32.30 keys=them@29.05: Terus kita bikin kalender konten untuk M4 mini
+PARTIAL_AT 33.40 (audio clock) chunk@29.05 end=33.30 keys=them@29.05: Terus kita bikin kalen der konten untuk 4 Minggu pertama
+PARTIAL_AT 34.44 (audio clock) chunk@29.05 end=34.30 keys=them@29.05: Terus kita bikin kalender konten untuk 4 minggue pertama, setelah itu
+PARTIAL_AT 35.50 (audio clock) chunk@29.05 end=35.30 keys=them@29.05: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke
+PARTIAL_AT 36.56 (audio clock) chunk@29.05 end=36.30 keys=them@29.05: Terus kita bikin kalender konten untuk 4 minggu pertama Setelah itu baru masuk ke tahap produksi di
+PARTIAL_AT 37.62 (audio clock) chunk@29.05 end=37.30 keys=them@29.05: Terus kita bikin kalender konten untuk empat minggu pertama , setelah itu baru masuk ke tahap produksi dan iklan berbay ang.
+LINE_AT 38.95 (audio clock) chunk@29.05 end=38.00 keys=them@29.05: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+PARTIAL_AT 40.40 (audio clock) chunk@38.00 end=40.00 keys=them@38.00: That sounds sensible
+PARTIAL_AT 41.14 (audio clock) chunk@38.00 end=41.00 keys=them@38.00: That sounds sensible, our main market is y-
+PARTIAL_AT 42.10 (audio clock) chunk@38.00 end=42.00 keys=them@38.00: That sounds sensible. Our main market is young professionals and
+PARTIAL_AT 43.13 (audio clock) chunk@38.00 end=43.00 keys=them@38.00: That sounds sensible. Our main market is young professionals in Jakarta and
+PARTIAL_AT 44.18 (audio clock) chunk@38.00 end=44.00 keys=them@38.00: That sounds sensible. Our main market is young professionals in Jakarta and Surabaya.
+PARTIAL_AT 45.60 (audio clock) chunk@38.00 end=45.00 keys=them@38.00: That sounds sensible. Our main market is young professionals in Jakarta and Surabaya, mostly between 20 years. Our main market is young professionals in Jakarta and Surabaya,
+PARTIAL_AT 46.27 (audio clock) chunk@38.00 end=46.00 keys=them@38.00: That sounds sensible. Our main market is young professionals in Jakarta and Surabaya, mostly between 25 and 35.
+LINE_AT 47.81 (audio clock) chunk@38.00 end=43.70 keys=them@38.00: That sounds sensible. Our main market is young professionals in Jakarta and Surabaya.
+LINE_AT 48.84 (audio clock) chunk@43.70 end=47.30 keys=them@43.70: mostly between 25 and 35 years old.
+2026-12-21T04:02:16Z language guess ms not in id,en; redoing as en
+PARTIAL_AT 49.98 (audio clock) chunk@47.30 end=49.30 keys=them@47.30: Okay, it's Chochop's.
+PARTIAL_AT 50.45 (audio clock) chunk@47.30 end=50.30 keys=them@47.30: Oke, itu cocok sekali dengan pengalap.
+PARTIAL_AT 51.44 (audio clock) chunk@47.30 end=51.30 keys=them@47.30: Oke, itu cocok sekalif dengan pengalaman kami
+PARTIAL_AT 52.47 (audio clock) chunk@47.30 end=52.30 keys=them@47.30: Oke, itu cocok sekalif dengan pengalaman kami untuk segmen itu
+PARTIAL_AT 53.50 (audio clock) chunk@47.30 end=53.30 keys=them@47.30: Oke, itu cocok sekalih dengan pengalaman kami, untuk segmen itu, Instagram
+PARTIAL_AT 54.50 (audio clock) chunk@47.30 end=54.30 keys=them@47.30: Oke, itu cocok sekali dengan pengalaman kami Untuk segmen itu Instagram Reals dan
+PARTIAL_AT 55.57 (audio clock) chunk@47.30 end=55.30 keys=them@47.30: Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu, Instagram Reels dan TikTok biasanya
+LINE_AT 57.21 (audio clock) chunk@47.30 end=52.70 keys=them@47.30: Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu,
+PARTIAL_AT 57.81 (audio clock) chunk@52.70 end=57.30 keys=them@52.70: Instagram Reels dan TikTok biasanya paling efektif Link
+PARTIAL_AT 58.41 (audio clock) chunk@52.70 end=58.30 keys=them@52.70: Instagram Reels dan TikTok biasanya paling efektif Linkin juga bisa
+PARTIAL_AT 59.46 (audio clock) chunk@52.70 end=59.30 keys=them@52.70: Instagram Reels dan TikTok biasanya paling efektif Linkin juga bisa kita pakai
+PARTIAL_AT 60.74 (audio clock) chunk@52.70 end=60.30 keys=them@52.70: Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih
+PARTIAL_AT 61.62 (audio clock) chunk@52.70 end=61.30 keys=them@52.70: Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+LINE_AT 62.78 (audio clock) chunk@52.70 end=61.65 keys=them@52.70: Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+PARTIAL_AT 65.53 (audio clock) chunk@61.65 end=63.70 keys=them@61.65: What is your timeline for the f-
+PARTIAL_AT 67.67 (audio clock) chunk@61.65 end=65.70 keys=them@61.65: What is your timeline for the first campaign? We would like to...
+PARTIAL_AT 67.69 (audio clock) chunk@61.65 end=66.70 keys=them@61.65: What is your timeline for the first campaign? We would like to go live on the fifth
+PARTIAL_AT 70.33 (audio clock) chunk@61.65 end=67.70 keys=them@61.65: What is your timeline for the first campaign? We would like to go live on the 5th of January if possible.
+LINE_AT 71.70 (audio clock) chunk@61.65 end=68.60 keys=them@61.65: What is your timeline for the first campaign? We would like to go live on the 5th of January if possible.
+PARTIAL_AT 77.19 (audio clock) chunk@68.60 end=72.60 keys=them@68.60: 5 Januari Masih Realistis Minggu Depan Kita Fn
+PARTIAL_AT 79.31 (audio clock) chunk@68.60 end=74.60 keys=them@68.60: 5 Januari Masih Realistis Minggu depan kita finalisasi strategi,
+PARTIAL_AT 80.38 (audio clock) chunk@68.60 end=75.60 keys=them@68.60: 5 Januari masih realistis. Minggu depan kita finalisasi strategi lalu bulan Desemple
+2026-12-21T04:02:47Z prompter first words 8.36 s via openai-compatible:qwen2.5:3b
+PARTIAL_AT 81.95 (audio clock) chunk@68.60 end=76.60 keys=them@68.60: 5 Januari masih realistis. Minggu depan kita finalisasi strategi, lalu bulan Desember kita fokus
+2026-12-21T04:02:49Z prompter answer 10.44 s via openai-compatible:qwen2.5:3b
+ANSWER 10.44 s after question line | Q: What is your timeline for the first campaign? | A: - We plan to kick off the first campaign on January 5th. - Our timeline includes audience research and content planning. - Then content creation and paid ads launch.
+ANSWER_SHOWN_AT 82.49 (audio clock) | AI 10.44 s | Q: What is your timeline for the first campaign?
+LINE_AT 82.55 (audio clock) chunk@68.60 end=74.35 keys=them@68.60: 5 Januari masih realistis. Minggu depan kita finalisasi strategi.
+PARTIAL_AT 83.38 (audio clock) chunk@74.35 end=82.60 keys=them@74.35: Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di April.
+LINE_AT 84.33 (audio clock) chunk@74.35 end=83.10 keys=them@74.35: Lalu bulan Desember kita fokus keproduksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+PARTIAL_AT 85.56 (audio clock) chunk@83.10 end=85.10 keys=them@83.10: Great, and how do you make it?
+PARTIAL_AT 86.24 (audio clock) chunk@83.10 end=86.10 keys=them@83.10: Great, and how do you measure success?
+PARTIAL_AT 87.23 (audio clock) chunk@83.10 end=87.10 keys=them@83.10: Great, and how do you measure success? Our board will ask.
+PARTIAL_AT 88.25 (audio clock) chunk@83.10 end=88.10 keys=them@83.10: Great, and how do you measure success, our board will ask me about the number.
+LINE_AT 89.63 (audio clock) chunk@83.10 end=88.80 keys=them@83.10: Great, and how do you measure success? Our board will ask me about the numbers.
+2026-12-21T04:02:57Z prompter first words 0.83 s via openai-compatible:qwen2.5:3b
+PARTIAL_AT 90.57 (audio clock) chunk@88.80 end=89.80 keys=them@88.80: kita pak
+PARTIAL_AT 91.06 (audio clock) chunk@88.80 end=90.80 keys=them@88.80: Kita pakai 3 metri
+2026-12-21T04:02:58Z prompter answer 2.20 s via openai-compatible:qwen2.5:3b
+ANSWER 2.20 s after question line | Q: Great, and how do you measure success? | A: - We track engagement rates on Instagram Reels and TikTok. - Conversion rate from social media to website. - Number of leads generated through our linkin pages. - Response rate to email campaigns sent out post-launch.
+ANSWER_SHOWN_AT 91.84 (audio clock) | AI 2.20 s | Q: Great, and how do you measure success?
+PARTIAL_AT 91.97 (audio clock) chunk@88.80 end=91.80 keys=them@88.80: Kita pakai 3 metrik utama.
+PARTIAL_AT 92.94 (audio clock) chunk@88.80 end=92.80 keys=them@88.80: Kita pakai 3 metrik utama, pertama rich dan imen
+PARTIAL_AT 93.90 (audio clock) chunk@88.80 end=93.80 keys=them@88.80: Kita pakai 3 metrik utama, pertama rich dan impressions
+PARTIAL_AT 94.94 (audio clock) chunk@88.80 end=94.80 keys=them@88.80: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement
+PARTIAL_AT 95.99 (audio clock) chunk@88.80 end=95.80 keys=them@88.80: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate dan
+PARTIAL_AT 97.27 (audio clock) chunk@88.80 end=96.80 keys=them@88.80: Kita pakai 3 metrik utama. Pertama rich dan impressions, kedua engagement rate, dan ketiga jumlah (Saya tahu)
+LINE_AT 98.59 (audio clock) chunk@88.80 end=95.45 keys=them@88.80: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+PARTIAL_AT 99.23 (audio clock) chunk@95.45 end=98.80 keys=them@95.45: Dan ketiga jumlah leads yang masuk dari landing page.
+PARTIAL_AT 99.90 (audio clock) chunk@95.45 end=99.80 keys=them@95.45: Dan ketiga jumlah list yang masuk dari landing page, setiap di
+PARTIAL_AT 100.98 (audio clock) chunk@95.45 end=100.80 keys=them@95.45: Dan ketiga jumlah list yang masuk dari landing page, setiap bulan kita kirim
+PARTIAL_AT 102.01 (audio clock) chunk@95.45 end=101.80 keys=them@95.45: Dan ketiga jumlah leaves yang masuk dari landing page Setiap bulan kita kirim report dalam
+PARTIAL_AT 103.06 (audio clock) chunk@95.45 end=102.80 keys=them@95.45: dan ketiga jumlah leaves yang masuk dari landing page setiap bulan kita kirim report dalam bentuk PDF
+LINE_AT 103.93 (audio clock) chunk@95.45 end=103.10 keys=them@95.45: Dan ketiga jumlah lives yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+PARTIAL_AT 104.45 (audio clock) chunk@103.10 end=104.10 keys=them@103.10: I like that
+PARTIAL_AT 105.25 (audio clock) chunk@103.10 end=105.10 keys=them@103.10: I like that, can we all?
+PARTIAL_AT 106.30 (audio clock) chunk@103.10 end=106.10 keys=them@103.10: I like that. Can we also track the cost?
+PARTIAL_AT 107.20 (audio clock) chunk@103.10 end=107.10 keys=them@103.10: I like that can we also track the cost to lead that
+PARTIAL_AT 108.29 (audio clock) chunk@103.10 end=108.10 keys=them@103.10: I like that. Can we also track the cost per lid? That is the number my 5.
+PARTIAL_AT 109.32 (audio clock) chunk@103.10 end=109.10 keys=them@103.10: I like that, can we also track the cost per lid, that is the number my finance team cares of
+PARTIAL_AT 110.31 (audio clock) chunk@103.10 end=110.10 keys=them@103.10: I like that. Can we also track the cost per lead, that is the number my finance team cares about the most.
+LINE_AT 111.20 (audio clock) chunk@103.10 end=110.30 keys=them@103.10: I like that. Can we also track the cost per led? That is the number my finance team cares about the most.
+2026-12-21T04:03:18Z prompter first words 0.77 s via openai-compatible:qwen2.5:3b
+PARTIAL_AT 112.02 (audio clock) chunk@110.30 end=111.30 keys=them@110.30: Bisa
+PARTIAL_AT 112.54 (audio clock) chunk@110.30 end=112.30 keys=them@110.30: Bisa cost per lit
+2026-12-21T04:03:19Z prompter answer 1.72 s via openai-compatible:qwen2.5:3b
+ANSWER 1.72 s after question line | Q: Can we also track the cost per led? | A: - Yes, cost per lead can be tracked.  - It's important for our finance team. - We can also include ROI in our report.
+ANSWER_SHOWN_AT 112.95 (audio clock) | AI 1.72 s | Q: Can we also track the cost per led?
+PARTIAL_AT 113.47 (audio clock) chunk@110.30 end=113.30 keys=them@110.30: Bisa, cost per lit akan kita mas.
+PARTIAL_AT 114.48 (audio clock) chunk@110.30 end=114.30 keys=them@110.30: bisa, cost per lit akan kita masukan ke desk boong.
+PARTIAL_AT 115.45 (audio clock) chunk@110.30 end=115.30 keys=them@110.30: Bisa, cost per live akan kita masukan ke dashboard Mingguan
+PARTIAL_AT 116.48 (audio clock) chunk@110.30 end=116.30 keys=them@110.30: Bisa, cost per live akan kita masukan ke dashboard Mingguan , kita juga bisa
+PARTIAL_AT 117.48 (audio clock) chunk@110.30 end=117.30 keys=them@110.30: Bisa, cost per lit akan kita masukan ke dashboard Mingguan Kita juga bisa kasih target
+PARTIAL_AT 118.54 (audio clock) chunk@110.30 end=118.30 keys=them@110.30: Bisa, cost per lit akan kita masukkan ke dashboard Mingguan . Kita juga bisa kasih target awal,
+LINE_AT 120.18 (audio clock) chunk@110.30 end=118.10 keys=them@110.30: Bisa, cost per lit akan kita masukkan ke dashboard mingguan . Kita juga bisa kasih target awal.
+PARTIAL_AT 120.71 (audio clock) chunk@118.10 end=120.30 keys=them@118.10: Misalnya di bawah 50 ribu
+PARTIAL_AT 121.58 (audio clock) chunk@118.10 end=121.30 keys=them@118.10: Misalnya di bawah 50 ribu rupiah per lit.
+LINE_AT 122.52 (audio clock) chunk@118.10 end=121.80 keys=them@118.10: Misalnya di bawah 50 ribu rupiah per lit.
+PARTIAL_AT 123.13 (audio clock) chunk@121.80 end=122.80 keys=them@121.80: 55
+PARTIAL_AT 125.15 (audio clock) chunk@121.80 end=124.80 keys=them@121.80: 50,000 Rupia Paled Sounds Reasonable
+PARTIAL_AT 126.23 (audio clock) chunk@121.80 end=125.80 keys=them@121.80: 50,000 rupee a pallet sounds reasonable for a start
+PARTIAL_AT 127.38 (audio clock) chunk@121.80 end=126.80 keys=them@121.80: 50,000 rupee a pallet sounds reasonable for a start. Let us agree on the
+PARTIAL_AT 128.45 (audio clock) chunk@121.80 end=127.80 keys=them@121.80: 50,000 rupee a pallet sounds reasonable for a start. Let us agree on that as the first time.
+LINE_AT 129.45 (audio clock) chunk@121.80 end=128.50 keys=them@121.80: 50,000 Rupiah per LED sounds reasonable for a start. Let us agree on that as the first target.
+PARTIAL_AT 131.56 (audio clock) chunk@128.50 end=130.50 keys=them@128.50: Setuju, jadi target.
+PARTIAL_AT 133.32 (audio clock) chunk@128.50 end=132.50 keys=them@128.50: Setuapnya target cost per lead di bawah 5.
+PARTIAL_AT 133.85 (audio clock) chunk@128.50 end=133.50 keys=them@128.50: Setu tu, jadi target cost per lit di bawah 50 ribu rup
+PARTIAL_AT 135.39 (audio clock) chunk@128.50 end=134.50 keys=them@128.50: Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan.
+PARTIAL_AT 136.48 (audio clock) chunk@128.50 end=135.50 keys=them@128.50: Setuju, jadi target cost per league di bawah 50.000 rupiah untuk bulan pertama.
+PARTIAL_AT 137.32 (audio clock) chunk@128.50 end=136.50 keys=them@128.50: Setuju, jadi target cost per league di bawah 50.000 rupiah untuk bulan pertama. Nanti kita efek.
+LINE_AT 139.24 (audio clock) chunk@128.50 end=135.40 keys=them@128.50: Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+LINE_AT 141.45 (audio clock) chunk@135.40 end=139.20 keys=them@135.40: Nanti kita evaluasi lagi di akhir Januari.
+PARTIAL_AT 143.81 (audio clock) chunk@139.20 end=141.20 keys=them@139.20: Now let us talk about budget
+PARTIAL_AT 146.64 (audio clock) chunk@139.20 end=144.20 keys=them@139.20: Now let us talk about budget. We have around 45 million ru pee per month.
+PARTIAL_AT 146.65 (audio clock) chunk@139.20 end=146.20 keys=them@139.20: Now let us talk about budget. We have around 45 million ru pee per month for this campaign,
+PARTIAL_AT 147.68 (audio clock) chunk@139.20 end=147.20 keys=them@139.20: Now let us talk about budget. We have around 45 million ru pee per month for this campaign, including the ad spend.
+LINE_AT 148.73 (audio clock) chunk@139.20 end=147.30 keys=them@139.20: Now let us talk about budget, we have around 45 million ru pee per month for this campaign, including the ad spend.
+PARTIAL_AT 149.82 (audio clock) chunk@147.30 end=149.30 keys=them@147.30: 45 Juta
+LIVE 0.0 them: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+LIVE 8.8 them: baru kalian di bulan Januari.
+LIVE 11.4 them: Thanks Rina, happy to be here, we are quite excited about this launch.
+LIVE 16.6 them: Before we start, can you walk me through how your team usually plans a campaign like this?
+LIVE 22.3 them: Tentu, biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+LIVE 29.1 them: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+LIVE 38.0 them: That sounds sensible. Our main market is young professionals in Jakarta and Surabaya.
+LIVE 43.7 them: mostly between 25 and 35 years old.
+LIVE 47.3 them: Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu,
+LIVE 52.7 them: Instagram Reels dan TikTok biasanya paling efektif. Linkin juga bisa kita pakai untuk konten yang lebih profesional.
+LIVE 61.7 them: What is your timeline for the first campaign? We would like to go live on the 5th of January if possible.
+LIVE 68.6 them: 5 Januari masih realistis. Minggu depan kita finalisasi strategi.
+LIVE 74.4 them: Lalu bulan Desember kita fokus keproduksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+LIVE 83.1 them: Great, and how do you measure success? Our board will ask me about the numbers.
+LIVE 88.8 them: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+LIVE 95.5 them: Dan ketiga jumlah lives yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+LIVE 103.1 them: I like that. Can we also track the cost per led? That is the number my finance team cares about the most.
+LIVE 110.3 them: Bisa, cost per lit akan kita masukkan ke dashboard mingguan . Kita juga bisa kasih target awal.
+LIVE 118.1 them: Misalnya di bawah 50 ribu rupiah per lit.
+LIVE 121.8 them: 50,000 Rupiah per LED sounds reasonable for a start. Let us agree on that as the first target.
+LIVE 128.5 them: Setuju, jadi target cost per lit di bawah 50 ribu rupiah untuk bulan pertama.
+LIVE 135.4 them: Nanti kita evaluasi lagi di akhir Januari.
+LIVE 139.2 them: Now let us talk about budget, we have around 45 million ru pee per month for this campaign, including the ad spend.
+LIVE_STATS partials sent=108 skipped=34 partialMs.median=367 partialMs.max=2729 finals=23 finalMs.median=980 finalMs.max=3186

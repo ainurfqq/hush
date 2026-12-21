@@ -1,0 +1,10 @@
+2026-12-21T03:11:51Z whisper-server pid 5465 port 18550
+2026-12-21T03:12:16Z language guess hindi not in id,en; redoing as en
+2026-12-21T03:12:17Z prompter first words 0.69 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:12:19Z prompter answer 3.10 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:13:08Z prompter first words 5.70 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:13:09Z prompter answer 6.45 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:13:33Z prompter first words 5.60 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:13:35Z prompter answer 8.32 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:13:47Z prompter first words 2.27 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:13:49Z prompter answer 4.70 s via openai-compatible:qwen2.5:3b

@@ -1,0 +1,9 @@
+2026-12-21T03:19:38Z whisper-server pid 14975 port 18746
+2026-12-21T03:20:02Z prompter first words 0.49 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:20:04Z prompter answer 1.62 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:20:49Z prompter first words 0.96 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:20:51Z prompter answer 2.63 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:21:09Z prompter first words 0.55 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:21:10Z prompter answer 1.84 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:21:30Z prompter first words 0.53 s via openai-compatible:qwen2.5:3b
+2026-12-21T03:21:31Z prompter answer 1.68 s via openai-compatible:qwen2.5:3b

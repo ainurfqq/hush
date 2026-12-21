@@ -1,0 +1,7 @@
+2026-12-21T02:23:25Z whisper-server pid 62391 port 18225
+2026-12-21T02:23:49Z language guess hindi not in id,en; redoing as en
+2026-12-21T02:24:15Z language guess ms not in id,en; redoing as en
+2026-12-21T02:25:35Z language guess tagalog not in id,en; redoing as en
+2026-12-21T02:26:32Z language guess spanish not in id,en; redoing as en
+2026-12-21T02:27:00Z language guess spanish not in id,en; redoing as en
+2026-12-21T02:29:02Z live ASR caught up: joined 10.2 s of them audio

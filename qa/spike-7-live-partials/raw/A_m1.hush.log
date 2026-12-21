@@ -1,0 +1,5 @@
+2026-12-21T02:00:45Z whisper-server pid 41531 port 18145
+2026-12-21T02:01:33Z live ASR caught up: joined 9.6 s of them audio
+2026-12-21T02:01:36Z language guess ms not in id,en; redoing as en
+2026-12-21T02:03:07Z live ASR caught up: joined 11.0 s of them audio
+2026-12-21T02:05:41Z language guess ms not in id,en; redoing as en

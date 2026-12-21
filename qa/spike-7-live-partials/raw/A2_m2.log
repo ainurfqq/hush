@@ -1,0 +1,388 @@
+2026-12-21T03:46:36Z whisper-server pid 36606 port 18885
+LIVE_PARTIALS on model ggml-small-q5_1.bin
+PARTIAL_AT 1.39 (audio clock) chunk@0.00 end=1.00 keys=them@0.00: Hello Daniel
+PARTIAL_AT 2.13 (audio clock) chunk@0.00 end=2.00 keys=them@0.00: Halo Daniel, terima kasih.
+PARTIAL_AT 3.14 (audio clock) chunk@0.00 end=3.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting
+PARTIAL_AT 4.13 (audio clock) chunk@0.00 end=4.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini
+PARTIAL_AT 5.19 (audio clock) chunk@0.00 end=5.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita...
+PARTIAL_AT 6.22 (audio clock) chunk@0.00 end=6.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencpun.
+PARTIAL_AT 7.20 (audio clock) chunk@0.00 end=7.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign
+PARTIAL_AT 8.31 (audio clock) chunk@0.00 end=8.00 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk langsung.
+LINE_AT 9.99 (audio clock) chunk@0.00 end=8.80 keys=them@0.00: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+PARTIAL_AT 11.23 (audio clock) chunk@8.80 end=10.80 keys=them@8.80: Baru kalian di bulan januari
+LINE_AT 12.16 (audio clock) chunk@8.80 end=11.40 keys=them@8.80: baru kalian di bulan Januari.
+PARTIAL_AT 12.82 (audio clock) chunk@11.40 end=12.40 keys=them@11.40: Thanks, really.
+PARTIAL_AT 13.57 (audio clock) chunk@11.40 end=13.40 keys=them@11.40: Thanks Rina, happy
+PARTIAL_AT 14.61 (audio clock) chunk@11.40 end=14.40 keys=them@11.40: Thanks Rina, happy to be here
+PARTIAL_AT 15.58 (audio clock) chunk@11.40 end=15.40 keys=them@11.40: Thanks, Rina, happy to be here, we are quite excited.
+PARTIAL_AT 16.60 (audio clock) chunk@11.40 end=16.40 keys=them@11.40: Thanks, Rina, happy to be here. We are quite excited about this.
+PARTIAL_AT 17.61 (audio clock) chunk@11.40 end=17.40 keys=them@11.40: Thanks Rina, happy to be here. We are quite excited about this launch.
+PARTIAL_AT 18.66 (audio clock) chunk@11.40 end=18.40 keys=them@11.40: Thanks Rina, happy to be here. We are quite excited about this launch before we start
+PARTIAL_AT 19.73 (audio clock) chunk@11.40 end=19.40 keys=them@11.40: Thanks Rina, happy to be here. We are quite excited about this launch. Before we start, can you walk?
+LINE_AT 21.28 (audio clock) chunk@11.40 end=18.60 keys=them@11.40: Thanks Rina, happy to be here. We are quite excited about this launch, before we start.
+PARTIAL_AT 21.98 (audio clock) chunk@18.60 end=21.40 keys=them@18.60: Bisa kalian bina saya, bagaimana kalian yang biasa kalian maen?
+PARTIAL_AT 22.86 (audio clock) chunk@18.60 end=22.40 keys=them@18.60: Boleh Anda berbicara dengan saya mengapa tim Anda biasanya membuat kemampuan?
+PARTIAL_AT 28.54 (audio clock) chunk@18.60 end=23.40 keys=them@18.60: visitor , di Higher dan di
+LINE_AT 29.56 (audio clock) chunk@18.60 end=23.50 keys=them@18.60: Boleh Anda memberikan saya mengapa tim Anda biasanya mem buat camping seperti ini?
+PARTIAL_AT 31.14 (audio clock) chunk@23.50 end=30.50 keys=them@23.50: Tentu biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar, terbuka
+PARTIAL_AT 31.79 (audio clock) chunk@23.50 end=31.50 keys=them@23.50: Tentu biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar, terus kita bikin
+LINE_AT 33.39 (audio clock) chunk@23.50 end=30.30 keys=them@23.50: Tentu biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+PARTIAL_AT 33.94 (audio clock) chunk@30.30 end=33.50 keys=them@30.30: Terus kita bikin kalender konten untuk M4M1
+PARTIAL_AT 34.67 (audio clock) chunk@30.30 end=34.50 keys=them@30.30: Terus kita bikin kalener konten untuk 4 Minggu pertama
+PARTIAL_AT 35.75 (audio clock) chunk@30.30 end=35.50 keys=them@30.30: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu
+PARTIAL_AT 36.75 (audio clock) chunk@30.30 end=36.50 keys=them@30.30: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke
+PARTIAL_AT 37.76 (audio clock) chunk@30.30 end=37.50 keys=them@30.30: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi
+PARTIAL_AT 38.84 (audio clock) chunk@30.30 end=38.50 keys=them@30.30: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbaya.
+LINE_AT 40.20 (audio clock) chunk@30.30 end=39.15 keys=them@30.30: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+PARTIAL_AT 41.62 (audio clock) chunk@39.15 end=41.20 keys=them@39.15: That sounds sensibly.
+PARTIAL_AT 42.40 (audio clock) chunk@39.15 end=42.20 keys=them@39.15: That sounds sensibly, our mind market
+PARTIAL_AT 48.94 (audio clock) chunk@39.15 end=43.20 keys=them@39.15: That sounds sensibly. Our mind market is young profile.
+LINE_AT 49.81 (audio clock) chunk@39.15 end=45.90 keys=them@39.15: That sounds sensibly. Our main market is young professionals in Jakarta and Surabaya.
+PARTIAL_AT 50.67 (audio clock) chunk@45.90 end=50.20 keys=them@45.90: Mostly between 25 and 35 years old.
+LINE_AT 51.48 (audio clock) chunk@45.90 end=50.30 keys=them@45.90: Mostly between 25 and 35 years old.
+2026-12-21T03:47:29Z language guess ms not in id,en; redoing as en
+PARTIAL_AT 52.98 (audio clock) chunk@50.30 end=52.30 keys=them@50.30: Okay, it's Chochop's.
+PARTIAL_AT 53.49 (audio clock) chunk@50.30 end=53.30 keys=them@50.30: Oke, itu cocok sekali dengan pengalap.
+PARTIAL_AT 54.48 (audio clock) chunk@50.30 end=54.30 keys=them@50.30: Oke, itu cocok sekalif dengan pengalaman kami
+PARTIAL_AT 55.50 (audio clock) chunk@50.30 end=55.30 keys=them@50.30: Oke, itu cocok sekalif dengan pengalaman kami untuk segmen ini
+PARTIAL_AT 56.54 (audio clock) chunk@50.30 end=56.30 keys=them@50.30: Oke, itu cocok sekalih dengan pengalaman kami untuk segmen itu, Instagram
+PARTIAL_AT 57.55 (audio clock) chunk@50.30 end=57.30 keys=them@50.30: Oke, itu cocok sekali dengan pengalaman kami untuk segmen itu Instagram Reals dan
+PARTIAL_AT 58.61 (audio clock) chunk@50.30 end=58.30 keys=them@50.30: Oke, itu cocok sekali dengan pengalaman kami. Untuk segmen itu, Instagram Reels dan TikTok biasanya.
+LINE_AT 60.10 (audio clock) chunk@50.30 end=55.75 keys=them@50.30: Oke, itu cocok sekali dengan pengalaman kami, untuk segmen itu.
+LINE_AT 61.11 (audio clock) chunk@55.75 end=59.80 keys=them@55.75: Instagram Reels dan TikTok biasanya paling efektif.
+PARTIAL_AT 62.20 (audio clock) chunk@59.80 end=61.80 keys=them@59.80: Link in juga bisa kita pari
+PARTIAL_AT 63.02 (audio clock) chunk@59.80 end=62.80 keys=them@59.80: Link in juga bisa kita pakai untuk kontek
+PARTIAL_AT 63.95 (audio clock) chunk@59.80 end=63.80 keys=them@59.80: Link juga bisa kita pakai untuk konten yang lebih pro
+PARTIAL_AT 64.95 (audio clock) chunk@59.80 end=64.80 keys=them@59.80: Link juga bisa kita pakai untuk konten yang lebih profesional
+LINE_AT 65.81 (audio clock) chunk@59.80 end=65.00 keys=them@59.80: Link in juga bisa kita pakai untuk konten yang lebih profesional.
+PARTIAL_AT 66.32 (audio clock) chunk@65.00 end=66.00 keys=them@65.00: What is?
+2026-12-21T03:47:44Z language guess tagalog not in id,en; redoing as id
+PARTIAL_AT 67.43 (audio clock) chunk@65.00 end=67.00 keys=them@65.00: What is your teamalinepho?
+2026-12-21T03:47:45Z language guess tagalog not in id,en; redoing as id
+PARTIAL_AT 68.44 (audio clock) chunk@65.00 end=68.00 keys=them@65.00: Apa yang teman-teman, untuk camp pertama?
+PARTIAL_AT 70.79 (audio clock) chunk@65.00 end=69.00 keys=them@65.00: What is your team for the first campaign? We will...
+PARTIAL_AT 72.61 (audio clock) chunk@65.00 end=71.00 keys=them@65.00: Apa yang kalian ini untuk kemensen, kita akan menangpainan untuk kemensen.
+PARTIAL_AT 73.52 (audio clock) chunk@65.00 end=73.00 keys=them@65.00: Apa yang kalian untuk kemampuan pertama? Kita akan suka hid up di 5 Januari jika mungkin.
+LINE_AT 74.78 (audio clock) chunk@65.00 end=73.10 keys=them@65.00: Apaan kamu, Timeline, untuk kecempain pertama? Kita akan mulai menghidupkan kehidupan pada 5 Januari jika mungkin.
+PARTIAL_AT 75.46 (audio clock) chunk@73.10 end=75.10 keys=them@73.10: 5 Januari Masih Raya
+PARTIAL_AT 76.24 (audio clock) chunk@73.10 end=76.10 keys=them@73.10: 5 Januari Masih Realistis
+PARTIAL_AT 77.20 (audio clock) chunk@73.10 end=77.10 keys=them@73.10: 5 Januari masih realistis Minggu depan kita
+PARTIAL_AT 78.27 (audio clock) chunk@73.10 end=78.10 keys=them@73.10: 5 Januari Masih Realistis Minggu depan kita finalis asist
+PARTIAL_AT 79.30 (audio clock) chunk@73.10 end=79.10 keys=them@73.10: 5 Januari masih Realistis Minggu depan kita finalisasi strategis
+PARTIAL_AT 80.38 (audio clock) chunk@73.10 end=80.10 keys=them@73.10: 5 januari masih realistis Minggu depan kita finalisasi strategi Lalu bulan December
+PARTIAL_AT 81.43 (audio clock) chunk@73.10 end=81.10 keys=them@73.10: 5 Januari masih realistis. Minggu depan kita finalisasi strategi, lalu bulan Desember kita fokus
+LINE_AT 83.04 (audio clock) chunk@73.10 end=78.90 keys=them@73.10: 5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+PARTIAL_AT 84.66 (audio clock) chunk@78.90 end=84.10 keys=them@78.90: Lalu bulan December kita fokus ke produksi konten Jadi di akhir December
+PARTIAL_AT 85.36 (audio clock) chunk@78.90 end=85.10 keys=them@78.90: Lalu bulan Desember kita fokus ke produksi konten Jadi di akhir Desember semua materi
+PARTIAL_AT 86.42 (audio clock) chunk@78.90 end=86.10 keys=them@78.90: Lalu bulan Desember kita fokus ke produksi konten Jadi di akhir Desember semua materi sudah siap dan
+PARTIAL_AT 87.47 (audio clock) chunk@78.90 end=87.10 keys=them@78.90: Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di April.
+LINE_AT 88.67 (audio clock) chunk@78.90 end=87.70 keys=them@78.90: Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+PARTIAL_AT 90.10 (audio clock) chunk@87.70 end=89.70 keys=them@87.70: Great, and how do you?
+PARTIAL_AT 90.88 (audio clock) chunk@87.70 end=90.70 keys=them@87.70: Great, and how do you measure success?
+PARTIAL_AT 96.04 (audio clock) chunk@87.70 end=91.70 keys=them@87.70: Breathe. And how do you measure success? Our board with the
+LINE_AT 96.88 (audio clock) chunk@87.70 end=93.90 keys=them@87.70: Great, and how do you measure success? Our board will ask me about the numbers.
+PARTIAL_AT 98.36 (audio clock) chunk@93.90 end=97.90 keys=them@93.90: Kita pakai 3 metrik utama Pertama rich dan imitam
+PARTIAL_AT 99.06 (audio clock) chunk@93.90 end=98.90 keys=them@93.90: Kita pakai 3 metrik utama, pertama rich dan impressions
+PARTIAL_AT 100.11 (audio clock) chunk@93.90 end=99.90 keys=them@93.90: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement
+PARTIAL_AT 101.11 (audio clock) chunk@93.90 end=100.90 keys=them@93.90: Kita pakai 3 metrik utama. Pertama rich dan impressions, kedua engagement rate dan...
+PARTIAL_AT 102.15 (audio clock) chunk@93.90 end=101.90 keys=them@93.90: Kita pakai 3 metrik utama. Pertama rich dan impressions, kedua engagement rate dan ketiga jumlah lembong.
+LINE_AT 103.66 (audio clock) chunk@93.90 end=100.55 keys=them@93.90: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+PARTIAL_AT 104.33 (audio clock) chunk@100.55 end=103.90 keys=them@100.55: Dan ketiga jumlah leads yang masuk dari landing page.
+PARTIAL_AT 105.05 (audio clock) chunk@100.55 end=104.90 keys=them@100.55: Dan ketika jumlah list yang masuk dari landing page, setiap
+PARTIAL_AT 106.08 (audio clock) chunk@100.55 end=105.90 keys=them@100.55: Dan ketiga jumlah list yang masuk dari landing page, setiap bulan kita kirim
+PARTIAL_AT 107.17 (audio clock) chunk@100.55 end=106.90 keys=them@100.55: Dan ketiga jumlah leaves yang masuk dari landing page Setiap bulan kita kirim report dalam
+PARTIAL_AT 108.19 (audio clock) chunk@100.55 end=107.90 keys=them@100.55: dan ketiga jumlah list yang masuk dari landing page setiap bulan kita kirim report dalam bentuk PDF
+LINE_AT 109.06 (audio clock) chunk@100.55 end=108.20 keys=them@100.55: dan ketiga jumlah leads yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+PARTIAL_AT 109.52 (audio clock) chunk@108.20 end=109.20 keys=them@108.20: I like
+PARTIAL_AT 110.33 (audio clock) chunk@108.20 end=110.20 keys=them@108.20: I like that, can we?
+PARTIAL_AT 111.38 (audio clock) chunk@108.20 end=111.20 keys=them@108.20: I like that. Can we also track the c-
+PARTIAL_AT 112.29 (audio clock) chunk@108.20 end=112.20 keys=them@108.20: I like that can we also track the quest for lead
+PARTIAL_AT 113.41 (audio clock) chunk@108.20 end=113.20 keys=them@108.20: I like that. Can we also track the quest for lead. That is the not.
+PARTIAL_AT 114.44 (audio clock) chunk@108.20 end=114.20 keys=them@108.20: I like that. Can we also track the quest for lead. That is the number my finance.
+PARTIAL_AT 115.49 (audio clock) chunk@108.20 end=115.20 keys=them@108.20: I like that. Can we also track the quest per lead. That is the number my finance team chares.
+PARTIAL_AT 116.53 (audio clock) chunk@108.20 end=116.20 keys=them@108.20: I like that. Can we also track the quest per lead? That is the number my finance team charest about the most.
+LINE_AT 117.48 (audio clock) chunk@108.20 end=116.50 keys=them@108.20: I like that. Can we also track the quest per lead? That is the number my finance team charests about the most
+PARTIAL_AT 118.87 (audio clock) chunk@116.50 end=118.50 keys=them@116.50: Bisa cost per liter
+PARTIAL_AT 119.71 (audio clock) chunk@116.50 end=119.50 keys=them@116.50: Bisa, cost per lit akan kita mas.
+PARTIAL_AT 120.66 (audio clock) chunk@116.50 end=120.50 keys=them@116.50: Bisa cost per live akan kita masukan ke desk Buang
+PARTIAL_AT 121.65 (audio clock) chunk@116.50 end=121.50 keys=them@116.50: Bisa cost per live akan kita masukan ke dashboard Mingguan
+PARTIAL_AT 122.68 (audio clock) chunk@116.50 end=122.50 keys=them@116.50: Bisa, cost per live akan kita masukan ke dashboard Mingguan , kita juga bisa
+PARTIAL_AT 123.70 (audio clock) chunk@116.50 end=123.50 keys=them@116.50: Bisa, cost per leaf akan kita masukan ke dashboard mingguan Kita juga bisa kasih target
+PARTIAL_AT 124.72 (audio clock) chunk@116.50 end=124.50 keys=them@116.50: Bisa, cost per live akan kita masukan ke dashboard Mingguan . Kita juga bisa kasih target awal, Mingguan.
+LINE_AT 126.34 (audio clock) chunk@116.50 end=124.35 keys=them@116.50: Bisa, cost per live akan kita masukkan ke dashboard minggu an. Kita juga bisa kasih target awal.
+PARTIAL_AT 126.88 (audio clock) chunk@124.35 end=126.50 keys=them@124.35: Misalnya di bawah 50 ribu
+PARTIAL_AT 127.70 (audio clock) chunk@124.35 end=127.50 keys=them@124.35: Misalnya di bawah 50 ribu rupiah per lit
+LINE_AT 128.70 (audio clock) chunk@124.35 end=128.00 keys=them@124.35: Misalnya di bawah 50 ribu rupiah per lit.
+PARTIAL_AT 129.34 (audio clock) chunk@128.00 end=129.00 keys=them@128.00: 55th is..
+2026-12-21T03:48:47Z language guess german not in id,en; redoing as id
+PARTIAL_AT 130.18 (audio clock) chunk@128.00 end=130.00 keys=them@128.00: 50,000 Rupiah
+2026-12-21T03:48:48Z language guess afrikaans not in id,en; redoing as id
+PARTIAL_AT 131.27 (audio clock) chunk@128.00 end=131.00 keys=them@128.00: 50.000 Rupiah per lit sounds
+PARTIAL_AT 132.20 (audio clock) chunk@128.00 end=132.00 keys=them@128.00: 50.000 rupe per lead sound reasonable for...
+PARTIAL_AT 133.24 (audio clock) chunk@128.00 end=133.00 keys=them@128.00: 50k per lead sounds reasonable for a start.
+PARTIAL_AT 134.19 (audio clock) chunk@128.00 end=134.00 keys=them@128.00: 50.000 rupe per lead sounds reasonable for a star let us agree
+PARTIAL_AT 135.26 (audio clock) chunk@128.00 end=135.00 keys=them@128.00: 50.000 rupiah per lead sounds reasonable for a start let us agree on that as the
+PARTIAL_AT 136.25 (audio clock) chunk@128.00 end=136.00 keys=them@128.00: 50.000 rupiah per lead sounds reasonable for us start Let us agree on that as the first target
+LINE_AT 137.10 (audio clock) chunk@128.00 end=136.30 keys=them@128.00: 50,000 Rupiah per lit sounds reasonable for a start. Let us agree on that as the first target.
+2026-12-21T03:48:54Z language guess tagalog not in id,en; redoing as id
+PARTIAL_AT 137.73 (audio clock) chunk@136.30 end=137.30 keys=them@136.30: Satu Jok
+PARTIAL_AT 140.43 (audio clock) chunk@136.30 end=138.30 keys=them@136.30: Setuju Jadi Targo
+PARTIAL_AT 141.62 (audio clock) chunk@136.30 end=141.30 keys=them@136.30: Setu tu, jadi target cost per lead di bawah 50 ribu rup
+PARTIAL_AT 142.54 (audio clock) chunk@136.30 end=142.30 keys=them@136.30: Setuju, jadi target cost per lead di bawah 50 ribu rupiah untuk bulan.
+PARTIAL_AT 143.46 (audio clock) chunk@136.30 end=143.30 keys=them@136.30: Setuju, jadi target cost per leak di bawah 50.000 rupiah untuk bulan pertama.
+PARTIAL_AT 144.61 (audio clock) chunk@136.30 end=144.30 keys=them@136.30: Setuju, jadi target cost per league di bawah 50.000 rupiah untuk bulan pertama. Nanti kita efek.
+LINE_AT 146.10 (audio clock) chunk@136.30 end=143.20 keys=them@136.30: Setuju, jadi target cost per lit di bawah 50.000 rupiah untuk bulan pertama.
+PARTIAL_AT 146.70 (audio clock) chunk@143.20 end=146.30 keys=them@143.20: Nanti kita evaluasi lagi di akhir Januari
+LINE_AT 147.73 (audio clock) chunk@143.20 end=147.00 keys=them@143.20: Nanti kita evaluasi lagi di akhir Januari.
+PARTIAL_AT 148.37 (audio clock) chunk@147.00 end=148.00 keys=them@147.00: Now let's
+PARTIAL_AT 149.15 (audio clock) chunk@147.00 end=149.00 keys=them@147.00: Now let us talk about
+PARTIAL_AT 150.21 (audio clock) chunk@147.00 end=150.00 keys=them@147.00: Now let us talk about budget we have
+PARTIAL_AT 151.17 (audio clock) chunk@147.00 end=151.00 keys=them@147.00: Now let us talk about budget. We have around 40 people.
+PARTIAL_AT 152.16 (audio clock) chunk@147.00 end=152.00 keys=them@147.00: Now let us talk about budget. We have around 45 million.
+PARTIAL_AT 153.20 (audio clock) chunk@147.00 end=153.00 keys=them@147.00: Now let us talk about budget. We have around 45 million ru pee per month.
+PARTIAL_AT 154.24 (audio clock) chunk@147.00 end=154.00 keys=them@147.00: Now let us talk about budget. We have around 45 million rup iah per month for this camp
+PARTIAL_AT 155.28 (audio clock) chunk@147.00 end=155.00 keys=them@147.00: Now let us talk about budget. We have around 45 million rupiah per month for this campaign, include
+LINE_AT 156.82 (audio clock) chunk@147.00 end=154.45 keys=them@147.00: Sekarang mari kita berbicara tentang budget. Kita ada sek itar 45 milion rupiah per bulan untuk camping ini.
+PARTIAL_AT 157.37 (audio clock) chunk@154.45 end=157.00 keys=them@154.45: including the art span
+PARTIAL_AT 158.27 (audio clock) chunk@154.45 end=158.00 keys=them@154.45: Kepala, including the art span, 45.
+PARTIAL_AT 164.39 (audio clock) chunk@154.45 end=159.00 keys=them@154.45: coordinasi 45 menen….
+LINE_AT 165.22 (audio clock) chunk@154.45 end=162.15 keys=them@154.45: including the earth span. 45 juta per bulan sudah cukup untuk mulai. Saran saya
+PARTIAL_AT 165.92 (audio clock) chunk@162.15 end=165.50 keys=them@162.15: Sekitar 60 persen untuk iklan berbayar dari
+PARTIAL_AT 166.64 (audio clock) chunk@162.15 end=166.50 keys=them@162.15: Sekarang 60 persen untuk iklan berbam dan sisannya untuk...
+PARTIAL_AT 167.69 (audio clock) chunk@162.15 end=167.50 keys=them@162.15: sekitar 60 persen untuk iklan berbaya dan sisannya untuk produksi konten
+PARTIAL_AT 168.73 (audio clock) chunk@162.15 end=168.50 keys=them@162.15: sekitar 60% untuk iklan berbayar dan sisanya untuk produksi konten dan management
+LINE_AT 170.51 (audio clock) chunk@162.15 end=169.50 keys=them@162.15: Sekitar 60 persen untuk iklan berbayar dan sisanya untuk produksi konten dan management fee.
+PARTIAL_AT 171.93 (audio clock) chunk@169.50 end=171.50 keys=them@169.50: That split works for us
+2026-12-21T03:49:29Z language guess tagalog not in id,en; redoing as id
+PARTIAL_AT 172.91 (audio clock) chunk@169.50 end=172.50 keys=them@169.50: yang split works for us, so we will...
+PARTIAL_AT 178.83 (audio clock) chunk@169.50 end=173.50 keys=them@169.50: yang split works for us, so we will go with for (in)
+LINE_AT 179.78 (audio clock) chunk@169.50 end=178.00 keys=them@169.50: That split works for us, so we will go with 45 million per month, 60% for ads.
+PARTIAL_AT 180.42 (audio clock) chunk@178.00 end=180.00 keys=them@178.00: Mike, itu kita chat.
+PARTIAL_AT 181.20 (audio clock) chunk@178.00 end=181.00 keys=them@178.00: May, itu kita catat sebagai keputus.
+PARTIAL_AT 182.15 (audio clock) chunk@178.00 end=182.00 keys=them@178.00: Baik, kita catat sebagai keputusan, saya cah,
+PARTIAL_AT 183.16 (audio clock) chunk@178.00 end=183.00 keys=them@178.00: Baik, kita catat sebagai keputusan, saya akan kirim
+PARTIAL_AT 184.15 (audio clock) chunk@178.00 end=184.00 keys=them@178.00: Baik, kita catat sebagai keputusan, saya akan kirim proposal reviste
+PARTIAL_AT 185.21 (audio clock) chunk@178.00 end=185.00 keys=them@178.00: Baik, itu kita catat sebagai keputusan Saya akan kirim proposal revisi dengan angka itu
+PARTIAL_AT 186.21 (audio clock) chunk@178.00 end=186.00 keys=them@178.00: Baik, itu kita catat sebagai keputusan. Saya akan kirim proposal revisi dengan angka ini paling lambat.
+LINE_AT 187.83 (audio clock) chunk@178.00 end=186.95 keys=them@178.00: Baik, itu kita catat sebagai keputusan. Saya akan kirim proposal revisi dengan angka ini paling lambat hari jumat.
+PARTIAL_AT 189.11 (audio clock) chunk@186.95 end=189.00 keys=them@186.95: Tanggal 21 November
+LINE_AT 190.36 (audio clock) chunk@186.95 end=189.70 keys=them@186.95: tanggal 21 november
+2026-12-21T03:49:48Z language guess arabic not in id,en; redoing as id
+PARTIAL_AT 191.07 (audio clock) chunk@189.70 end=190.70 keys=them@189.70: Perfect
+PARTIAL_AT 191.83 (audio clock) chunk@189.70 end=191.70 keys=them@189.70: Perfect! On our side!
+PARTIAL_AT 192.85 (audio clock) chunk@189.70 end=192.70 keys=them@189.70: Perfect! On our side, I will share
+PARTIAL_AT 193.79 (audio clock) chunk@189.70 end=193.70 keys=them@189.70: Perfect. On our side, I will share our brand light.
+PARTIAL_AT 194.81 (audio clock) chunk@189.70 end=194.70 keys=them@189.70: Perfect. On our side, I will share our brand guidelines and the product
+PARTIAL_AT 198.40 (audio clock) chunk@189.70 end=195.70 keys=them@189.70: Perfect. On our site, I will share our brand guidelines and the product photos
+LINE_AT 199.23 (audio clock) chunk@189.70 end=196.90 keys=them@189.70: Perfect! On our site, I will share our brand guidelines and the product photos by Wednesday.
+PARTIAL_AT 200.30 (audio clock) chunk@196.90 end=199.90 keys=them@196.90: Terima kasih, brand guidelines it
+PARTIAL_AT 201.07 (audio clock) chunk@196.90 end=200.90 keys=them@196.90: Terima kasih. Brand guide lines itu penting supaya
+PARTIAL_AT 202.11 (audio clock) chunk@196.90 end=201.90 keys=them@196.90: Terima kasih. Brand guidelines itu penting supaya tim krea tim
+PARTIAL_AT 203.11 (audio clock) chunk@196.90 end=202.90 keys=them@196.90: Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak.
+PARTIAL_AT 204.17 (audio clock) chunk@196.90 end=203.90 keys=them@196.90: Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak salah warna dan
+PARTIAL_AT 205.20 (audio clock) chunk@196.90 end=204.90 keys=them@196.90: Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak salah warna dan tone of voice.
+LINE_AT 206.09 (audio clock) chunk@196.90 end=205.30 keys=them@196.90: Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak salah warna dan tone of voice.
+PARTIAL_AT 206.64 (audio clock) chunk@205.30 end=206.30 keys=them@205.30: Who will be?
+PARTIAL_AT 207.45 (audio clock) chunk@205.30 end=207.30 keys=them@205.30: Who will be the mine contact?
+PARTIAL_AT 208.51 (audio clock) chunk@205.30 end=208.30 keys=them@205.30: Who will be the mind contact from your creator?
+PARTIAL_AT 209.60 (audio clock) chunk@205.30 end=209.30 keys=them@205.30: Who will be the mind contact from your creator team (in the video)
+LINE_AT 210.36 (audio clock) chunk@205.30 end=209.40 keys=them@205.30: Who will be the main contact from your creative team?
+PARTIAL_AT 211.80 (audio clock) chunk@209.40 end=211.40 keys=them@209.40: Sorry dari team creative
+PARTIAL_AT 212.65 (audio clock) chunk@209.40 end=212.40 keys=them@209.40: Sari dari tim pre-aktif yang akan pegang
+PARTIAL_AT 213.59 (audio clock) chunk@209.40 end=213.40 keys=them@209.40: Sarif dari tim pria tif yang akan pegang Sarif akan...
+PARTIAL_AT 214.62 (audio clock) chunk@209.40 end=214.40 keys=them@209.40: Sarif dari tim pria tif yang akan pegang Sarif akan bikin 3
+PARTIAL_AT 215.86 (audio clock) chunk@209.40 end=215.40 keys=them@209.40: dari tim pribam yang akan pegang, akan bikin 3 draft content inset.
+PARTIAL_AT 216.65 (audio clock) chunk@209.40 end=216.40 keys=them@209.40: dari tim kreatif yang akan pegang akan bikin 3 draft content instagram untuk di
+PARTIAL_AT 217.67 (audio clock) chunk@209.40 end=217.40 keys=them@209.40: Sari dari tim kreatif yang akan pegang, Sari akan bikin 3 draft content Instagram untuk direviwoh hari ini
+LINE_AT 219.23 (audio clock) chunk@209.40 end=218.35 keys=them@209.40: Sari dari tim kreatif yang akan pegang, sari akan bikin 3 draft content Instagram untuk direviwoh hari Senin depan.
+PARTIAL_AT 220.54 (audio clock) chunk@218.35 end=220.40 keys=them@218.35: But can we schedule?
+PARTIAL_AT 221.58 (audio clock) chunk@218.35 end=221.40 keys=them@218.35: Dude, can we schedule a weekly check?
+PARTIAL_AT 224.14 (audio clock) chunk@218.35 end=222.40 keys=them@218.35: Bu, kami schedule weekly check in call
+PARTIAL_AT 225.98 (audio clock) chunk@218.35 end=224.40 keys=them@218.35: Buat, kita schedule weekly check in call, maybe every Tuesday attend in...
+LINE_AT 227.11 (audio clock) chunk@218.35 end=225.70 keys=them@218.35: Bagus, bisa kita menghantar panggilan sekejap? Mungkin seti ap hari menunggu pagi.
+PARTIAL_AT 228.12 (audio clock) chunk@225.70 end=227.70 keys=them@225.70: Bisa setiap selasaj
+PARTIAL_AT 228.92 (audio clock) chunk@225.70 end=228.70 keys=them@225.70: Bisa, setiap selasa jam 10 pagi
+PARTIAL_AT 229.87 (audio clock) chunk@225.70 end=229.70 keys=them@225.70: Bisa setiap selesam 10 pagi, saya akan
+PARTIAL_AT 230.90 (audio clock) chunk@225.70 end=230.70 keys=them@225.70: Bisa setiap selesap 10 pagi, saya akan kirim undang
+PARTIAL_AT 231.96 (audio clock) chunk@225.70 end=231.70 keys=them@225.70: Bisa setiap selesai jam 10 pagi saya akan kirim uangan kal endernya
+PARTIAL_AT 232.98 (audio clock) chunk@225.70 end=232.70 keys=them@225.70: Bisa setiap selasa jam 10 pagi Saya akan kirim uangan kalendernya hari ini
+LINE_AT 233.94 (audio clock) chunk@225.70 end=232.80 keys=them@225.70: Bisa, setiap selasa jam 10 pagi. Saya akan kirim undangan kalendernya hari ini.
+PARTIAL_AT 235.25 (audio clock) chunk@232.80 end=234.80 keys=them@232.80: One more question, where is the...
+PARTIAL_AT 235.99 (audio clock) chunk@232.80 end=235.80 keys=them@232.80: One more question, what happens if
+PARTIAL_AT 236.93 (audio clock) chunk@232.80 end=236.80 keys=them@232.80: One more question, what happens if the first to win
+PARTIAL_AT 237.93 (audio clock) chunk@232.80 end=237.80 keys=them@232.80: One more question, what happens if the first two weeks do not perform
+PARTIAL_AT 238.94 (audio clock) chunk@232.80 end=238.80 keys=them@232.80: One more question, what happens if the first two weeks do not perform well, how
+PARTIAL_AT 240.00 (audio clock) chunk@232.80 end=239.80 keys=them@232.80: One more question, what happens if the first 2 weeks do not perform well, how quickly can you?
+PARTIAL_AT 241.04 (audio clock) chunk@232.80 end=240.80 keys=them@232.80: One more question, what happens if the first two weeks do not perform well, how quickly can you adjust?
+LINE_AT 241.90 (audio clock) chunk@232.80 end=240.90 keys=them@232.80: One more question, what happens if the first two weeks do not perform well? How quickly can you adjust?
+PARTIAL_AT 243.28 (audio clock) chunk@240.90 end=242.90 keys=them@240.90: Kita bantu setiap hari
+PARTIAL_AT 244.10 (audio clock) chunk@240.90 end=243.90 keys=them@240.90: Kita pantau setiap hari selama dua mingit
+PARTIAL_AT 245.03 (audio clock) chunk@240.90 end=244.90 keys=them@240.90: Kita pantau setiap hari selama 2 minggu pertama
+PARTIAL_AT 246.10 (audio clock) chunk@240.90 end=245.90 keys=them@240.90: Kita pantau setiap haris selama 2 minggu pertama, performan
+PARTIAL_AT 247.14 (audio clock) chunk@240.90 end=246.90 keys=them@240.90: Kita pantau setiap hari selama 2 minggu pertama, kalau performanya di bawah tar di
+LINE_AT 248.33 (audio clock) chunk@240.90 end=247.50 keys=them@240.90: Kita pantau setiap hari selama dua minggu pertama. Kalau performanya dibawah target, kita akan menang.
+PARTIAL_AT 249.60 (audio clock) chunk@247.50 end=249.50 keys=them@247.50: kita bisa ganti creative at
+PARTIAL_AT 250.64 (audio clock) chunk@247.50 end=250.50 keys=them@247.50: kita bisa ganti creative atau targeting them
+PARTIAL_AT 251.61 (audio clock) chunk@247.50 end=251.50 keys=them@247.50: Kita bisa ganti creative atau targeting dalam waktu 2
+PARTIAL_AT 252.65 (audio clock) chunk@247.50 end=252.50 keys=them@247.50: kita bisa ganti creative atau targeting dalam waktu 24 jam
+LINE_AT 253.75 (audio clock) chunk@247.50 end=253.00 keys=them@247.50: kita bisa ganti creative atau targeting dalam waktu 24 jam.
+PARTIAL_AT 254.35 (audio clock) chunk@253.00 end=254.00 keys=them@253.00: That is...
+2026-12-21T03:50:52Z language guess tagalog not in id,en; redoing as id
+PARTIAL_AT 256.79 (audio clock) chunk@253.00 end=255.00 keys=them@253.00: Itu is reasuring
+PARTIAL_AT 257.18 (audio clock) chunk@253.00 end=257.00 keys=them@253.00: That is reassuring. We had a bad experience with
+PARTIAL_AT 258.12 (audio clock) chunk@253.00 end=258.00 keys=them@253.00: That is reassuring. We had a bad experience with an agency.
+PARTIAL_AT 259.14 (audio clock) chunk@253.00 end=259.00 keys=them@253.00: That is reassuring. We had a bad experience with an agency last year that...
+PARTIAL_AT 260.20 (audio clock) chunk@253.00 end=260.00 keys=them@253.00: That is reassuring. We had a bad experience with an agency last year that took weeks to
+LINE_AT 261.75 (audio clock) chunk@253.00 end=260.90 keys=them@253.00: That is reassuring. We had a bad experience with an agency last year that took weeks to respond.
+PARTIAL_AT 262.24 (audio clock) chunk@260.90 end=261.90 keys=them@260.90: Saya Pak
+PARTIAL_AT 263.32 (audio clock) chunk@260.90 end=262.90 keys=them@260.90: Saya Paham, Makan ya?
+PARTIAL_AT 264.14 (audio clock) chunk@260.90 end=263.90 keys=them@260.90: Saya paham, makanya kita pakai ini.
+PARTIAL_AT 265.04 (audio clock) chunk@260.90 end=264.90 keys=them@260.90: Saya paham, makanya kita pakai group WhatsApp
+PARTIAL_AT 266.08 (audio clock) chunk@260.90 end=265.90 keys=them@260.90: Saya paham, makanya kita pakai group WhatsApp khusus untuk koen
+PARTIAL_AT 267.12 (audio clock) chunk@260.90 end=266.90 keys=them@260.90: Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi hari
+PARTIAL_AT 268.13 (audio clock) chunk@260.90 end=267.90 keys=them@260.90: Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi harian, jadi
+PARTIAL_AT 269.16 (audio clock) chunk@260.90 end=268.90 keys=them@260.90: Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi harian, jadi responnya cepat.
+LINE_AT 270.12 (audio clock) chunk@260.90 end=269.30 keys=them@260.90: Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi harian, jadi responnya cepat.
+PARTIAL_AT 270.64 (audio clock) chunk@269.30 end=270.30 keys=them@269.30: Do you all?
+2026-12-21T03:51:08Z language guess ms not in id,en; redoing as id
+PARTIAL_AT 271.65 (audio clock) chunk@269.30 end=271.30 keys=them@269.30: Ketak kek?
+PARTIAL_AT 272.53 (audio clock) chunk@269.30 end=272.30 keys=them@269.30: Do you also handle Influencer partner?
+PARTIAL_AT 273.37 (audio clock) chunk@269.30 end=273.30 keys=them@269.30: Do you also handle influencer partnerships or
+PARTIAL_AT 274.39 (audio clock) chunk@269.30 end=274.30 keys=them@269.30: Do you also handle influencer partnerships or should we find
+PARTIAL_AT 275.41 (audio clock) chunk@269.30 end=275.30 keys=them@269.30: Do you also handle influencer partnerships or should we find a separate agent.
+PARTIAL_AT 276.44 (audio clock) chunk@269.30 end=276.30 keys=them@269.30: Do you also handle influencer partnerships or should we find a separate agency for the?
+LINE_AT 277.34 (audio clock) chunk@269.30 end=276.60 keys=them@269.30: Do you also handle influencer partnerships or should we find a separate agency for them?
+PARTIAL_AT 277.99 (audio clock) chunk@276.60 end=277.60 keys=them@276.60: Kita bisa..
+PARTIAL_AT 278.70 (audio clock) chunk@276.60 end=278.60 keys=them@276.60: Kita bisa bantu untuk...
+PARTIAL_AT 279.77 (audio clock) chunk@276.60 end=279.60 keys=them@276.60: Kita bisa bantu untuk mikroinfluenya
+PARTIAL_AT 281.87 (audio clock) chunk@276.60 end=280.60 keys=them@276.60: Kita bisa bantu untuk mikro influencer untuk infekan, kita bisa bantu untuk mikro influencer.
+PARTIAL_AT 282.80 (audio clock) chunk@276.60 end=282.60 keys=them@276.60: Kita bisa bantu untuk mikroinfluancer, untuk influencer besar biasanya kita
+PARTIAL_AT 283.87 (audio clock) chunk@276.60 end=283.60 keys=them@276.60: kita bisa bantu untuk mikroinfluencer untuk influencer besar biasanya kita kerja sama
+PARTIAL_AT 284.90 (audio clock) chunk@276.60 end=284.60 keys=them@276.60: Kita bisa bantu untuk mikroinfluencer. Untuk influencer besar biasanya kita kerja sama dengan partner
+LINE_AT 286.45 (audio clock) chunk@276.60 end=284.65 keys=them@276.60: Kita bisa bantu untuk mikroinfluencer. Untuk influencer besar biasanya kita kerja sama dengan partner.
+PARTIAL_AT 287.09 (audio clock) chunk@284.65 end=286.70 keys=them@284.65: Nanti saya masukkan Opsinya
+PARTIAL_AT 287.92 (audio clock) chunk@284.65 end=287.70 keys=them@284.65: Nanti saya masukkan opsinya ke proposal.
+LINE_AT 288.79 (audio clock) chunk@284.65 end=288.10 keys=them@284.65: nanti saya masukkan opsinya ke proposal.
+PARTIAL_AT 289.43 (audio clock) chunk@288.10 end=289.10 keys=them@288.10: Please do
+PARTIAL_AT 290.25 (audio clock) chunk@288.10 end=290.10 keys=them@288.10: Please do, I think free
+2026-12-21T03:51:28Z language guess ms not in id,en; redoing as id
+PARTIAL_AT 291.53 (audio clock) chunk@288.10 end=291.10 keys=them@288.10: Tolong jangan, saya pikir 3-5 mikro.
+PARTIAL_AT 293.50 (audio clock) chunk@288.10 end=292.10 keys=them@288.10: 32 5 mikro infleon cusen 32 5 mikro infleon cusen 32 5 mik ro infleon cusen 32 32
+PARTIAL_AT 298.02 (audio clock) chunk@288.10 end=294.10 keys=them@288.10: please do i think 3 2 5 mikro influenters would be enough for the launch
+LINE_AT 298.85 (audio clock) chunk@288.10 end=294.30 keys=them@288.10: Please do, I think 3-5 micro-influencers would be enough for the launch.
+PARTIAL_AT 299.78 (audio clock) chunk@294.30 end=299.30 keys=them@294.30: Oke, 3 sampai 5 mikroinfluencer Saya akan siapkan
+PARTIAL_AT 300.54 (audio clock) chunk@294.30 end=300.30 keys=them@294.30: Oke, 3 sampai 5 mikroinfluencer Saya akan siapkan sort list kan di
+PARTIAL_AT 301.58 (audio clock) chunk@294.30 end=301.30 keys=them@294.30: Oke, 3 sampai 5 mikroinfluencer. Saya akan siapkan sort list kandidatenya juga.
+PARTIAL_AT 302.93 (audio clock) chunk@294.30 end=302.30 keys=them@294.30: Oke, 3 sampai 5 mikroinfluencer. Saya akan siapkan short list kandidatenya juga, paling lambat.
+LINE_AT 304.13 (audio clock) chunk@294.30 end=301.45 keys=them@294.30: Oke, 3-5 microinfluencer. Saya akan siapkan shortlist k andidatnya juga.
+PARTIAL_AT 304.69 (audio clock) chunk@301.45 end=304.30 keys=them@301.45: Paling lambat tanggal 25 November
+LINE_AT 305.41 (audio clock) chunk@301.45 end=304.70 keys=them@301.45: paling lambat tanggal 25 November.
+PARTIAL_AT 306.01 (audio clock) chunk@304.70 end=305.70 keys=them@304.70: Excellent
+PARTIAL_AT 306.86 (audio clock) chunk@304.70 end=306.70 keys=them@304.70: Excellent! Is there a...
+PARTIAL_AT 307.88 (audio clock) chunk@304.70 end=307.70 keys=them@304.70: Excellent, is there anything else you?
+PARTIAL_AT 308.83 (audio clock) chunk@304.70 end=308.70 keys=them@304.70: Excellent. Is there anything else unique from us?
+PARTIAL_AT 309.84 (audio clock) chunk@304.70 end=309.70 keys=them@304.70: Excellent. Is there anything else you need from us before next week?
+LINE_AT 311.14 (audio clock) chunk@304.70 end=310.10 keys=them@304.70: Bagus, ada apa-apa yang lain yang unik dari kita sebutan-se butan seterusnya?
+2026-12-21T03:51:49Z language guess ms not in id,en; redoing as id
+PARTIAL_AT 312.70 (audio clock) chunk@310.10 end=312.10 keys=them@310.10: Kami butuh akseska
+PARTIAL_AT 313.31 (audio clock) chunk@310.10 end=313.10 keys=them@310.10: Kami butuh akses keakun metabis nih
+PARTIAL_AT 314.26 (audio clock) chunk@310.10 end=314.10 keys=them@310.10: Kami butuh akses ke akun metah bisnis kalian suk
+PARTIAL_AT 315.26 (audio clock) chunk@310.10 end=315.10 keys=them@310.10: Kami butuh akses ke akun metah bisnis kalian supaya bisa set
+PARTIAL_AT 316.34 (audio clock) chunk@310.10 end=316.10 keys=them@310.10: Kami butuh akses ke akun metah bisnis kalian supaya bisa setra pixel dan i
+PARTIAL_AT 317.37 (audio clock) chunk@310.10 end=317.10 keys=them@310.10: Kami butuh akses ke akun metabisnis kalian supaya bisa set rap pixel dan iklan
+PARTIAL_AT 318.48 (audio clock) chunk@310.10 end=318.10 keys=them@310.10: Kami butuh akses ke akun metabisnis kalian supaya bisa set rap pixel dan iklan. Kalau bisa dikirim seh...
+LINE_AT 320.02 (audio clock) chunk@310.10 end=316.65 keys=them@310.10: Kami butuh akses ke akun metabisnis kalian supaya bisa set rap pixel dan iklan.
+LINE_AT 321.03 (audio clock) chunk@316.65 end=320.10 keys=them@316.65: kalau bisa dikirim sebelum akhir minggu ini.
+PARTIAL_AT 322.47 (audio clock) chunk@320.10 end=322.10 keys=them@320.10: Sure, our team will die
+PARTIAL_AT 323.29 (audio clock) chunk@320.10 end=323.10 keys=them@320.10: Sure, our team will give you access
+PARTIAL_AT 324.25 (audio clock) chunk@320.10 end=324.10 keys=them@320.10: Sure, our team will give you access to Metab's, and we will give you access
+PARTIAL_AT 325.23 (audio clock) chunk@320.10 end=325.10 keys=them@320.10: Sure, our team will give you access to metabusnice manager by the
+PARTIAL_AT 326.24 (audio clock) chunk@320.10 end=326.10 keys=them@320.10: Sure, our team will give you access to Meta business manager by Frype.
+LINE_AT 327.26 (audio clock) chunk@320.10 end=326.30 keys=them@320.10: Pasti, tim kita akan memberikan kemahiran ke pekerjaan meng hadiri pada Freipei.
+PARTIAL_AT 328.66 (audio clock) chunk@326.30 end=328.30 keys=them@326.30: Mantap, jadi ranku man
+PARTIAL_AT 329.45 (audio clock) chunk@326.30 end=329.30 keys=them@326.30: Mantap, jadi rankumannya, budget
+PARTIAL_AT 330.39 (audio clock) chunk@326.30 end=330.30 keys=them@326.30: Mantap, jadi rankumannya, budget 45
+PARTIAL_AT 331.45 (audio clock) chunk@326.30 end=331.30 keys=them@326.30: Mantap, jadi rankumannya, budget 45 juta per bulan
+PARTIAL_AT 332.50 (audio clock) chunk@326.30 end=332.30 keys=them@326.30: Mantap, jadi rankumannya, budget 45 juta per bulan, launch tangan
+PARTIAL_AT 333.56 (audio clock) chunk@326.30 end=333.30 keys=them@326.30: Mantap, jadi rangkumannya, budget 45 juta per bulan, launch tanggal 5 janus
+PARTIAL_AT 334.60 (audio clock) chunk@326.30 end=334.30 keys=them@326.30: Mantap, jadi rangkumannya, budget 45 juta per bulan, launch tanggal 5 Januari, dan tak...
+LINE_AT 336.20 (audio clock) chunk@326.30 end=333.80 keys=them@326.30: Mantap, jadi rangkumannya, budget 45 juta per bulan, launch tanggal 5 Januari.
+PARTIAL_AT 336.66 (audio clock) chunk@333.80 end=336.30 keys=them@333.80: dan target cosplay di bawah lima
+PARTIAL_AT 337.45 (audio clock) chunk@333.80 end=337.30 keys=them@333.80: dan target cost per lit di bawah 50 ribu rup.
+LINE_AT 338.79 (audio clock) chunk@333.80 end=338.10 keys=them@333.80: dan target cost per lit di bawah 50 ribu rupiah.
+PARTIAL_AT 339.41 (audio clock) chunk@338.10 end=339.10 keys=them@338.10: Yes.
+PARTIAL_AT 340.19 (audio clock) chunk@338.10 end=340.10 keys=them@338.10: Yes, that is correct.
+LINE_AT 341.37 (audio clock) chunk@338.10 end=340.70 keys=them@338.10: Yes, that is correct.
+PARTIAL_AT 342.07 (audio clock) chunk@340.70 end=341.70 keys=them@340.70: Thank you re now.
+PARTIAL_AT 343.02 (audio clock) chunk@340.70 end=342.70 keys=them@340.70: Thank you Rina, this was a...
+PARTIAL_AT 343.84 (audio clock) chunk@340.70 end=343.70 keys=them@340.70: Thank you Rina, this was a very pridoc
+PARTIAL_AT 344.89 (audio clock) chunk@340.70 end=344.70 keys=them@340.70: Thank you, Rina. This was a very productive meeting. Thank you, Rina. This was a very productive meeting.
+LINE_AT 345.68 (audio clock) chunk@340.70 end=345.00 keys=them@340.70: Thank you, Rina. This was a very productive meeting.
+PARTIAL_AT 346.33 (audio clock) chunk@345.00 end=346.00 keys=them@345.00: Sama Sama
+PARTIAL_AT 347.15 (audio clock) chunk@345.00 end=347.00 keys=them@345.00: sama-sama Daniel
+PARTIAL_AT 348.22 (audio clock) chunk@345.00 end=348.00 keys=them@345.00: Sama-sama Daniel, sampai ketemu
+PARTIAL_AT 349.07 (audio clock) chunk@345.00 end=349.00 keys=them@345.00: Sama sama Daniel, sampai ketemu hari selesem
+PARTIAL_AT 350.14 (audio clock) chunk@345.00 end=350.00 keys=them@345.00: Sama sama Daniel, sampai ketemu hari Selasa di weekly check
+PARTIAL_AT 351.24 (audio clock) chunk@345.00 end=351.00 keys=them@345.00: Sama-sama Daniel, sampai ketemu hari Selasa depan di weekly check in. Hef!
+PARTIAL_AT 352.22 (audio clock) chunk@345.00 end=352.00 keys=them@345.00: Sama-sama Daniel, sampai ketemu hari selasa depan di weekly check in Have a nice day
+LINE_AT 353.09 (audio clock) chunk@345.00 end=352.30 keys=them@345.00: Sama-sama Daniel, sampai ketemu hari Selasa depan di weekly check-in. Have a nice day!
+PARTIAL_AT 353.65 (audio clock) chunk@352.30 end=353.30 keys=them@352.30: YouTube
+PARTIAL_AT 354.47 (audio clock) chunk@352.30 end=354.30 keys=them@352.30: You too, buy for now
+LINE_AT 355.46 (audio clock) chunk@352.30 end=354.80 keys=them@352.30: You too, bye for now
+LIVE 0.0 them: Halo Daniel, terima kasih sudah join meeting pagi ini. Hari ini kita mau bahas rencana campaign digital untuk launching produk.
+LIVE 8.8 them: baru kalian di bulan Januari.
+LIVE 11.4 them: Thanks Rina, happy to be here. We are quite excited about this launch, before we start.
+LIVE 18.6 them: Boleh Anda memberikan saya mengapa tim Anda biasanya mem buat camping seperti ini?
+LIVE 23.5 them: Tentu biasanya kita mulai dari reset audience dulu, lalu kita susun content pilar.
+LIVE 30.3 them: Terus kita bikin kalender konten untuk 4 minggu pertama, setelah itu baru masuk ke tahap produksi dan iklan berbayar .
+LIVE 39.1 them: That sounds sensibly. Our main market is young professionals in Jakarta and Surabaya.
+LIVE 45.9 them: Mostly between 25 and 35 years old.
+LIVE 50.3 them: Oke, itu cocok sekali dengan pengalaman kami, untuk segmen itu.
+LIVE 55.8 them: Instagram Reels dan TikTok biasanya paling efektif.
+LIVE 59.8 them: Link in juga bisa kita pakai untuk konten yang lebih profesional.
+LIVE 65.0 them: Apaan kamu, Timeline, untuk kecempain pertama? Kita akan mulai menghidupkan kehidupan pada 5 Januari jika mungkin.
+LIVE 73.1 them: 5 Januari Masih Realistis. Minggu depan kita finalisasi strategi.
+LIVE 78.9 them: Lalu bulan Desember kita fokus ke produksi konten. Jadi di akhir Desember semua materi sudah siap dan sudah di approve .
+LIVE 87.7 them: Great, and how do you measure success? Our board will ask me about the numbers.
+LIVE 93.9 them: Kita pakai 3 metrik utama, pertama rich dan impressions, kedua engagement rate.
+LIVE 100.5 them: dan ketiga jumlah leads yang masuk dari landing page, seti ap bulan kita kirim report dalam bentuk PDF.
+LIVE 108.2 them: I like that. Can we also track the quest per lead? That is the number my finance team charests about the most
+LIVE 116.5 them: Bisa, cost per live akan kita masukkan ke dashboard minggu an. Kita juga bisa kasih target awal.
+LIVE 124.3 them: Misalnya di bawah 50 ribu rupiah per lit.
+LIVE 128.0 them: 50,000 Rupiah per lit sounds reasonable for a start. Let us agree on that as the first target.
+LIVE 136.3 them: Setuju, jadi target cost per lit di bawah 50.000 rupiah untuk bulan pertama.
+LIVE 143.2 them: Nanti kita evaluasi lagi di akhir Januari.
+LIVE 147.0 them: Sekarang mari kita berbicara tentang budget. Kita ada sek itar 45 milion rupiah per bulan untuk camping ini.
+LIVE 154.5 them: including the earth span. 45 juta per bulan sudah cukup untuk mulai. Saran saya
+LIVE 162.2 them: Sekitar 60 persen untuk iklan berbayar dan sisanya untuk produksi konten dan management fee.
+LIVE 169.5 them: That split works for us, so we will go with 45 million per month, 60% for ads.
+LIVE 178.0 them: Baik, itu kita catat sebagai keputusan. Saya akan kirim proposal revisi dengan angka ini paling lambat hari jumat.
+LIVE 186.9 them: tanggal 21 november
+LIVE 189.7 them: Perfect! On our site, I will share our brand guidelines and the product photos by Wednesday.
+LIVE 196.9 them: Terima kasih. Brand guidelines itu penting supaya tim kreat if kita tidak salah warna dan tone of voice.
+LIVE 205.3 them: Who will be the main contact from your creative team?
+LIVE 209.4 them: Sari dari tim kreatif yang akan pegang, sari akan bikin 3 draft content Instagram untuk direviwoh hari Senin depan.
+LIVE 218.3 them: Bagus, bisa kita menghantar panggilan sekejap? Mungkin seti ap hari menunggu pagi.
+LIVE 225.7 them: Bisa, setiap selasa jam 10 pagi. Saya akan kirim undangan kalendernya hari ini.
+LIVE 232.8 them: One more question, what happens if the first two weeks do not perform well? How quickly can you adjust?
+LIVE 240.9 them: Kita pantau setiap hari selama dua minggu pertama. Kalau performanya dibawah target, kita akan menang.
+LIVE 247.5 them: kita bisa ganti creative atau targeting dalam waktu 24 jam.
+LIVE 253.0 them: That is reassuring. We had a bad experience with an agency last year that took weeks to respond.
+LIVE 260.9 them: Saya paham, makanya kita pakai group WhatsApp khusus untuk koordinasi harian, jadi responnya cepat.
+LIVE 269.3 them: Do you also handle influencer partnerships or should we find a separate agency for them?
+LIVE 276.6 them: Kita bisa bantu untuk mikroinfluencer. Untuk influencer besar biasanya kita kerja sama dengan partner.
+LIVE 284.6 them: nanti saya masukkan opsinya ke proposal.
+LIVE 288.1 them: Please do, I think 3-5 micro-influencers would be enough for the launch.
+LIVE 294.3 them: Oke, 3-5 microinfluencer. Saya akan siapkan shortlist k andidatnya juga.
+LIVE 301.4 them: paling lambat tanggal 25 November.
+LIVE 304.7 them: Bagus, ada apa-apa yang lain yang unik dari kita sebutan-se butan seterusnya?
+LIVE 310.1 them: Kami butuh akses ke akun metabisnis kalian supaya bisa set rap pixel dan iklan.
+LIVE 316.6 them: kalau bisa dikirim sebelum akhir minggu ini.
+LIVE 320.1 them: Pasti, tim kita akan memberikan kemahiran ke pekerjaan meng hadiri pada Freipei.
+LIVE 326.3 them: Mantap, jadi rangkumannya, budget 45 juta per bulan, launch tanggal 5 Januari.
+LIVE 333.8 them: dan target cost per lit di bawah 50 ribu rupiah.
+LIVE 338.1 them: Yes, that is correct.
+LIVE 340.7 them: Thank you, Rina. This was a very productive meeting.
+LIVE 345.0 them: Sama-sama Daniel, sampai ketemu hari Selasa depan di weekly check-in. Have a nice day!
+LIVE 352.3 them: You too, bye for now
+LIVE_STATS partials sent=264 skipped=72 partialMs.median=315 partialMs.max=5817 finals=56 finalMs.median=893 finalMs.max=1258
