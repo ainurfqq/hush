@@ -13,3 +13,12 @@ sources and checks each file's SHA-256 (`scripts/engines.lock`).
 | 3D-Speaker CAM++ zh_en common advanced | speaker embeddings | Apache-2.0 | https://github.com/modelscope/3D-Speaker · https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models |
 
 Licences were read from each project's GitHub licence metadata and LICENSE files on 2026-11-16.
+
+## Bundled fonts
+
+The app bundles two typefaces in `Resources/Fonts/` (copied into `Hush.app/Contents/Resources/Fonts`), each with its licence text next to it.
+
+| Font | Use | Licence | Source |
+|---|---|---|---|
+| Figtree (variable, upright + italic) | UI text, buttons, most headings | SIL OFL 1.1 (`OFL-Figtree.txt`) | https://github.com/erikdkennedy/figtree |
+| EB Garamond (variable, upright + italic) | serif headlines | SIL OFL 1.1 (`OFL-EBGaramond.txt`) | https://github.com/octaviopardo/EBGaramond12 |

@@ -16,8 +16,8 @@ struct MenuContent: View {
             if model.isRecording { recording } else { idle }
             if let e = model.lastError {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(e).font(.caption).foregroundStyle(Theme.rec).lineLimit(4)
-                    Button("Dismiss") { model.lastError = nil }.buttonStyle(LinkStyle()).font(.caption)
+                    Text(e).font(Theme.ui(10)).foregroundStyle(Theme.rec).lineLimit(4)
+                    Button("Dismiss") { model.lastError = nil }.buttonStyle(LinkStyle()).font(Theme.ui(10))
                 }
             }
             Divider()
@@ -51,9 +51,9 @@ struct MenuContent: View {
         HStack(spacing: 10) {
             HushGlyph.onLight.frame(width: 30, height: 27)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Hush").font(.system(size: 16, weight: .semibold)).kerning(-0.3)
+                Text("Hush").font(Theme.ui(16, .semibold)).kerning(-0.3)
                 Text("Ready · AI: \(model.config.provider.label.components(separatedBy: " (").first ?? "")")
-                    .font(.system(size: 12)).foregroundStyle(Theme.ink3).lineLimit(1)
+                    .font(Theme.ui(12)).foregroundStyle(Theme.ink3).lineLimit(1)
             }
             Spacer()
             Pill(text: "On this Mac", fg: Theme.ok, bg: Theme.okSoft)
@@ -62,14 +62,14 @@ struct MenuContent: View {
             SegmentButton(title: "Online call", on: model.recordingMode == .call) { model.recordingMode = .call }
             SegmentButton(title: "In the room", on: model.recordingMode == .room) { model.recordingMode = .room }
         }
-        .padding(3).background(Theme.chip, in: RoundedRectangle(cornerRadius: 9))
+        .padding(3).background(Theme.chip, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
         .accessibilityElement(children: .contain).accessibilityLabel("Recording mode")
         Text(model.recordingMode == .call ? "Hears your mic as \"Me\" and the call as everyone else. No bot joins."
                                           : "Uses the mic only and tells the voices in the room apart.")
-            .font(.system(size: 12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+            .font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
         if !setup.engines { enginesWarning }
         Button { model.startRecording(mode: model.recordingMode) } label: {
-            HStack(spacing: 8) { Circle().fill(.white).frame(width: 10, height: 10); Text("Start recording"); Text("⌃⌥R").opacity(0.8).font(.system(size: 12)) }
+            HStack(spacing: 8) { Circle().fill(Theme.onFill).frame(width: 10, height: 10); Text("Start recording"); Text("⌃⌥R").opacity(0.8).font(Theme.symbol(12)) }
                 .frame(maxWidth: .infinity, minHeight: 40)
         }
         .buttonStyle(FilledButton(bg: Theme.indigo))
@@ -79,25 +79,25 @@ struct MenuContent: View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Button { model.togglePrompter() } label: {
-                    Text("Prompter ").font(.system(size: 13, weight: .semibold)) + Text(model.prompterVisible ? "on · ⌃⌥H" : "off · ⌃⌥H").font(.system(size: 13)).foregroundColor(Theme.ink3)
+                    Text("Prompter ").font(Theme.ui(13, .semibold)) + Text(model.prompterVisible ? "on · ⌃⌥H" : "off · ⌃⌥H").font(Theme.ui(13)).foregroundColor(Theme.ink3)
                 }.buttonStyle(LinkStyle(color: Theme.ink))
                 hiddenStatus
             }
             Spacer()
             Toggle("Auto-answer", isOn: Binding(get: { model.config.prompterAutoAnswer }, set: { model.config.prompterAutoAnswer = $0; model.saveConfig() }))
-                .toggleStyle(.checkbox).font(.system(size: 12))
+                .toggleStyle(.checkbox).font(Theme.ui(12))
         }
         let recent = Array(model.meetings.filter { $0.status == .ready }.prefix(3))
         if !recent.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("RECENT").font(.system(size: 11, weight: .semibold)).kerning(0.6).foregroundStyle(Theme.ink3)
+                Text("RECENT").font(Theme.ui(11, .semibold)).kerning(0.6).foregroundStyle(Theme.ink3)
                 ForEach(recent, id: \.id) { m in
                     Button { model.libSelection = m.id; open("library") } label: {
                         HStack {
                             Text(m.title).font(Theme.serif(17)).lineLimit(1)
                             Spacer()
                             let n = m.summary?.actionItems.count ?? 0
-                            Text(formatTime(m.duration) + (n > 0 ? " · \(n) task\(n == 1 ? "" : "s")" : "")).font(.system(size: 12)).foregroundStyle(Theme.ink3)
+                            Text(formatTime(m.duration) + (n > 0 ? " · \(n) task\(n == 1 ? "" : "s")" : "")).font(Theme.ui(12)).foregroundStyle(Theme.ink3)
                         }.padding(.horizontal, 8).padding(.vertical, 5).contentShape(Rectangle())
                     }.buttonStyle(RowStyle(radius: 6)).padding(.horizontal, -8)
                 }
@@ -109,36 +109,36 @@ struct MenuContent: View {
     /// and the notes take longer, so say it before the meeting, not after.
     @ViewBuilder var enginesWarning: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("The speech files are not fully downloaded.").font(.system(size: 12, weight: .semibold))
+            Text("The speech files are not fully downloaded.").font(Theme.ui(12, .semibold))
             Text(setup.downloading ? setup.downloadLine
                  : (setup.downloadLine.isEmpty ? (Engines.check().prefix(2).allSatisfy { $0.1 }
                     ? "You can record now, but speakers will not be told apart until the download finishes."
                     : "You can record now. The notes are written after the download finishes.") : setup.downloadLine))
-                .font(.system(size: 12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true).lineLimit(3)
-            if !setup.downloading { Button("Finish the download") { setup.downloadModels() }.buttonStyle(LinkStyle()).font(.system(size: 12)) }
+                .font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true).lineLimit(3)
+            if !setup.downloading { Button("Finish the download") { setup.downloadModels() }.buttonStyle(LinkStyle()).font(Theme.ui(12)) }
         }
         .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.chip, in: RoundedRectangle(cornerRadius: 9))
+        .background(Theme.chip, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
     }
 
     @ViewBuilder var hiddenStatus: some View {
         let parts = model.config.lastHiddenCheck.split(separator: "|").map(String.init)
         if model.needsScreenPermission {
             HStack(spacing: 6) {
-                Text("Needs Screen Recording permission").font(.system(size: 12)).foregroundStyle(Theme.ink3)
-                Button("Open Settings") { model.openScreenRecordingSettings() }.buttonStyle(LinkStyle()).font(.system(size: 12))
+                Text("Needs Screen Recording permission").font(Theme.ui(12)).foregroundStyle(Theme.ink3)
+                Button("Open Settings") { model.openScreenRecordingSettings() }.buttonStyle(LinkStyle()).font(Theme.ui(12))
             }
         } else if let h = model.hiddenCheck {
-            Text(h).font(.system(size: 11)).foregroundStyle(h.hasPrefix("Hidden") ? Theme.ok : Theme.rec).lineLimit(3)
+            Text(h).font(Theme.ui(11)).foregroundStyle(h.hasPrefix("Hidden") ? Theme.ok : Theme.rec).lineLimit(3)
         } else if parts.count == 2 {
             HStack(spacing: 6) {
                 Text(parts[0] == "hidden" ? "Hidden from screen capture · checked \(parts[1])" : "Last check (\(parts[1])): visible in screen capture")
-                    .font(.system(size: 12)).foregroundStyle(parts[0] == "hidden" ? Theme.ok : Theme.rec)
+                    .font(Theme.ui(12)).foregroundStyle(parts[0] == "hidden" ? Theme.ok : Theme.rec)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Check again") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(.system(size: 12))
+                Button("Check again") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(Theme.ui(12))
             }
         } else {
-            Button("Run screen-share check") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(.system(size: 12))
+            Button("Run screen-share check") { model.checkPrompterHidden() }.buttonStyle(LinkStyle()).font(Theme.ui(12))
         }
     }
 
@@ -146,7 +146,7 @@ struct MenuContent: View {
         HStack(spacing: 10) {
             Circle().fill(Theme.rec).frame(width: 11, height: 11).overlay(Circle().stroke(Theme.rec.opacity(0.18), lineWidth: 6))
             Text("Recording").font(Theme.serif(22))
-            Text(formatTime(model.elapsed)).font(.system(size: 14).monospacedDigit()).foregroundStyle(Theme.ink3)
+            Text(formatTime(model.elapsed)).font(Theme.ui(14).monospacedDigit()).foregroundStyle(Theme.ink3)
             Spacer()
             Pill(text: model.recordingMode == .call ? "Online call" : "In the room")
         }
@@ -155,33 +155,33 @@ struct MenuContent: View {
             if model.recordingMode == .call { LevelRow(label: "Call audio", level: model.sysLevel) }
             if model.silentWarning {
                 Label("Hush hears nothing for 30 s. Check the mic and the call audio.", systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange).font(.caption)
+                    .foregroundStyle(.orange).font(Theme.ui(10))
             } else if model.callSilentWarning {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("Hush hears you, but not the call. Is \"Screen & System Audio Recording\" on for Hush?", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange).font(.caption).fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(.orange).font(Theme.ui(10)).fixedSize(horizontal: false, vertical: true)
                     Button("Open System Settings") {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
-                    }.buttonStyle(LinkStyle()).font(.caption)
+                    }.buttonStyle(LinkStyle()).font(Theme.ui(10))
                 }
             } else {
-                Text("Hearing you\(model.recordingMode == .call ? " and the call" : "")").font(.system(size: 12)).foregroundStyle(Theme.ok)
+                Text("Hearing you\(model.recordingMode == .call ? " and the call" : "")").font(Theme.ui(12)).foregroundStyle(Theme.ok)
             }
         }
         if let q = model.recentQuestions.last, let qt = q.question {
             VStack(alignment: .leading, spacing: 6) {
-                HStack { Pill(text: "Question caught", fg: Theme.indigo, bg: Theme.indigoSoft); Text(ago(q.heardAt)).font(.system(size: 12)).foregroundStyle(Theme.ink3) }
-                Text("“\(qt)”").font(.system(size: 14)).fixedSize(horizontal: false, vertical: true)
+                HStack { Pill(text: "Question caught", fg: Theme.indigo, bg: Theme.indigoSoft); Text(ago(q.heardAt)).font(Theme.ui(12)).foregroundStyle(Theme.ink3) }
+                Text("“\(qt)”").font(Theme.ui(14)).fixedSize(horizontal: false, vertical: true)
             }
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.indigoSoft.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
+            .background(Theme.indigoSoft.opacity(0.6), in: RoundedRectangle(cornerRadius: Theme.Radius.button))
         }
         Button { open("live") } label: { Text("Open live window").frame(maxWidth: .infinity, minHeight: 34) }.buttonStyle(OutlineButton())
         Button { model.stopRecording() } label: {
-            HStack(spacing: 8) { RoundedRectangle(cornerRadius: 2).fill(.white).frame(width: 10, height: 10); Text("Stop and make notes") }
+            HStack(spacing: 8) { RoundedRectangle(cornerRadius: Theme.Radius.tag).fill(Theme.onFill).frame(width: 10, height: 10); Text("Stop and make notes") }
                 .frame(maxWidth: .infinity, minHeight: 40)
         }.buttonStyle(FilledButton(bg: Theme.ink))
-        Text("Notes in a few minutes, on this Mac").font(.system(size: 12)).foregroundStyle(Theme.ink3).frame(maxWidth: .infinity)
+        Text("Notes in a few minutes, on this Mac").font(Theme.ui(12)).foregroundStyle(Theme.ink3).frame(maxWidth: .infinity)
     }
 }
 
@@ -190,10 +190,10 @@ struct SegmentButton: View {
     @StateObject var h = HoverBox()
     var body: some View {
         Button(action: action) {
-            Text(title).font(.system(size: 13, weight: on ? .semibold : .medium)).foregroundStyle(on ? Theme.ink : Theme.ink2)
+            Text(title).font(Theme.ui(13, on ? .semibold : .medium)).foregroundStyle(on ? Theme.ink : Theme.ink2)
                 .frame(maxWidth: .infinity, minHeight: 30)
-                .background(RoundedRectangle(cornerRadius: 7).fill(on ? Color.white : (h.on ? Color.white.opacity(0.5) : .clear))
-                    .shadow(color: .black.opacity(on ? 0.08 : 0), radius: 1, y: 1))
+                .background(RoundedRectangle(cornerRadius: Theme.Radius.segment).fill(on ? Theme.card : (h.on ? Theme.card.opacity(0.5) : .clear))
+                    .shadow(color: on ? Theme.segmentShadow : .clear, radius: 1, y: 1))
         }
         .buttonStyle(.plain).tracksHover(h).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -209,9 +209,9 @@ struct MenuRow: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: icon).font(.system(size: 13)).foregroundStyle(Theme.ink2).frame(width: 18)
-                Text(title).font(.system(size: 13)).foregroundStyle(Theme.ink)
+                Text(title).font(Theme.ui(13)).foregroundStyle(Theme.ink)
                 Spacer()
-                if let s = shortcut { Text(s).font(.system(size: 12)).foregroundStyle(Theme.ink3) }
+                if let s = shortcut { Text(s).font(Theme.ui(12)).foregroundStyle(Theme.ink3) }
             }
             .padding(.horizontal, 8).padding(.vertical, 6)
             .contentShape(Rectangle())
@@ -236,7 +236,7 @@ struct LevelRow: View {
     let label: String; let level: Float
     var body: some View {
         HStack(spacing: 10) {
-            Text(label).font(.system(size: 12)).foregroundStyle(Theme.ink2).frame(width: 70, alignment: .leading)
+            Text(label).font(Theme.ui(12)).foregroundStyle(Theme.ink2).frame(width: 70, alignment: .leading)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.line)
@@ -258,8 +258,8 @@ struct LiveWindow: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 HushGlyph(dot: model.isRecording ? Theme.rec : Theme.indigo, dotScale: model.isRecording ? 1.35 : 1).frame(width: 24, height: 22)
-                Text(model.isRecording ? "Recording" : "Not recording").font(.system(size: 14, weight: .semibold))
-                if model.isRecording { Text(formatTime(model.elapsed)).font(.system(size: 14).monospacedDigit()).foregroundStyle(Theme.ink3) }
+                Text(model.isRecording ? "Recording" : "Not recording").font(Theme.ui(14, .semibold))
+                if model.isRecording { Text(formatTime(model.elapsed)).font(Theme.ui(14).monospacedDigit()).foregroundStyle(Theme.ink3) }
                 Pill(text: model.recordingMode == .call ? "Online call" : "In the room")
                 Spacer()
                 Button(model.prompterVisible ? "Hide prompter ⌃⌥H" : "Show prompter ⌃⌥H") { model.togglePrompter() }.buttonStyle(OutlineButton()).frame(height: 30)
@@ -270,7 +270,7 @@ struct LiveWindow: View {
             VStack(alignment: .leading, spacing: 4) {
                 TextField("Meeting title", text: $model.liveTitle).textFieldStyle(.plain).font(Theme.serif(32))
                 Text(model.recordingMode == .call ? "You and the call · notes stay on this Mac" : "Everyone in the room · notes stay on this Mac")
-                    .font(.system(size: 13)).foregroundStyle(Theme.ink3)
+                    .font(Theme.ui(13)).foregroundStyle(Theme.ink3)
             }
             .padding(.horizontal, 24).padding(.top, 16).frame(maxWidth: .infinity, alignment: .leading)
 
@@ -296,16 +296,16 @@ struct LiveWindow: View {
 
     func tabButton(_ title: String, _ i: Int) -> some View {
         Button { tab.index = i } label: {
-            Text(title).font(.system(size: 14, weight: tab.index == i ? .semibold : .medium))
+            Text(title).font(Theme.ui(14, tab.index == i ? .semibold : .medium))
         }.buttonStyle(TabStyle(selected: tab.index == i))
     }
 
     var notes: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Type what matters to you. The summary uses your notes as hints.").font(.system(size: 12)).foregroundStyle(Theme.ink3)
-            TextEditor(text: $model.liveNotes).font(.system(size: 15)).scrollContentBackground(.hidden)
-                .padding(8).background(Color.white, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line))
+            Text("Type what matters to you. The summary uses your notes as hints.").font(Theme.ui(12)).foregroundStyle(Theme.ink3)
+            TextEditor(text: $model.liveNotes).font(Theme.ui(15)).scrollContentBackground(.hidden)
+                .padding(8).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.button))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.button).stroke(Theme.line))
         }.padding(20)
     }
 
@@ -315,26 +315,26 @@ struct LiveWindow: View {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if model.liveLines.isEmpty {
                         Text(model.isRecording ? "Listening… lines appear a few seconds after people speak." : "Start a recording from the menu bar.")
-                            .font(.system(size: 14)).foregroundStyle(Theme.ink3).padding(.top, 8)
+                            .font(Theme.ui(14)).foregroundStyle(Theme.ink3).padding(.top, 8)
                     }
                     ForEach(model.liveLines) { l in
                         HStack(alignment: .top, spacing: 12) {
-                            Text(l.who == "me" ? "You" : l.who == "room" ? "Room" : "Them").font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(l.who == "me" ? Theme.ink : Theme.rgb(0x7A3E06)).frame(width: 52, alignment: .leading)
+                            Text(l.who == "me" ? "You" : l.who == "room" ? "Room" : "Them").font(Theme.ui(13, .semibold))
+                                .foregroundStyle(l.who == "me" ? Theme.ink : Theme.speaker2).frame(width: 52, alignment: .leading)
                             VStack(alignment: .leading, spacing: 4) {
                                 // Rough text (still changing) is grey; the final text replaces it in the same row.
-                                Text(l.text).font(.system(size: 15)).foregroundStyle(l.isPartial ? AnyShapeStyle(Theme.ink3) : AnyShapeStyle(.primary))
+                                Text(l.text).font(Theme.ui(15)).foregroundStyle(l.isPartial ? AnyShapeStyle(Theme.ink3) : AnyShapeStyle(.primary))
                                     .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                                     .accessibilityLabel(l.isPartial ? "Rough text: \(l.text)" : l.text)
                                 if let q = l.question {
                                     Text(q == model.prompterQuestion ? "Question · answer is on the prompter"
                                          : (model.config.prompterAutoAnswer ? "Question · pick it on the prompter for an answer" : "Question · press ⌃⌥A for an answer"))
-                                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.indigo)
+                                        .font(Theme.ui(12, .semibold)).foregroundStyle(Theme.indigo)
                                 }
                             }
                         }
                         .padding(l.question != nil ? 10 : 0)
-                        .background(l.question != nil ? Theme.indigoSoft : .clear, in: RoundedRectangle(cornerRadius: 10))
+                        .background(l.question != nil ? Theme.indigoSoft : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.button))
                         .id(l.id)
                     }
                     if model.catchUpBusy || !model.catchUp.isEmpty { catchUpCard.id("catchup") }
@@ -346,9 +346,9 @@ struct LiveWindow: View {
             .overlay(alignment: .bottomTrailing) {
                 if !scroll.follow {
                     Button { scroll.follow = true; withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } } label: {
-                        Label("Jump to bottom", systemImage: "arrow.down").font(.system(size: 13, weight: .semibold)).padding(.horizontal, 6).frame(minHeight: 30)
+                        Label("Jump to bottom", systemImage: "arrow.down").font(Theme.ui(13, .semibold)).padding(.horizontal, 6).frame(minHeight: 30)
                     }
-                    .buttonStyle(OutlineButton()).background(Theme.panel, in: RoundedRectangle(cornerRadius: 8)).padding(16)
+                    .buttonStyle(OutlineButton()).background(Theme.panel, in: RoundedRectangle(cornerRadius: Theme.Radius.input)).padding(16)
                 }
             }
             .onChange(of: model.liveLines) { _ in if scroll.follow { withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } } }
@@ -370,29 +370,29 @@ struct LiveWindow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("What you ").font(Theme.serif(22)) + Text("missed").font(Theme.serif(22, italic: true))
-                Text("last 5 minutes").font(.system(size: 12)).foregroundStyle(Theme.ink3)
+                Text("last 5 minutes").font(Theme.ui(12)).foregroundStyle(Theme.ink3)
                 Spacer()
-                if !model.catchUpBusy { Button("Close") { model.catchUp = [] }.buttonStyle(LinkStyle()).font(.caption).tint(Theme.indigo) }
+                if !model.catchUpBusy { Button("Close") { model.catchUp = [] }.buttonStyle(LinkStyle()).font(Theme.ui(10)).tint(Theme.indigo) }
             }
             if model.catchUpBusy { ProgressView().controlSize(.small) }
             ForEach(model.catchUp, id: \.self) { b in
-                HStack(alignment: .top, spacing: 8) { Text("•"); Text(b).fixedSize(horizontal: false, vertical: true) }.font(.system(size: 14))
+                HStack(alignment: .top, spacing: 8) { Text("•").font(Theme.symbol(14)); Text(b).fixedSize(horizontal: false, vertical: true) }.font(Theme.ui(14))
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.rgb(0xF7F6FE), in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.rgb(0xE2DFF7)))
+        .background(Theme.catchupBg, in: RoundedRectangle(cornerRadius: Theme.Radius.callout))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.callout).stroke(Theme.catchupLine))
     }
 
     var askCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("You asked").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.ink3)
+            Text("You asked").font(Theme.ui(12, .semibold)).foregroundStyle(Theme.ink3)
             if model.askBusy { ProgressView().controlSize(.small) }
-            if let a = model.askAnswer { Text(a).font(.system(size: 14)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
+            if let a = model.askAnswer { Text(a).font(Theme.ui(14)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.callout))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.callout).stroke(Theme.line))
     }
 
     var bottomBar: some View {
@@ -400,21 +400,21 @@ struct LiveWindow: View {
             HStack(spacing: 4) {
                 Text("Tell everyone you are taking notes.").foregroundStyle(Theme.ink3)
                 Button("Copy consent message") { model.copyConsent() }.buttonStyle(LinkStyle()).tint(Theme.indigo)
-            }.font(.system(size: 12))
+            }.font(Theme.ui(12))
             HStack(spacing: 8) {
                 if model.isRecording {
                     Button { model.stopRecording() } label: {
-                        HStack(spacing: 8) { RoundedRectangle(cornerRadius: 2).fill(.white).frame(width: 9, height: 9); Text("Stop") }
+                        HStack(spacing: 8) { RoundedRectangle(cornerRadius: Theme.Radius.tag).fill(Theme.onFill).frame(width: 9, height: 9); Text("Stop") }
                             .padding(.horizontal, 16).frame(minHeight: 40)
                     }.buttonStyle(FilledButton(bg: Theme.ink))
                 } else {
                     Button { model.startRecording(mode: model.recordingMode) } label: {
-                        HStack(spacing: 8) { Circle().fill(.white).frame(width: 9, height: 9); Text("Record") }.padding(.horizontal, 16).frame(minHeight: 40)
+                        HStack(spacing: 8) { Circle().fill(Theme.onFill).frame(width: 9, height: 9); Text("Record") }.padding(.horizontal, 16).frame(minHeight: 40)
                     }.buttonStyle(FilledButton(bg: Theme.indigo))
                 }
                 TextField("Ask anything about this meeting", text: $model.askText)
-                    .textFieldStyle(.plain).font(.system(size: 14)).padding(.horizontal, 14).frame(minHeight: 40)
-                    .background(Color.white, in: Capsule()).overlay(Capsule().stroke(Theme.line))
+                    .textFieldStyle(.plain).font(Theme.ui(14)).padding(.horizontal, 14).frame(minHeight: 40)
+                    .background(Theme.card, in: Capsule()).overlay(Capsule().stroke(Theme.line))
                     .onSubmit { model.askLive() }
                 Button { model.whatDidIMiss(); tab.index = 1 } label: { Text("What did I miss?").padding(.horizontal, 14).frame(minHeight: 40) }
                     .buttonStyle(FilledButton(bg: Theme.indigo)).disabled(model.catchUpBusy)
@@ -456,7 +456,7 @@ struct LibraryView: View {
                         VStack(spacing: 10) {
                             HushGlyph.onLight.frame(width: 64, height: 58).opacity(0.5)
                             Text(model.meetings.isEmpty ? "No meetings yet" : "Pick a meeting").font(Theme.serif(28))
-                            Text("Record one from the menu bar, or import an audio file.").font(.system(size: 13)).foregroundStyle(Theme.ink3)
+                            Text("Record one from the menu bar, or import an audio file.").font(Theme.ui(13)).foregroundStyle(Theme.ink3)
                         }.frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
@@ -474,20 +474,20 @@ struct LibraryView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 HushGlyph.onLight.frame(width: 28, height: 25)
-                Text("Hush").font(.system(size: 17, weight: .semibold)).kerning(-0.3)
+                Text("Hush").font(Theme.ui(17, .semibold)).kerning(-0.3)
                 Spacer()
                 Button { model.toggleRecording() } label: {
-                    Text(model.isRecording ? "■ Stop" : "● Record").padding(.horizontal, 10).frame(minHeight: 30)
+                    (Text(model.isRecording ? "■" : "●").font(Theme.symbol(14, .semibold)) + Text(model.isRecording ? " Stop" : " Record")).padding(.horizontal, 10).frame(minHeight: 30)
                 }.buttonStyle(FilledButton(bg: model.isRecording ? Theme.ink : Theme.indigo))
             }
             TextField("Search words, people, tasks", text: $model.libQuery)
-                .textFieldStyle(.plain).font(.system(size: 13)).padding(.horizontal, 10).frame(minHeight: 34)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 8)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.line))
+                .textFieldStyle(.plain).font(Theme.ui(13)).padding(.horizontal, 10).frame(minHeight: 34)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.input)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.input).stroke(Theme.line))
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(groups, id: \.0) { g in
-                            Text(g.0.uppercased()).font(.system(size: 11, weight: .semibold)).kerning(0.6).foregroundStyle(Theme.ink3).padding(.top, 8).padding(.horizontal, 8)
+                            Text(g.0.uppercased()).font(Theme.ui(11, .semibold)).kerning(0.6).foregroundStyle(Theme.ink3).padding(.top, 8).padding(.horizontal, 8)
                             ForEach(g.1, id: \.id) { m in row(m).id(m.id) }
                         }
                     }
@@ -499,9 +499,9 @@ struct LibraryView: View {
             HStack {
                 Button { model.importAudio() } label: { Label("Import audio", systemImage: "square.and.arrow.down") }.buttonStyle(LinkStyle(color: Theme.ink2))
                 Spacer()
-            }.font(.system(size: 12))
+            }.font(Theme.ui(12))
             let open = model.meetings.reduce(0) { $0 + ($1.summary?.actionItems.filter { !$0.done }.count ?? 0) }
-            Text("Open tasks across meetings: \(open)").font(.system(size: 12)).foregroundStyle(Theme.ink3)
+            Text("Open tasks across meetings: \(open)").font(Theme.ui(12)).foregroundStyle(Theme.ink3)
         }
         .padding(.horizontal, 14).padding(.vertical, 18)
     }
@@ -527,7 +527,7 @@ struct LibraryView: View {
                     Text("\(f.string(from: m.createdAt)) · \(formatTime(m.duration)) · \(m.speakers.count) speaker\(m.speakers.count == 1 ? "" : "s")")
                     if let b = model.busy[m.id] { Text(b).foregroundStyle(.orange).lineLimit(1) }
                     else if m.status != .ready { Text(m.status.rawValue) }
-                }.font(.system(size: 12)).foregroundStyle(Theme.ink3)
+                }.font(Theme.ui(12)).foregroundStyle(Theme.ink3)
                 if let b = model.busy[m.id], let pct = Double(b.split(separator: "(").last?.prefix(while: { $0.isNumber }) ?? "") {
                     ProgressView(value: pct / 100).tint(Theme.indigo)
                 }
@@ -585,7 +585,7 @@ struct MeetingDetail: View {
                         .lineLimit(1...3).onSubmit { st.saveEdits(); model.reload() }
                         .textFieldStyle(.plain).font(Theme.serif(32))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if let b = model.busy[meeting.id] { ProgressView().controlSize(.small); Text(b).font(.caption).foregroundStyle(Theme.ink3) }
+                    if let b = model.busy[meeting.id] { ProgressView().controlSize(.small); Text(b).font(Theme.ui(10)).foregroundStyle(Theme.ink3) }
                     Button("Copy as Markdown") {
                         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(Markdown.export(meeting), forType: .string)
                     }.buttonStyle(OutlineButton()).frame(height: 32)
@@ -598,14 +598,14 @@ struct MeetingDetail: View {
                         Button("Delete meeting", role: .destructive) { model.delete(meeting.id) }
                     } label: { Image(systemName: "ellipsis.circle") }.menuStyle(.borderlessButton).frame(width: 36)
                 }
-                Text(meta).font(.system(size: 13)).foregroundStyle(Theme.ink3)
+                Text(meta).font(Theme.ui(13)).foregroundStyle(Theme.ink3)
                 HStack(spacing: 8) {
-                    Text("Speakers").font(.system(size: 12)).foregroundStyle(Theme.ink3)
+                    Text("Speakers").font(Theme.ui(12)).foregroundStyle(Theme.ink3)
                     ForEach(Array(meeting.speakers.enumerated()), id: \.offset) { i, spk in
                         Button { st.tab = 4 } label: {
-                            Pill(text: "\(meeting.displayName(spk)) · \(meeting.segments.filter { $0.speaker == spk }.count) ✎",
-                                 fg: [Theme.rgb(0x2B2B8A), Theme.rgb(0x7A3E06), Theme.ok, Theme.ink2][i % 4],
-                                 bg: [Theme.rgb(0xE6E6FB), Theme.rgb(0xFCEBD9), Theme.okSoft, Theme.chip][i % 4])
+                            Pill(text: "\(meeting.displayName(spk)) · \(meeting.segments.filter { $0.speaker == spk }.count) ", glyph: "✎",
+                                 fg: [Theme.accentDeep, Theme.speaker2, Theme.ok, Theme.ink2][i % 4],
+                                 bg: [Theme.accentTint, Theme.speaker2Bg, Theme.okSoft, Theme.chip][i % 4])
                         }.buttonStyle(ChipStyle()).help("Rename speakers")
                     }
                 }
@@ -613,7 +613,7 @@ struct MeetingDetail: View {
                     ForEach(Array(tabs.enumerated()), id: \.offset) { i, t in
                         Button { st.tab = i } label: {
                             HStack(spacing: 6) {
-                                Text(t).font(.system(size: 14, weight: st.tab == i ? .semibold : .medium))
+                                Text(t).font(Theme.ui(14, st.tab == i ? .semibold : .medium))
                                 if t == "Tasks", let n = meeting.summary?.actionItems.count, n > 0 { Pill(text: "\(n)") }
                             }
                         }.buttonStyle(TabStyle(selected: st.tab == i))
@@ -649,14 +649,14 @@ struct MeetingDetail: View {
     }
 
     func heading(_ s: String) -> some View {
-        Text(s.uppercased()).font(.system(size: 12, weight: .bold)).kerning(0.5).foregroundStyle(Theme.ink2).padding(.top, 8)
+        Text(s.uppercased()).font(Theme.ui(12, .bold)).kerning(0.5).foregroundStyle(Theme.ink2).padding(.top, 8)
     }
 
     @ViewBuilder var summaryTab: some View {
         if let s = meeting.summary {
-            Text(s.summary).font(.system(size: 15)).lineSpacing(4).textSelection(.enabled)
-            if !s.decisions.isEmpty { heading("Decisions"); ForEach(s.decisions, id: \.self) { Text("• \($0)").font(.system(size: 14)).textSelection(.enabled) } }
-            if !s.openQuestions.isEmpty { heading("Open questions"); ForEach(s.openQuestions, id: \.self) { Text("• \($0)").font(.system(size: 14)).textSelection(.enabled) } }
+            Text(s.summary).font(Theme.ui(15)).lineSpacing(4).textSelection(.enabled)
+            if !s.decisions.isEmpty { heading("Decisions"); ForEach(s.decisions, id: \.self) { Text("• \($0)").font(Theme.ui(14)).textSelection(.enabled) } }
+            if !s.openQuestions.isEmpty { heading("Open questions"); ForEach(s.openQuestions, id: \.self) { Text("• \($0)").font(Theme.ui(14)).textSelection(.enabled) } }
         } else if let b = model.busy[meeting.id] {
             Text("Making the notes: \(b)").foregroundStyle(Theme.ink3)
         } else if meeting.segments.isEmpty {
@@ -680,17 +680,17 @@ struct MeetingDetail: View {
             Text(meeting.status == .failed
                  ? "The full transcript failed, so these are the live captions from the call. They are rougher, but nothing is lost."
                  : "Live captions from the call. The full transcript replaces them after processing.")
-                .font(.system(size: 13)).foregroundStyle(Theme.ink3)
+                .font(Theme.ui(13)).foregroundStyle(Theme.ink3)
             if meeting.status == .failed && model.busy[meeting.id] == nil {
                 Button("Transcribe again") { model.process(meeting.id) }.buttonStyle(OutlineButton()).frame(width: 160, height: 34)
             }
-            Text(live).font(.system(size: 14)).lineSpacing(3).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            Text(live).font(Theme.ui(14)).lineSpacing(3).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
         }
         ForEach(Array(meeting.segments.enumerated()), id: \.offset) { _, s in
             HStack(alignment: .top, spacing: 12) {
-                Text(formatTime(s.start)).font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.ink3).frame(width: 46, alignment: .leading)
-                Text(meeting.displayName(s.speaker)).font(.system(size: 13, weight: .semibold)).frame(width: 90, alignment: .leading)
-                Text(s.text).font(.system(size: 14)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                Text(formatTime(s.start)).font(Theme.ui(12).monospacedDigit()).foregroundStyle(Theme.ink3).frame(width: 46, alignment: .leading)
+                Text(meeting.displayName(s.speaker)).font(Theme.ui(13, .semibold)).frame(width: 90, alignment: .leading)
+                Text(s.text).font(Theme.ui(14)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -709,15 +709,15 @@ struct MeetingDetail: View {
                 }))
                     .toggleStyle(.checkbox).labelsHidden()
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(a.task).font(.system(size: 14)).strikethrough(a.done).fixedSize(horizontal: false, vertical: true)
+                    Text(a.task).font(Theme.ui(14)).strikethrough(a.done).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
-                        Pill(text: a.owner ?? "Unassigned", fg: Theme.rgb(0x2B2B8A), bg: Theme.rgb(0xE6E6FB))
+                        Pill(text: a.owner ?? "Unassigned", fg: Theme.accentDeep, bg: Theme.accentTint)
                         if let d = a.due { Pill(text: d) }
                     }
                 }
             }
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.button)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.button).stroke(Theme.line))
             .opacity(a.done ? 0.6 : 1)
         }
         if !items.isEmpty {
@@ -729,28 +729,28 @@ struct MeetingDetail: View {
     }
 
     @ViewBuilder var notesTab: some View {
-        Text("Your own notes from this meeting. The summary uses them as hints.").font(.system(size: 12)).foregroundStyle(Theme.ink3)
+        Text("Your own notes from this meeting. The summary uses them as hints.").font(Theme.ui(12)).foregroundStyle(Theme.ink3)
         TextEditor(text: Binding(get: { st.meeting.userNotes ?? "" }, set: { st.meeting.userNotes = $0 }))
-            .font(.system(size: 14)).scrollContentBackground(.hidden).frame(minHeight: 220).padding(8)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line))
+            .font(Theme.ui(14)).scrollContentBackground(.hidden).frame(minHeight: 220).padding(8)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.button)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.button).stroke(Theme.line))
         SaveButton(title: "Save notes", outline: true) { st.saveEdits(); model.reload() }.frame(width: 120, height: 32)
     }
 
     @ViewBuilder var speakersTab: some View {
         if meeting.speakers.isEmpty {
             Text("Speakers appear here after the full transcript is made. Then you can give each one a real name.")
-                .font(.system(size: 13)).foregroundStyle(Theme.ink3)
+                .font(Theme.ui(13)).foregroundStyle(Theme.ink3)
             if model.busy[meeting.id] == nil {
                 Button("Transcribe now") { model.process(meeting.id) }.buttonStyle(OutlineButton()).frame(width: 160, height: 34)
             }
         } else {
-        Text("Give speakers real names. The transcript and export use these names. Click Summarize again to use them in the summary too.").font(.system(size: 13)).foregroundStyle(Theme.ink3)
+        Text("Give speakers real names. The transcript and export use these names. Click Summarize again to use them in the summary too.").font(Theme.ui(13)).foregroundStyle(Theme.ink3)
         ForEach(meeting.speakers, id: \.self) { spk in
             HStack {
                 Text(spk == "me" ? "Me" : spk.replacingOccurrences(of: "spk", with: "Speaker ")).frame(width: 90, alignment: .leading)
                 TextField("Name", text: Binding(get: { meeting.speakerNames[spk] ?? "" }, set: { st.meeting.speakerNames[spk] = $0 }),
                           onCommit: { st.saveEdits(); model.reload() })
-                Text("\(meeting.segments.filter { $0.speaker == spk }.count) turns").font(.caption).foregroundStyle(Theme.ink3)
+                Text("\(meeting.segments.filter { $0.speaker == spk }.count) turns").font(Theme.ui(10)).foregroundStyle(Theme.ink3)
             }
         }
         SaveButton(title: "Save names", outline: true) { st.saveEdits(); model.reload() }.frame(width: 120, height: 32)
@@ -833,7 +833,7 @@ struct SettingsView: View {
                     TextField("codex command", text: $model.config.codexPath, prompt: Text("found automatically"))
                     TextField("Codex folder", text: $model.config.codexHome, prompt: Text("~/.codex (CODEX_HOME)"))
                     Text("Uses your Codex login (run `codex login` once). Works with a free ChatGPT account using the gpt-6-luna model; Hush switches to it automatically if your plan does not allow the default model.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(Theme.ui(10)).foregroundStyle(.secondary)
                 }
                 if [.openAICompatible, .anthropic, .gemini].contains(model.config.provider) {
                     SecureField("API key", text: $model.settingsKey, prompt: Text("stored in the macOS Keychain"))
@@ -843,16 +843,16 @@ struct SettingsView: View {
                     }
                 }
                 if model.config.provider == .gemini {
-                    Text(GeminiGuideView.privacyNote).font(.caption).foregroundStyle(.secondary)
+                    Text(GeminiGuideView.privacyNote).font(Theme.ui(10)).foregroundStyle(.secondary)
                 }
                 Button("Set up free AI on this Mac (Ollama)…") { model.openWindowAction?("ollama") }.buttonStyle(LinkStyle())
                 HStack {
                     Button("Test") { test() }.buttonStyle(OutlineButton())
-                    Text(model.settingsTest).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    Text(model.settingsTest).font(Theme.ui(10)).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Toggle("Hide passwords, keys and card/ID numbers before sending", isOn: $model.config.maskSecrets)
                 Text("Only transcript text you summarize or ask about is sent to this provider. Audio never leaves your Mac.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(Theme.ui(10)).foregroundStyle(.secondary)
             }
             Section("Prompter") {
                 Picker("Prompter style", selection: $model.config.prompterStyle) {
@@ -863,7 +863,7 @@ struct SettingsView: View {
                     Text("Same as summaries").tag(ProviderKind?.none)
                     ForEach(ProviderKind.allCases.filter { $0 != .none }, id: \.self) { Text($0.label).tag(ProviderKind?.some($0)) }
                 }
-                Text("Tip: a local Ollama model answers in about 2 s; Claude Code CLI in about 5-7 s but writes better answers.").font(.caption).foregroundStyle(.secondary)
+                Text("Tip: a local Ollama model answers in about 2 s; Claude Code CLI in about 5-7 s but writes better answers.").font(Theme.ui(10)).foregroundStyle(.secondary)
                 Toggle("Answer questions from others automatically", isOn: $model.config.prompterAutoAnswer)
                 Slider(value: Binding(get: { model.config.prompterOpacity }, set: { model.setOpacity($0) }), in: 0.3...1) { Text("Opacity") }
                 TextField("Your name", text: $model.config.userName, prompt: Text("used in the prompter"))
@@ -874,7 +874,7 @@ struct SettingsView: View {
                         if p.runModal() == .OK, let u = p.url { model.config.contextFile = u.path }
                     }
                 }
-                Text("⌃⌥H show/hide · ⌃⌥A answer last question · ⌃⌥R start/stop recording").font(.caption).foregroundStyle(.secondary)
+                Text("⌃⌥H show/hide · ⌃⌥A answer last question · ⌃⌥R start/stop recording").font(Theme.ui(10)).foregroundStyle(.secondary)
             }
             Section("Transcription (on this Mac)") {
                 Picker("Model", selection: $model.config.asrModel) {
@@ -887,7 +887,7 @@ struct SettingsView: View {
                 }
                 Toggle("Show rough text while people speak", isOn: $model.config.livePartials)
                 Text("Grey text appears about 2 s after someone starts to speak, then the final text replaces it. Off: text shows when a phrase ends. Takes effect at the next recording.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(Theme.ui(10)).foregroundStyle(.secondary)
                 Picker("Language", selection: $model.config.language) {
                     Text("Auto (mixed languages)").tag("auto"); Text("Indonesian").tag("id"); Text("English").tag("en")
                 }
@@ -906,19 +906,19 @@ struct SettingsView: View {
                         }
                     }
                     Text("Hush only keeps these languages. Lines it guesses as another language are transcribed again. Javanese is less accurate than Indonesian.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(Theme.ui(10)).foregroundStyle(.secondary)
                 }
                 TextField("Names and words", text: $model.config.vocabulary, prompt: Text("e.g. Kartika, Tokobaru, Lumio"), axis: .vertical)
                     .lineLimit(2...4)
                 Text("Hush spells these the way you write them. With a list, the transcript after the meeting takes longer.")
-                    .font(.caption).foregroundStyle(.secondary)
-                Text("Meetings are stored in \(Paths.meetings.path)").font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                    .font(Theme.ui(10)).foregroundStyle(.secondary)
+                Text("Meetings are stored in \(Paths.meetings.path)").font(Theme.ui(10)).foregroundStyle(.secondary).textSelection(.enabled)
             }
             Section("Consent") {
-                Text(model.consentMessage).font(.callout)
+                Text(model.consentMessage).font(Theme.ui(12))
                 Button("Copy consent message") { model.copyConsent() }
                 Text("You are responsible for telling people they are being recorded and for following the rules of each meeting, interview or exam.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(Theme.ui(10)).foregroundStyle(.secondary)
             }
             HStack { Spacer(); SaveButton { model.saveConfig() }.keyboardShortcut(.defaultAction) }
         }

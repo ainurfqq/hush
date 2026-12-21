@@ -65,7 +65,7 @@ struct OnboardingView: View {
                 ForEach(Array(ob.steps.enumerated()), id: \.offset) { i, name in
                     HStack(spacing: 6) {
                         Circle().fill(i <= ob.step ? Theme.indigo : Theme.line).frame(width: 8, height: 8)
-                        Text(name).font(.system(size: 12, weight: i == ob.step ? .semibold : .regular)).foregroundStyle(i == ob.step ? Theme.ink : Theme.ink3)
+                        Text(name).font(Theme.ui(12, i == ob.step ? .semibold : .regular)).foregroundStyle(i == ob.step ? Theme.ink : Theme.ink3)
                     }
                     if i < ob.steps.count - 1 { Rectangle().fill(Theme.line).frame(height: 1).frame(maxWidth: 24) }
                 }
@@ -90,7 +90,7 @@ struct OnboardingView: View {
                 if ob.step > 0 { Button("Back") { ob.step -= 1 }.buttonStyle(OutlineButton()) }
                 Spacer()
                 if ob.step < ob.steps.count - 1 {
-                    Button("Skip setup") { finish() }.buttonStyle(LinkStyle(color: Theme.ink3)).font(.system(size: 12)).padding(.trailing, 8)
+                    Button("Skip setup") { finish() }.buttonStyle(LinkStyle(color: Theme.ink3)).font(Theme.ui(12)).padding(.trailing, 8)
                     Button(ob.step == 0 ? "Get started" : "Next") { ob.step += 1 }.buttonStyle(FilledButton(bg: Theme.indigo))
                 } else {
                     Button("Start using Hush") { finish() }.buttonStyle(FilledButton(bg: Theme.ink))
@@ -106,7 +106,7 @@ struct OnboardingView: View {
     func finish() { model.config.setupDone = true; model.saveConfig(); ob.step = 0; dismissWindow(id: "setup") }
 
     func title(_ a: String, _ b: String) -> some View { (Text(a).font(Theme.serif(36)) + Text(b).font(Theme.serif(36, italic: true))) }
-    func lead(_ s: String) -> some View { Text(s).font(.system(size: 14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true) }
+    func lead(_ s: String) -> some View { Text(s).font(Theme.ui(14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true) }
 
     // 1
     @ViewBuilder var welcome: some View {
@@ -120,21 +120,21 @@ struct OnboardingView: View {
         }
         HStack(spacing: 8) {
             Image(systemName: "lock.fill").foregroundStyle(Theme.ok)
-            Text("Audio and notes stay on this Mac. Nothing is uploaded unless you choose an online AI.").font(.system(size: 12)).foregroundStyle(Theme.ok)
+            Text("Audio and notes stay on this Mac. Nothing is uploaded unless you choose an online AI.").font(Theme.ui(12)).foregroundStyle(Theme.ok)
         }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Theme.okSoft, in: RoundedRectangle(cornerRadius: 10))
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Theme.okSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.button))
     }
 
     func feature(_ icon: String, _ t: String, _ d: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Theme.indigo).frame(width: 34, height: 34).background(Theme.indigoSoft, in: RoundedRectangle(cornerRadius: 9))
+            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Theme.indigo).frame(width: 34, height: 34).background(Theme.indigoSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
             VStack(alignment: .leading, spacing: 3) {
-                Text(t).font(.system(size: 14, weight: .semibold))
-                Text(d).font(.system(size: 13)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(t).font(Theme.ui(14, .semibold))
+                Text(d).font(Theme.ui(13)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .padding(12).background(Color.white, in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line))
+        .padding(12).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
     }
 
     // 2
@@ -153,7 +153,7 @@ struct OnboardingView: View {
                 : perm.done ? testResult : "Click Test, then play any video with sound and say something. If macOS asks for \"System Audio Recording\", click Allow.") {
             if !perm.running { Button(perm.done ? "Test again" : "Test 10 seconds") { perm.run() }.buttonStyle(FilledButton(bg: Theme.indigo)) }
         }
-        if let e = perm.error { Text(e).font(.system(size: 12)).foregroundStyle(Theme.rec) }
+        if let e = perm.error { Text(e).font(Theme.ui(12)).foregroundStyle(Theme.rec) }
     }
 
     var testResult: String {
@@ -169,13 +169,13 @@ struct OnboardingView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 20)).foregroundStyle(done ? Theme.ok : Theme.ink3)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 14, weight: .semibold))
-                Text(detail).font(.system(size: 12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(Theme.ui(14, .semibold))
+                Text(detail).font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             button()
         }
-        .padding(14).background(Color.white, in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line))
+        .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
     }
 
     // 3
@@ -210,13 +210,13 @@ struct OnboardingView: View {
         let on = model.config.prompterStyle == tag
         return Button { model.config.prompterStyle = tag; model.saveConfig() } label: {
             VStack(alignment: .leading, spacing: 6) {
-                HStack { Text(t).font(.system(size: 14, weight: .semibold)); Spacer(); Image(systemName: on ? "largecircle.fill.circle" : "circle").foregroundStyle(on ? Theme.indigo : Theme.ink3) }
-                Text(d).font(.system(size: 12)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+                HStack { Text(t).font(Theme.ui(14, .semibold)); Spacer(); Image(systemName: on ? "largecircle.fill.circle" : "circle").foregroundStyle(on ? Theme.indigo : Theme.ink3) }
+                Text(d).font(Theme.ui(12)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
             }
             .padding(14).frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-            .background(on ? Theme.indigoSoft : Color.white, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(on ? Theme.indigo : Theme.line, lineWidth: on ? 2 : 1))
-        }.buttonStyle(RowStyle(radius: 12))
+            .background(on ? Theme.indigoSoft : Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(on ? Theme.indigo : Theme.line, lineWidth: on ? 2 : 1))
+        }.buttonStyle(RowStyle(radius: Theme.Radius.card))
     }
 
     // 5
@@ -229,24 +229,24 @@ struct OnboardingView: View {
             tip("4", "After the meeting", "Click Stop. In about two minutes the notes are ready: summary, tasks with names and dates, the full transcript.")
         }
         VStack(alignment: .leading, spacing: 8) {
-            Text("Before you record people").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.rgb(0x6B4205))
-            Text("Tell them you are taking notes. Hush has a message ready to paste in the chat.").font(.system(size: 13)).foregroundStyle(Theme.rgb(0x4D3A1F))
-            Button("Copy consent message") { model.copyConsent() }.buttonStyle(LinkStyle()).font(.system(size: 13))
+            Text("Before you record people").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.warningTitle)
+            Text("Tell them you are taking notes. Hush has a message ready to paste in the chat.").font(Theme.ui(13)).foregroundStyle(Theme.warningText)
+            Button("Copy consent message") { model.copyConsent() }.buttonStyle(LinkStyle()).font(Theme.ui(13))
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.rgb(0xFFF7EB), in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.rgb(0xF3DDB6)))
+        .background(Theme.warningBg, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.warningLine))
     }
 
     func tip(_ n: String, _ t: String, _ d: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Text(n).font(Theme.serif(26)).foregroundStyle(Theme.indigo).frame(width: 26)
             VStack(alignment: .leading, spacing: 3) {
-                Text(t).font(.system(size: 14, weight: .semibold))
-                Text(d).font(.system(size: 13)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(t).font(Theme.ui(14, .semibold))
+                Text(d).font(Theme.ui(13)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .padding(12).background(Color.white, in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line))
+        .padding(12).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
     }
 }
 
@@ -305,23 +305,23 @@ struct AIChoiceCards: View {
                 Image(systemName: on ? "largecircle.fill.circle" : "circle").font(.system(size: 18)).foregroundStyle(on ? Theme.indigo : Theme.ink3)
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
-                        Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                        Text(title).font(Theme.ui(14, .semibold)).foregroundStyle(Theme.ink)
                         if let badge { Pill(text: badge, fg: Theme.indigo, bg: Theme.indigoSoft) }
                         if found && kind != .none { Pill(text: "Found on this Mac", fg: Theme.ok, bg: Theme.okSoft) }
                     }
-                    Text("+ " + pros).font(.system(size: 12)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
-                    Text("– " + cons).font(.system(size: 12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                    Text("+ " + pros).font(Theme.ui(12)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text("– " + cons).font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
                     if (kind == .codexCLI || kind == .openAICompatible || kind == .gemini) && !on {
-                        Text("Opens a short setup guide →").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.indigo)
+                        Text("Opens a short setup guide →").font(Theme.ui(12, .medium)).foregroundStyle(Theme.indigo)
                     }
                 }
                 Spacer(minLength: 0)
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(on ? Theme.indigoSoft : Color.white, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(on ? Theme.indigo : Theme.line, lineWidth: on ? 2 : 1))
+            .background(on ? Theme.indigoSoft : Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(on ? Theme.indigo : Theme.line, lineWidth: on ? 2 : 1))
         }
-        .buttonStyle(RowStyle(radius: 12))
+        .buttonStyle(RowStyle(radius: Theme.Radius.card))
     }
 }
 
@@ -365,7 +365,7 @@ struct CodexGuideView: View {
         VStack(alignment: .leading, spacing: 16) {
             (Text("Free AI with ").font(Theme.serif(34)) + Text("ChatGPT").font(Theme.serif(34, italic: true)))
             Text("Hush can use OpenAI's Codex with a free ChatGPT account. No API key: Hush uses the Codex login on this Mac. Transcript text goes to OpenAI when Hush summarizes or answers.")
-                .font(.system(size: 14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                .font(Theme.ui(14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
             step(1, st.installed, "Install Codex", st.installed ? "Installed." : "A small free command-line tool from OpenAI. Run one of these in Terminal:") {
                 if !st.installed {
                     if st.hasNpm { copyButton("npm i -g @openai/codex") }
@@ -379,7 +379,7 @@ struct CodexGuideView: View {
                 if st.loggedIn { Button("Use Codex") { use() }.buttonStyle(FilledButton(bg: Theme.ink)) }
             }
             Text("Free accounts can use the gpt-6-luna model; Hush switches to it by itself if your plan refuses another model. OpenAI does not publish the Free plan's limits.")
-                .font(.system(size: 12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                .font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
             HStack { Spacer(); Button("Check again") { st.refresh() }.buttonStyle(OutlineButton()) }
         }
         .padding(32).frame(width: 580).background(Theme.panel).tint(Theme.indigo)
@@ -409,17 +409,17 @@ struct CodexGuideView: View {
         HStack(alignment: .top, spacing: 12) {
             ZStack {
                 Circle().fill(done ? Theme.ok : Theme.chip).frame(width: 26, height: 26)
-                if done { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(.white) }
-                else { Text("\(n)").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink2) }
+                if done { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.onFill) }
+                else { Text("\(n)").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.ink2) }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 14, weight: .semibold))
-                Text(detail).font(.system(size: 12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(Theme.ui(14, .semibold))
+                Text(detail).font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 6) { buttons() }.padding(.top, 4)
             }
             Spacer(minLength: 0)
         }
-        .padding(14).background(Color.white, in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line))
+        .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
     }
 }
 

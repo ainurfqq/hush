@@ -78,7 +78,7 @@ struct OllamaGuideView: View {
         VStack(alignment: .leading, spacing: 16) {
             (Text("Free AI ").font(Theme.serif(36)) + Text("on this Mac").font(Theme.serif(36, italic: true)))
             Text("Ollama runs an AI model on your Mac. No account, no subscription, nothing leaves the Mac. Hush uses it for summaries, and on Macs with 16 GB or more also for live answers.")
-                .font(.system(size: 14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                .font(Theme.ui(14)).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
 
             step(1, done: st.installed, title: "Install Ollama", detail: st.installed ? "Installed." : "Free download from ollama.com (about 200 MB).") {
                 if !st.installed {
@@ -104,7 +104,7 @@ struct OllamaGuideView: View {
             }
 
             Text("Want better answers? Claude Code or an API key gives stronger summaries. You can switch any time in Settings → AI provider.")
-                .font(.system(size: 12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                .font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
             HStack { Spacer(); Button("Check again") { st.refresh() }.buttonStyle(OutlineButton()) }
         }
         .padding(32).frame(width: 580).background(Theme.panel).tint(Theme.indigo)
@@ -136,16 +136,16 @@ struct OllamaGuideView: View {
         HStack(alignment: .top, spacing: 12) {
             ZStack {
                 Circle().fill(done ? Theme.ok : Theme.chip).frame(width: 26, height: 26)
-                if done { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(.white) }
-                else { Text("\(n)").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink2) }
+                if done { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.onFill) }
+                else { Text("\(n)").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.ink2) }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 14, weight: .semibold))
-                Text(detail).font(.system(size: 12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(Theme.ui(14, .semibold))
+                Text(detail).font(Theme.ui(12)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) { buttons() }.padding(.top, 4)
             }
             Spacer(minLength: 0)
         }
-        .padding(14).background(Color.white, in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line))
+        .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card)).overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(Theme.line))
     }
 }

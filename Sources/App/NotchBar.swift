@@ -64,7 +64,7 @@ final class NotchController {
 
     init(model: AppModel) {
         self.model = model
-        host = NSHostingView(rootView: AnyView(NotchView().environmentObject(model).environmentObject(state)))
+        host = NSHostingView(rootView: AnyView(NotchView().environmentObject(model).environmentObject(state).font(Theme.ui(13))))
         host.wantsLayer = true; host.layer?.backgroundColor = NSColor.clear.cgColor
         panel.contentView = host
         panel.ignoresMouseEvents = false
@@ -187,8 +187,8 @@ struct NotchView: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 HStack(spacing: 7) {
-                    Circle().fill(Color(red: 1, green: 0.35, blue: 0.37)).frame(width: 8, height: 8)
-                    Text(formatTime(model.elapsed)).font(.system(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(.white)
+                    Circle().fill(Theme.notchRec).frame(width: 8, height: 8)
+                    Text(formatTime(model.elapsed)).font(Theme.ui(12, .semibold).monospacedDigit()).foregroundStyle(Theme.notchText)
                 }
                 .frame(width: 92, alignment: .center)
                 Spacer(minLength: notchW > 0 ? notchW : 120)
@@ -210,11 +210,11 @@ struct NotchView: View {
         .frame(width: w, height: barH + (isOpen ? st.contentHeight : 0), alignment: .top)
         .clipped()
         .background(
-            UnevenRoundedRectangle(cornerRadii: .init(topLeading: 0, bottomLeading: isOpen ? 22 : 14,
-                                                      bottomTrailing: isOpen ? 22 : 14, topTrailing: 0))
-                .fill(Color(red: 0.043, green: 0.043, blue: 0.051))
+            UnevenRoundedRectangle(cornerRadii: .init(topLeading: 0, bottomLeading: isOpen ? Theme.Radius.notchOpen : Theme.Radius.notchClosed,
+                                                      bottomTrailing: isOpen ? Theme.Radius.notchOpen : Theme.Radius.notchClosed, topTrailing: 0))
+                .fill(Theme.notch)
         )
-        .contentShape(UnevenRoundedRectangle(cornerRadii: .init(topLeading: 0, bottomLeading: 22, bottomTrailing: 22, topTrailing: 0)))
+        .contentShape(UnevenRoundedRectangle(cornerRadii: .init(topLeading: 0, bottomLeading: Theme.Radius.notchOpen, bottomTrailing: Theme.Radius.notchOpen, topTrailing: 0)))
         .onHover { NotchController.current?.hoverChanged($0) }
         .background(GeometryReader { g in
             Color.clear.onAppear { st.shapeSize = g.size }.onChange(of: g.size) { _, v in st.shapeSize = v }
@@ -229,7 +229,7 @@ struct NotchView: View {
         let heights: [CGFloat] = [0.4, 0.8, 0.6, 1.0, 0.5]
         return HStack(alignment: .center, spacing: 2) {
             ForEach(0..<5, id: \.self) { i in
-                Capsule().fill(Color(red: 0.61, green: 0.89, blue: 0.71))
+                Capsule().fill(Theme.notchMeter)
                     .frame(width: 3, height: max(3, 14 * heights[i] * max(0.2, lvl)))
             }
         }
@@ -239,23 +239,23 @@ struct NotchView: View {
     var hoverContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Text("Recording").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-                Text(model.liveTitle).font(.system(size: 12)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                Text("Recording").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.notchText)
+                Text(model.liveTitle).font(Theme.ui(12)).foregroundStyle(Theme.notchText2).lineLimit(1)
                 Spacer()
             }
             if let l = model.liveLines.last {
-                (Text(l.who == "me" ? "You  " : l.who == "room" ? "Room  " : "Them  ").bold().foregroundColor(Color(red: 0.95, green: 0.76, blue: 0.55))
-                 + Text(l.text).foregroundColor(.white.opacity(l.isPartial ? 0.5 : 0.85)))   // rough text is dimmer
-                    .font(.system(size: 13)).lineLimit(2)
+                (Text(l.who == "me" ? "You  " : l.who == "room" ? "Room  " : "Them  ").bold().foregroundColor(Theme.notchSpeaker)
+                 + Text(l.text).foregroundColor(Theme.notchText.opacity(l.isPartial ? 0.5 : 0.85)))   // rough text is dimmer
+                    .font(Theme.ui(13)).lineLimit(2)
             } else {
-                Text("Listening…").font(.system(size: 13)).foregroundStyle(.white.opacity(0.6))
+                Text("Listening…").font(Theme.ui(13)).foregroundStyle(Theme.notchText2)
             }
             HStack(spacing: 8) {
                 Button { model.openWindowAction?("live"); model.whatDidIMiss() } label: { Text("What did I miss?").frame(maxWidth: .infinity, minHeight: 30) }
                     .buttonStyle(FilledButton(bg: Theme.indigo))
                 Button { NotchController.current?.showQuestion() } label: { Text("Prompter").frame(minHeight: 30) }.buttonStyle(NotchOutline())
                 Button { LiveTab.shared.index = 0; model.openWindowAction?("live") } label: { Text("Notes").frame(minHeight: 30) }.buttonStyle(NotchOutline())
-                Button { model.stopRecording() } label: { Text("■ Stop").frame(minHeight: 30) }.buttonStyle(FilledButton(bg: Color(white: 0.22)))
+                Button { model.stopRecording() } label: { (Text("■").font(Theme.symbol(14, .semibold)) + Text(" Stop")).frame(minHeight: 30) }.buttonStyle(FilledButton(bg: Theme.notchStop))
             }
         }
         .padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 16)
@@ -264,23 +264,23 @@ struct NotchView: View {
     var questionContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text(model.prompterAskedAt.map { "They asked · " + ago($0) } ?? "Prompter").font(.system(size: 12)).foregroundStyle(.white.opacity(0.65))
+                Text(model.prompterAskedAt.map { "They asked · " + ago($0) } ?? "Prompter").font(Theme.ui(12)).foregroundStyle(Theme.notchText.opacity(0.65))
                 Spacer()
                 if model.config.lastHiddenCheck.hasPrefix("hidden") {
-                    Text("Hidden ✓").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(red: 0.61, green: 0.89, blue: 0.71))
-                        .padding(.horizontal, 8).padding(.vertical, 3).background(Color(red: 0.18, green: 0.62, blue: 0.36).opacity(0.25), in: Capsule())
+                    Text("Hidden ✓").font(Theme.ui(11, .semibold)).foregroundStyle(Theme.notchMeter)
+                        .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.notchOkBg, in: Capsule())
                 }
             }
             if let q = model.prompterQuestion {
-                Text("“\(q)”").font(.system(size: 14).italic()).foregroundStyle(.white.opacity(0.8)).lineLimit(2)
+                Text("“\(q)”").font(Theme.ui(14).italic()).foregroundStyle(Theme.notchText.opacity(0.8)).lineLimit(2)
             }
             Text(model.prompterAnswer.isEmpty ? (model.prompterStatus.hasPrefix("Drafting") ? "Drafting an answer…" : "No question yet. Answers appear here when someone asks you.")
                                               : model.prompterAnswer)
-                .font(.system(size: model.prompterAnswer.isEmpty ? 14 : 18, weight: model.prompterAnswer.isEmpty ? .regular : .semibold))
-                .foregroundStyle(model.prompterAnswer.isEmpty ? .white.opacity(0.6) : .white)
+                .font(Theme.ui(model.prompterAnswer.isEmpty ? 14 : 18, model.prompterAnswer.isEmpty ? .regular : .semibold))
+                .foregroundStyle(model.prompterAnswer.isEmpty ? Theme.notchText2 : Theme.notchText)
                 .lineSpacing(2).lineLimit(8).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                Text(model.prompterStatus).font(.system(size: 11)).foregroundStyle(.white.opacity(0.5)).lineLimit(1)
+                Text(model.prompterStatus).font(Theme.ui(11)).foregroundStyle(Theme.notchText.opacity(0.5)).lineLimit(1)
                 Spacer()
                 if let other = model.recentQuestions.compactMap(\.question).last(where: { $0 != model.prompterQuestion }) {
                     Button("Wrong question?") { model.answer(other) }.buttonStyle(NotchChip()).help("Answer “\(other)” instead")
@@ -289,7 +289,7 @@ struct NotchView: View {
                 Button("Hide") { NotchController.current?.collapse(force: true) }.buttonStyle(NotchChip()).keyboardShortcut(.cancelAction)
             }
             .padding(.top, 8)
-            .overlay(Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1), alignment: .top)
+            .overlay(Rectangle().fill(Theme.notchDivider).frame(height: 1), alignment: .top)
         }
         .padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 16)
     }
@@ -302,9 +302,9 @@ private struct NotchOutlineBody: View {
     let c: ButtonStyleConfiguration
     @StateObject var h = HoverBox()
     var body: some View {
-        c.label.font(.system(size: 13, weight: .medium)).foregroundStyle(.white).padding(.horizontal, 12)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(c.isPressed ? 0.16 : (h.on ? 0.10 : 0))))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.18)))
+        c.label.font(Theme.ui(13, .medium)).foregroundStyle(Theme.notchText).padding(.horizontal, 12)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.button).fill(Theme.notchText.opacity(c.isPressed ? 0.16 : (h.on ? 0.10 : 0))))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.button).stroke(Theme.notchLine))
             .tracksHover(h)
     }
 }
@@ -318,9 +318,9 @@ private struct NotchChipBody: View {
     let on: Bool
     @StateObject var h = HoverBox()
     var body: some View {
-        c.label.font(.system(size: 12)).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(Color.white.opacity(on ? 0.22 : (c.isPressed ? 0.18 : (h.on ? 0.14 : 0.08)))))
-            .overlay(Capsule().stroke(Color.white.opacity(0.16)))
+        c.label.font(Theme.ui(12)).foregroundStyle(Theme.notchText).padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Capsule().fill(on ? Theme.notchChipOn : Theme.notchText.opacity(c.isPressed ? 0.18 : (h.on ? 0.14 : 0.08))))
+            .overlay(Capsule().stroke(Theme.notchText.opacity(0.16)))
             .tracksHover(h)
     }
 }
