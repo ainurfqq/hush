@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 import AppKit
 import Carbon.HIToolbox
 
@@ -105,6 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 ///   --show-prompter <seconds> "<text>"      show the prompter with text, then quit
 ///   --record <seconds> [call|room] [title]  record headlessly, process, quit
 ///   --simulate <wav> [seconds]              feed a WAV through the live path → prompter; logs answer latency
+///   --mic-status                            print the mic permission (never asks) and quit
 ///   --verify-hidden                         run the prompter screen-capture self-test, exit 0 if hidden
 enum TestHooks {
     static func run(_ m: AppModel, _ argv: [String]) {
@@ -114,6 +116,9 @@ enum TestHooks {
             m.showPrompter()
             if let n = m.prompterWindowNumber { print("PROMPTER_WINDOW \(n)"); fflush(stdout) }
             quit(after: Double(argv[i + 1]) ?? 10)
+        }
+        if argv.contains("--mic-status") {   // QA: reads the mic permission without asking for it
+            print("MIC_STATUS \(AVCaptureDevice.authorizationStatus(for: .audio).rawValue) (3 = authorized, 0 = not asked yet)"); fflush(stdout); exit(0)
         }
         if argv.contains("--check-updates") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { Updater.shared.checkNow() } }   // QA: Sparkle flow
         if argv.contains("--demo") { demo(m); if argv.contains("--prompter") { m.showPrompter() } }

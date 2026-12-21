@@ -95,6 +95,7 @@ final class AppModel: ObservableObject {
                 r.onLevels = { [weak self] m, s in DispatchQueue.main.async { self?.levels(m, s) } }
                 try r.start()
                 self.recorder = r; self.isRecording = true; self.recordingMode = mode
+                if CommandLine.arguments.contains("--record") { self.simStart = r.started; print("RECORD_STARTED"); fflush(stdout) }   // QA: audio-clock logs
                 self.liveLines = []; self.finalizedPhrases = []; self.prompterAnswer = ""; self.prompterQuestion = nil
                 self.liveNotes = ""; self.catchUp = []; self.askAnswer = nil; self.askText = ""
                 self.liveTitle = (try? Store.load(r.meetingID).title) ?? "Meeting"
@@ -188,7 +189,7 @@ final class AppModel: ObservableObject {
     func answer(_ question: String) {
         guard !answering, Date().timeIntervalSince(lastQuestionAt) > 2 else { return }
         guard let provider = AI.provider(config, forPrompter: true) else { answerFromNotes(question, reason: nil); return }
-        answering = true; lastQuestionAt = Date(); prompterAskedAt = liveLines.last(where: { $0.question != nil })?.heardAt ?? Date()
+        answering = true; liveASR?.holdPartials = true; lastQuestionAt = Date(); prompterAskedAt = liveLines.last(where: { $0.question != nil })?.heardAt ?? Date()
         recorder?.liveLog("QUESTION caught: \(question)")
         prompterQuestion = question; prompterAnswer = ""; prompterStatus = "Drafting answer…"
         presentAnswer()
@@ -207,7 +208,7 @@ final class AppModel: ObservableObject {
                 }
             } }
             DispatchQueue.main.async {
-                self.answering = false
+                self.answering = false; self.liveASR?.holdPartials = false
                 let dt = Date().timeIntervalSince(t0)
                 switch result {
                 case .success(let a):
@@ -365,6 +366,8 @@ final class AppModel: ObservableObject {
     }
 
     var simStats: String { feeder?.live.summary ?? "" }
+    /// The live speech scheduler of the running recording or simulation.
+    private var liveASR: LiveASR? { recorder?.live ?? feeder?.live }
 
     func simulate(_ url: URL) {
         _ = try? WhisperServer.shared.ensureRunning(config: config, live: true)   // a real recording warms it at start, too
@@ -372,6 +375,7 @@ final class AppModel: ObservableObject {
         f.onLine = { [weak self] l in DispatchQueue.main.async { self?.addLive(l) } }
         print("LIVE_PARTIALS \(f.live.partials ? "on" : "off") model \(Engines.asrModel(config, live: true).lastPathComponent)"); fflush(stdout)
         feeder = f; isRecording = true; prompterStatus = "Simulating from \(url.lastPathComponent)"; simStart = Date()
+        if notchStyle { notch.show() }   // as a real recording does
         f.run(url)
     }
 

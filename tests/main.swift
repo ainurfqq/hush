@@ -551,11 +551,11 @@ test("Live partials: one partial per second of a growing phrase, skipped while t
     expect(live.summary.hasPrefix("partials sent=1 skipped=2"), live.summary)
 }
 
-test("Live partials: a short window always, and the language is locked only from 3 s of audio") {
+test("Live partials: the language is locked only from 3 s of audio") {
     let live = LiveASR(partials: true)
     var asked: [String] = []; let lock = NSLock(), finalSeen = DispatchSemaphore(value: 0)
     live.transcribe = { audio, p in
-        lock.lock(); if let p { asked.append("\(p.language ?? "auto") ctx=\(p.audioCtx)") } else { asked.append("final") }; lock.unlock()
+        lock.lock(); if case .partial(let l) = p { asked.append(l ?? "auto") } else { asked.append("final") }; lock.unlock()
         usleep(10_000); return TranscriptPiece(text: "kata", language: "id", noSpeech: 0, avgLogprob: 0)
     }
     live.onLine = { if !$0.isPartial { finalSeen.signal() } }
@@ -567,7 +567,31 @@ test("Live partials: a short window always, and the language is locked only from
     }
     expect(finalSeen.wait(timeout: .now() + 5) == .success, "final arrives")
     lock.lock(); let got = asked; lock.unlock()
-    expect(got == ["auto ctx=114", "auto ctx=164", "auto ctx=214", "id ctx=264", "final"], "\(got)")
+    expect(got == ["auto", "auto", "auto", "id", "final"], "\(got)")
+}
+
+test("Live partials cap: none while the prompter answers, none for the rest of a phrase after a slow one") {
+    func run(_ setup: (LiveASR) -> Void) -> (partials: Int, summary: String) {
+        let live = LiveASR(partials: true)
+        live.transcribe = { _, p in usleep(p == .final ? 1_000 : 30_000); return TranscriptPiece(text: "kata", language: "id", noSpeech: 0, avgLogprob: 0) }
+        var n = 0; let lock = NSLock(), finalSeen = DispatchSemaphore(value: 0)
+        live.onLine = { l in if l.isPartial { lock.lock(); n += 1; lock.unlock() } else { finalSeen.signal() } }
+        setup(live)
+        let audio = sine(4.5, amp: 0.3) + [Float](repeating: 0, count: 8000)
+        var ch = Chunker(), i = 0
+        while i < audio.count {
+            let j = min(audio.count, i + 1600); let done = ch.push(Array(audio[i..<j])); live.feed(who: "them", finished: done, chunker: ch); i = j
+            usleep(8_000)   // 80 ms per second of audio: each 30 ms partial ends before the next tick
+        }
+        _ = finalSeen.wait(timeout: .now() + 5)
+        lock.lock(); defer { lock.unlock() }; return (n, live.summary)
+    }
+    let free = run { _ in }
+    expect(free.partials == 4, "no cap: one partial per second (\(free.summary))")
+    let held = run { $0.holdPartials = true }
+    expect(held.partials == 0 && held.summary.contains("held=4"), "held: \(held.summary)")
+    let slow = run { $0.slowPartialMs = 10 }
+    expect(slow.partials == 1 && slow.summary.contains("slow=3"), "slow: \(slow.summary)")
 }
 
 print("\n\(passed) passed, \(failed.count) failed")

@@ -76,11 +76,23 @@ final class NotchController {
     private var mouseTimer: Timer?
 
     func show() {
-        state.mode = .collapsed; relayout(); panel.orderFrontRegardless()
+        // QA only: HUSH_QA_NOTCH_OPEN=1 shows the open (hover) view without a pointer on it, for screenshots.
+        state.mode = ProcessInfo.processInfo.environment["HUSH_QA_NOTCH_OPEN"] == "1" ? .hover : .collapsed
+        relayout(); panel.orderFrontRegardless()
         panel.ignoresMouseEvents = true
         mouseTimer?.invalidate()
         // 30 times a second: accept the mouse only over the black shape, pass it through everywhere else.
         mouseTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.updateMousePassThrough() }
+        // QA only: HUSH_QA_NOTCH_SNAPSHOT=<folder> saves the bar's own drawing there every second (notch-<n>.png).
+        // The panel is hidden from screen capture, so this is how a test can see it.
+        if let dir = ProcessInfo.processInfo.environment["HUSH_QA_NOTCH_SNAPSHOT"] {
+            var n = 0
+            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+                guard let self, let rep = self.host.bitmapImageRepForCachingDisplay(in: self.host.bounds) else { return }
+                self.host.cacheDisplay(in: self.host.bounds, to: rep)
+                n += 1; try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("notch-\(n).png"))
+            }
+        }
     }
     func hide() {
         collapseWork?.cancel(); mouseTimer?.invalidate(); mouseTimer = nil

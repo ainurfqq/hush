@@ -115,8 +115,8 @@ public struct TranscriptPiece {
 
 public enum Transcriber {
     /// Transcribes one short WAV file (≤ ~30 s) with per-call language detection.
-    /// `audioCtx` > 0 shortens whisper's 30 s encoder window (50 per second of audio): faster, rougher; live partials only.
-    public static func transcribe(_ wav: URL, language: String = "auto", config: Config = .load(), live: Bool = false, audioCtx: Int = 0) throws -> TranscriptPiece {
+    /// `partial`: a live partial (rough text of a phrase still being spoken).
+    public static func transcribe(_ wav: URL, language: String = "auto", config: Config = .load(), live: Bool = false, partial: Bool = false) throws -> TranscriptPiece {
         let port = try WhisperServer.shared.ensureRunning(config: config, live: live)
         var form = MultipartForm()
         form.addFile("file", filename: "a.wav", mime: "audio/wav", data: try Data(contentsOf: wav))
@@ -125,9 +125,6 @@ public enum Transcriber {
         form.addField("temperature", "0")
         // With a fixed language, skip whisper.cpp's extra language-probability pass (one more encoder run per call).
         if language != "auto" { form.addField("no_language_probabilities", "true") }
-        // Always sent: whisper-server keeps request settings for the next request, so a partial's short window
-        // would otherwise cut the next final (seen in spike #7).
-        form.addField("audio_ctx", String(audioCtx))
         let hint = Keyterms.prompt(config)
         if !hint.isEmpty { form.addField("prompt", hint) }
         var req = URLRequest(url: URL(string: "http://127.0.0.1:\(port)/inference")!)
@@ -145,6 +142,10 @@ public enum Transcriber {
         var text = cleanText((j["text"] as? String) ?? "")
         if !hint.isEmpty, text.hasPrefix(Keyterms.lead) { text = "" }     // on silence whisper can echo its prompt
         let lang = (j["detected_language"] as? String) ?? (j["language"] as? String)
+        if ProcessInfo.processInfo.environment["HUSH_QA_ASR_LOG"] == "1" {      // QA only: one line per whisper request
+            let temps = segs.compactMap { $0["temperature"] as? Double }.map { String(format: "%.1f", $0) }.joined(separator: ",")
+            Log.write("asr lang=\(language) pass=\(partial ? "partial" : "final") bytes=\((try? FileManager.default.attributesOfItem(atPath: wav.path)[.size] as? Int) ?? 0) det=\(lang ?? "-") temps=[\(temps)] text=\(text)")
+        }
         let words: [TimedWord] = segs.flatMap { seg in
             ((seg["words"] as? [[String: Any]]) ?? []).compactMap { w in
                 guard let t = w["word"] as? String, let a = w["start"] as? Double, let b = w["end"] as? Double else { return nil }
@@ -157,11 +158,11 @@ public enum Transcriber {
         // in the last listed language heard, so the line keeps its words instead of turning into another script.
         if language == "auto", !config.languages.isEmpty, !text.isEmpty, let got = piece.language {
             // A partial (short window, short audio) guesses too often wrong to steer the redo of later finals.
-            if config.languages.contains(got) { if audioCtx == 0 { lastListed.set(got) } }
+            if config.languages.contains(got) { if !partial { lastListed.set(got) } }
             else {
                 let redo = lastListed.get(in: config.languages) ?? config.languages[0]
                 Log.write("language guess \(got) not in \(config.languages.joined(separator: ",")); redoing as \(redo)")
-                return try transcribe(wav, language: redo, config: config, live: live, audioCtx: audioCtx)
+                return try transcribe(wav, language: redo, config: config, live: live, partial: partial)
             }
         }
         return piece

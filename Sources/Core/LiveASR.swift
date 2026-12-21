@@ -46,19 +46,24 @@ public struct LiveLine: Identifiable, Equatable {
 /// When behind, waiting chunks of the same channel are joined into one call instead of dropped.
 /// Mic chunks are context only: kept to the newest 3 and skipped when quiet.
 /// Partials (spike #7): after each new second of a still-growing phrase, that phrase is sent too,
-/// but only when the queue is idle; otherwise that partial is skipped. A partial uses a short encoder window,
-/// and once a phrase has 3 s of audio its language is locked for its later partials (detection is a second pass).
+/// but only when the queue is idle; otherwise that partial is skipped. Once a phrase has 3 s of audio its language
+/// is locked for its later partials (detection is a second pass). No short encoder window (audio_ctx): whisper-server
+/// keeps state from such a request that changes later finals (spike #7).
+/// Cap: no partials while `holdPartials` is set (a prompter answer is being written: it shares the GPU), and none
+/// for the rest of a phrase once one of its partials took longer than `slowPartialMs`.
 public final class LiveASR {
     public var onLine: ((LiveLine) -> Void)?
     public let partials: Bool
-    /// One whisper call (`partial` is nil for a final); replaceable in tests.
-    public var transcribe: ([Float], _ partial: (language: String?, audioCtx: Int)?) throws -> TranscriptPiece = { audio, partial in
+    public enum Pass: Equatable { case final, partial(language: String?) }
+    /// One whisper call; replaceable in tests.
+    public var transcribe: ([Float], Pass) throws -> TranscriptPiece = { audio, pass in
         let f = FileManager.default.temporaryDirectory.appendingPathComponent("hush-live-\(UUID().uuidString).wav")
         defer { try? FileManager.default.removeItem(at: f) }
         try WAV.write(audio[...], to: f)
         let c = Config.load()
-        let language = c.language == "auto" ? (partial?.language ?? "auto") : c.language
-        return try Transcriber.transcribe(f, language: language, config: c, live: true, audioCtx: partial?.audioCtx ?? 0)
+        var language = c.language
+        if case .partial(let locked?) = pass, language == "auto" { language = locked }
+        return try Transcriber.transcribe(f, language: language, config: c, live: true, partial: pass != .final)
     }
 
     private let q = DispatchQueue(label: "hush.live-sched")
@@ -71,6 +76,15 @@ public final class LiveASR {
     private var partialMs: [Double] = [], finalMs: [Double] = []
     private var sent = 0, skipped = 0
     private var phraseLang: [String: (key: String, lang: String)] = [:]   // per channel, on asrQ
+    private var slowPhrase: Set<String> = []        // phrases whose partials are off (one was too slow), on q
+    private var held = false, heldSkips = 0, slowSkips = 0
+    /// Set while the prompter writes an answer.
+    public var holdPartials: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return held }
+        set { lock.lock(); held = newValue; lock.unlock() }
+    }
+    /// A partial slower than this turns partials off for the rest of its phrase.
+    public var slowPartialMs: Double = 1500
 
     public init(partials: Bool = ProcessInfo.processInfo.environment["HUSH_LIVE_PARTIALS"] != "0") { self.partials = partials }
 
@@ -98,7 +112,7 @@ public final class LiveASR {
     public var summary: String {
         q.sync {
             func med(_ a: [Double]) -> Int { a.isEmpty ? 0 : Int(a.sorted()[a.count / 2]) }
-            return "partials sent=\(sent) skipped=\(skipped) partialMs.median=\(med(partialMs)) partialMs.max=\(Int(partialMs.max() ?? 0))"
+            return "partials sent=\(sent) skipped=\(skipped) held=\(heldSkips) slow=\(slowSkips) partialMs.median=\(med(partialMs)) partialMs.max=\(Int(partialMs.max() ?? 0))"
                 + " finals=\(finalMs.count) finalMs.median=\(med(finalMs)) finalMs.max=\(Int(finalMs.max() ?? 0))"
         }
     }
@@ -126,15 +140,16 @@ public final class LiveASR {
     private func partial(_ samples: [Float], at t: Double, who: String) {
         guard WAV.rms(samples[...]) > Self.gate(who) else { return }
         talking.insert(who)
+        let key = LiveLine.phraseKey(who, t), end = t + Double(samples.count) / 16000
+        guard !holdPartials else { heldSkips += 1; return }
+        guard !slowPhrase.contains(key) else { slowSkips += 1; return }
         guard !asrBusy, waiting.isEmpty, who == "them" || !talking.contains("them") else { skipped += 1; return }
         sent += 1; asrBusy = true
-        let key = LiveLine.phraseKey(who, t), end = t + Double(samples.count) / 16000
         asrQ.async { [weak self] in
             guard let self else { return }
             let t0 = Date()
             let lang = self.phraseLang[who].flatMap { $0.key == key ? $0.lang : nil }
-            let ctx = min(1500, Int((Double(samples.count) / 16000 * 50).rounded(.up)) + 64)   // + ~1 s of margin
-            let p = try? self.transcribe(samples, (lang, ctx))
+            let p = try? self.transcribe(samples, .partial(language: lang))
             // Lock the phrase's language only from 3 s of audio: a guess on 1-2 s is often wrong, and a wrong
             // language makes whisper translate (and run slow) for the rest of the phrase.
             if lang == nil, samples.count >= 3 * 16000, let l = p?.language { self.phraseLang[who] = (key, l) }
@@ -142,7 +157,11 @@ public final class LiveASR {
             if let p, Self.usable(p, duration: Double(samples.count) / 16000) {
                 self.onLine?(LiveLine(t: t, who: who, text: p.text, isPartial: true, phrases: [key], end: end))
             }
-            self.q.async { self.partialMs.append(ms); self.asrBusy = false; self.pump() }
+            self.q.async {
+                self.partialMs.append(ms); self.asrBusy = false
+                if ms > self.slowPartialMs { self.slowPhrase.insert(key); Log.write(String(format: "live partial took %.0f ms: no more partials for %@", ms, key)) }
+                self.pump()
+            }
         }
     }
 
@@ -170,7 +189,7 @@ public final class LiveASR {
             let t1 = Date()
             var line = LiveLine(t: start, who: who, text: "", phrases: phrases, end: stop)
             do {
-                let p = try self.transcribe(audio, nil)
+                let p = try self.transcribe(audio, .final)
                 if Self.usable(p, duration: Double(audio.count) / 16000) { line.text = p.text }
                 else if !p.text.isEmpty {
                     Log.write(String(format: "live final dropped (noSpeech %.2f, lang %@): %@", p.noSpeech, p.language ?? "?", p.text))

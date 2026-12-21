@@ -13,7 +13,7 @@ final class Recorder {
     private var micDS: Downsampler?, sysDS: Downsampler?
     private var micChunker = Chunker(), sysChunker = Chunker()
     private let q = DispatchQueue(label: "hush.recorder")
-    private let live = LiveASR()
+    let live = LiveASR()
     private(set) var started = Date()
     /// The disk is full (or the file broke): the audio so far is safe, but nothing new is saved.
     var writeFailed: Bool { micWriter?.failed == true || sysWriter?.failed == true }
