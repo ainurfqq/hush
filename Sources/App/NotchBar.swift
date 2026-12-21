@@ -113,7 +113,7 @@ final class NotchController {
     /// The window has ONE fixed size (big enough for the open states) and never resizes: resizing a window while
     /// SwiftUI animates its content looked jumpy, and made macOS report hover exit/enter (open/close flicker).
     /// Only the black shape inside animates. The clear area around it lets clicks pass through.
-    static let canvas = NSSize(width: 560, height: 300)
+    static let canvas = NSSize(width: 560, height: 380)   // tall enough for five two-line catch-up bullets
     func relayout() {
         let (_, cx) = NotchGeometry.notch
         let top = NotchGeometry.screen.frame.maxY
@@ -255,12 +255,13 @@ struct NotchView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text("Recording").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.notchText)
-                Text(model.liveAttendees.isEmpty ? model.liveTitle : model.liveTitle + " · " + Asker.people(model.liveAttendees))
+                let people = Asker.people(model.liveAttendees, me: model.config.userName)
+                Text(people.isEmpty ? model.liveTitle : model.liveTitle + " · " + people)
                     .font(Theme.ui(12)).foregroundStyle(Theme.notchText2).lineLimit(1)
                 Spacer()
             }
             if let l = model.liveLines.last {
-                (Text(l.who == "me" ? "You  " : l.who == "room" ? "Room  " : (Asker.name(model.liveAttendees) ?? "Them") + "  ").bold().foregroundColor(Theme.notchSpeaker)
+                (Text(l.who == "me" ? "You  " : l.who == "room" ? "Room  " : (Asker.name(model.liveAttendees, me: model.config.userName) ?? "Them") + "  ").bold().foregroundColor(Theme.notchSpeaker)
                  + Text(l.text).foregroundColor(Theme.notchText.opacity(l.isPartial ? 0.5 : 0.85)))   // rough text is dimmer
                     .font(Theme.ui(13)).lineLimit(2)
             } else {

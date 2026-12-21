@@ -110,7 +110,7 @@ struct AskedLine: View {
     var body: some View {
         Group {
             if model.prompterQuestion != nil, let t = model.prompterAskedAt {
-                if let n = Asker.name(model.liveAttendees) {
+                if let n = Asker.name(model.liveAttendees, me: model.config.userName) {
                     Text(n).foregroundColor(Theme.notchSpeaker) + Text(" asked · \(ago(t))").foregroundColor(Theme.notchText2)
                 } else {
                     Text("They asked · \(ago(t))").foregroundColor(Theme.notchText2)
@@ -189,7 +189,7 @@ final class Hotkeys {
 }
 
 /// QA only (--qa): each state of the Cape rows "Notch", "Prompter panel" and "Prompter, screen-share check", without a call.
-///   HUSH_QA_NOTCH=collapsed|hover|catchup|answer|empty|drafting|nofile   the notch while "recording" (pictures: HUSH_QA_NOTCH_SNAPSHOT)
+///   HUSH_QA_NOTCH=collapsed|hover|catchup|catchup-long|answer|empty|drafting|nofile   the notch while "recording" (pictures: HUSH_QA_NOTCH_SNAPSHOT)
 ///   HUSH_QA_PROMPTER=empty|drafting|answer|nofile|notes|nomatch           the floating panel (pictures: HUSH_QA_SNAPSHOT)
 ///   HUSH_QA_SHARECHECK=never|checking|hidden|visible|notsure|permission   the check's state; the real check never runs
 ///   HUSH_QA_PEOPLE="Rina Wijaya,Daniel Hart"                              the Calendar guests of the meeting
@@ -227,6 +227,9 @@ enum PrompterQA {
         m.notch.show()
         switch s {
         case "hover": m.notch.state.mode = .hover
+        case "catchup-long":
+            m.catchUp = Array(repeating: "Budget disepakati Rp45 juta per bulan, sekitar 60% untuk iklan berbayar di Instagram, TikTok dan LinkedIn, sisanya untuk konten organik.", count: 6)
+            m.notch.showCatchUp()
         case "catchup":
             m.catchUp = ["Budget disepakati Rp45 juta per bulan, sekitar 60% untuk iklan.", "Daniel tanya timeline. Kamu jawab launch 5 Januari.",
                          "Tugas baru: Rina kirim proposal revisi hari Jumat."]

@@ -6,22 +6,19 @@ import Foundation
 // MARK: - who asked
 
 public enum Asker {
-    /// The first name of the only other person in the Calendar event, else nil.
+    /// The first name of the only other person in the Calendar event, else nil. `me` is your name from Settings (never the asker).
     /// Live lines only know "me", "them" or "room", so with two or more guests Hush cannot tell who spoke.
-    public static func name(_ attendees: [String]) -> String? {
-        guard attendees.count == 1 else { return nil }
-        return firstName(attendees[0])
+    public static func name(_ attendees: [String], me: String) -> String? {
+        let g = others(attendees, me: me)
+        return g.count == 1 ? g[0] : nil
     }
 
-    /// "Rina, Daniel" for the hover line; empty when there is no event.
-    public static func people(_ attendees: [String]) -> String {
-        attendees.map(firstName).joined(separator: ", ")
-    }
+    /// "Rina, Daniel" for the hover line (first names, without you); empty when there is no event.
+    public static func people(_ attendees: [String], me: String) -> String { others(attendees, me: me).joined(separator: ", ") }
 
-    /// "Daniel Hart" → "Daniel"; "rina@x.com" → "rina".
-    static func firstName(_ s: String) -> String {
-        let n = s.split(separator: "@").first.map(String.init) ?? s
-        return n.split(separator: " ").first.map(String.init) ?? n
+    static func others(_ attendees: [String], me: String) -> [String] {
+        let mine = CalendarNames.firstName(me).lowercased()
+        return attendees.map(CalendarNames.firstName).filter { !$0.isEmpty && $0.lowercased() != mine }
     }
 }
 
