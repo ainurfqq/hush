@@ -111,6 +111,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 ///   HUSH_QA_NOTCH_OPEN=1                    the notch bar opens in its hover view without a pointer
 ///   HUSH_QA_NOTCH_SNAPSHOT=<folder>         the notch bar saves its own drawing there every second (notch-<n>.png)
 ///   HUSH_LIVE_PARTIALS=0|1                  overrides the "rough text while people speak" setting
+///   HUSH_QA_FAKE_KEYCHAIN=1                 API keys live in memory, never the real Keychain (also hush-cli --qa);
+///   HUSH_QA_FAKE_KEYS=gemini,anthropic        seeds dummy keys. hush.log gets KEYCHAIN_FAKE / KEYCHAIN_REAL lines
 ///   (the HUSH_* values are read only with --qa; a dropped live final logs its text only with --qa)
 /// Flags that work without --qa:
 ///   --show-prompter <seconds> "<text>"      show the prompter with text, then quit

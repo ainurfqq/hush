@@ -458,6 +458,20 @@ test("Keychain stores, reads and deletes a key; env override wins") {
     setenv("HUSH_ENVTEST_KEY", "from-env", 1); expect(Keychain.get("envtest") == "from-env", "env override")
 }
 
+test("Fake Keychain: only with --qa and HUSH_QA_FAKE_KEYCHAIN=1; seeds, sets and deletes in memory") {
+    expect(Keychain.fakeStore(qa: false, env: ["HUSH_QA_FAKE_KEYCHAIN": "1"]) == nil, "off without --qa")
+    expect(Keychain.fakeStore(qa: true, env: [:]) == nil, "off without the env switch")
+    expect(Keychain.fakeStore(qa: true, env: ["HUSH_QA_FAKE_KEYCHAIN": "1"]) == [:], "on, empty")
+    expect(Keychain.fakeStore(qa: true, env: ["HUSH_QA_FAKE_KEYCHAIN": "1", "HUSH_QA_FAKE_KEYS": "gemini, anthropic"])
+           == ["gemini": "qa-fake-gemini-key", "anthropic": "qa-fake-anthropic-key"], "seeded with dummy values")
+    let saved = Keychain.fake; defer { Keychain.fake = saved }
+    Keychain.fake = ["gemini": "g"]
+    expect(Keychain.get("gemini") == "g", "fake wins over the HUSH_GEMINI_KEY env override")
+    expect(Keychain.get("anthropic") == nil, "unseeded account is empty")
+    Keychain.set("anthropic", "a"); expect(Keychain.get("anthropic") == "a", "set in memory")
+    Keychain.set("anthropic", ""); expect(Keychain.get("anthropic") == nil, "\"\" deletes")
+}
+
 // MARK: MCP
 
 test("MCP server: initialize, tools/list, tools/call, errors, notifications") {
