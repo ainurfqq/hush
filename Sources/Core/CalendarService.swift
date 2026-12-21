@@ -53,8 +53,11 @@ public final class CalendarService {
     }
 
     /// The attendees of the event that overlaps a recording the most; empty when none does.
-    public func attendees(from start: Date, to end: Date) -> [String] {
-        Self.bestOverlap(events(from: start.addingTimeInterval(-3600), to: end.addingTimeInterval(3600)), start: start, end: end)?.attendees ?? []
+    public func attendees(from start: Date, to end: Date) -> [String] { event(from: start, to: end)?.attendees ?? [] }
+
+    /// The event that overlaps a recording the most, or nil.
+    public func event(from start: Date, to end: Date) -> CalendarEvent? {
+        Self.bestOverlap(events(from: start.addingTimeInterval(-3600), to: end.addingTimeInterval(3600)), start: start, end: end)
     }
 
     /// The event that shares the most time with start…end, or nil when none overlaps.
