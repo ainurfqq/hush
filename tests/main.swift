@@ -699,6 +699,30 @@ test("Live partials setting: on by default, kept when off; QA values ignored wit
     expect(!QA.on && QA.env("HUSH_LIVE_PARTIALS") == nil, "QA.env must be nil without --qa")
 }
 
+test("Live window labels: Calendar names replace You and Them; subtitle names the notes language") {
+    let cal = ["Rina Wijaya", "Daniel Hart"]
+    expect(LiveLabels.speaker("me", userName: "", attendees: cal) == "You", "me without a name")
+    expect(LiveLabels.speaker("me", userName: "Rina Wijaya", attendees: cal) == "Rina", "me: first name")
+    expect(LiveLabels.speaker("them", userName: "Rina", attendees: cal) == "Daniel", "them: the one other attendee")
+    expect(LiveLabels.speaker("them", userName: "", attendees: cal) == "Them", "two others: no guess")
+    expect(LiveLabels.speaker("them", userName: "", attendees: []) == "Them", "no calendar")
+    expect(LiveLabels.speaker("room", userName: "Rina", attendees: ["Daniel"]) == "Room", "room stays Room")
+    expect(LiveLabels.people(["Rina", "Ayu Lestari", "Bimo"]) == "Rina, Ayu, Bimo", "three names")
+    expect(LiveLabels.notesLanguage("en", transcription: "id") == "English", "setting wins")
+    expect(LiveLabels.notesLanguage("follow", transcription: "id") == "Indonesian", "follow: transcription language")
+    expect(LiveLabels.notesLanguage("follow", transcription: "auto") == "the meeting's language", "follow + auto")
+    let s = LiveLabels.subtitle(call: true, attendees: ["Daniel Hart"], userName: "Rina", language: "Indonesian")
+    expect(s == "Rina and Daniel · notes in Indonesian · stay on this Mac", "user's name goes first: \(s)")
+    let twice = LiveLabels.subtitle(call: true, attendees: cal, userName: "Rina", language: "Indonesian")
+    expect(twice == s, "user already in the list: \(twice)")
+    let r = LiveLabels.subtitle(call: false, attendees: [], userName: "Rina", language: "English")
+    expect(r == "Everyone in the room · notes in English", r)
+    // Names when recording starts with the window open: the span around now finds the event that just began.
+    let day = Calendar.current.startOfDay(for: Date())
+    let span = LiveLabels.calendarSpan(now: day.addingTimeInterval(10 * 3600 + 5))
+    expect(CalendarService.bestOverlap(CalendarService.fakeEvents(now: day), start: span.from, end: span.to)?.title == "Campaign kickoff", "just started")
+}
+
 // MARK: settings: notes language, calendar, delete confirmation
 
 test("Notes language: each setting changes the summary, catch-up and prompter prompts; old files follow the meeting") {
@@ -707,7 +731,7 @@ test("Notes language: each setting changes the summary, catch-up and prompter pr
     for (setting, want) in [("id", "Write everything in Indonesian."), ("en", "Write everything in English.")] {
         let r = NotesLanguage.rule(setting, spoken: ["id", "en", "en"])
         expect(r == want, "\(setting): \(r)")
-        for p in [Summarizer.system(language: r), LiveHelp.catchUpSystem(language: r), Answerer.system(userName: "Ainur", language: r)] {
+        for p in [Summarizer.system(language: r), LiveHelp.catchUpSystem(language: r), LiveHelp.askSystem(language: r), Answerer.system(userName: "Ainur", language: r)] {
             expect(p.contains(want), "\(setting) missing in prompt")
         }
     }

@@ -35,7 +35,12 @@ final class AppModel: ObservableObject {
     @Published var catchUp: [String] = []
     @Published var catchUpBusy = false
     @Published var askText = ""
+    @Published var catchUpNote: String?        // Hush's own hint under the bullets (no AI, nothing said)
+    @Published var catchUpError: String?
     @Published var askAnswer: String?
+    @Published var askQuestion: String?
+    @Published var askNote: String?            // how a no-AI answer was found
+    @Published var askError: String?
     @Published var askBusy = false
     @Published var liveTitle = ""
     @Published var prompterAskedAt: Date?
@@ -97,9 +102,10 @@ final class AppModel: ObservableObject {
                 self.recorder = r; self.isRecording = true; self.recordingMode = mode
                 if QA.on, CommandLine.arguments.contains("--record") { self.simStart = r.started; print("RECORD_STARTED"); fflush(stdout) }   // QA: audio-clock lines
                 self.liveLines = []; self.finalizedPhrases = []; self.prompterAnswer = ""; self.prompterQuestion = nil
-                self.liveNotes = ""; self.catchUp = []; self.askAnswer = nil; self.askText = ""
+                // Notes typed before Start (the Live window prepares the next meeting) join this meeting. The window
+                // opens only from "Open notes" (menu, notch), not by itself.
+                self.clearLiveHelp()
                 self.liveTitle = (try? Store.load(r.meetingID).title) ?? "Meeting"
-                self.openWindowAction?("live")
                 if self.notchStyle { self.notch.show() }
                 _ = self.styleWatch
                 self.lastSound = Date(); self.silentWarning = false
@@ -128,6 +134,7 @@ final class AppModel: ObservableObject {
             if !liveTitle.isEmpty { mm.title = liveTitle }
             try? Store.save(mm); m = mm
         }
+        liveNotes = ""; clearLiveHelp()
         reload()
         if let m { libSelection = m.id; process(m.id) }
     }
@@ -260,18 +267,25 @@ final class AppModel: ObservableObject {
             .map { "\($0.who == "me" ? me : "Them"): \($0.text)" }.joined(separator: "\n")
     }
 
-    /// "What did I miss?": bullets for the last 5 minutes.
+    func clearLiveHelp() {
+        catchUp = []; catchUpNote = nil; catchUpError = nil
+        askText = ""; askQuestion = nil; askAnswer = nil; askNote = nil; askError = nil
+    }
+
+    /// "What did I miss?": bullets for the last 5 minutes, in the notes language.
+    /// Hush's own hints (no AI, nothing said) go in `catchUpNote`, a separate quiet line under the bullets.
     func whatDidIMiss() {
         guard !catchUpBusy else { return }
+        catchUp = []; catchUpNote = nil; catchUpError = nil
         guard let p = AI.provider(config, forPrompter: true) else {
             let cutoff = Date().addingTimeInterval(-300)
-            let lines = finalLines.filter { $0.heardAt >= cutoff }.map { (who: $0.who == "me" ? "You" : "Them", text: $0.text) }
-            let picked = Retrieval.catchUp(lines)
-            catchUp = picked.isEmpty ? ["Nothing important was said in the last 5 minutes."] : picked + ["(Key lines, no AI. Set up an AI for a real summary.)"]
+            let lines = finalLines.filter { $0.heardAt >= cutoff }.map { (who: $0.who == "me" ? "You" : $0.who == "room" ? "Room" : "Them", text: $0.text) }
+            catchUp = Retrieval.catchUp(lines)
+            catchUpNote = catchUp.isEmpty ? "Nothing important was said in the last 5 minutes." : "Key lines picked without AI. Set up AI in Settings for a real summary."
             return
         }
         let recent = liveTranscript(since: Date().addingTimeInterval(-300))
-        guard !recent.isEmpty else { catchUp = ["Nothing was said in the last 5 minutes."]; return }
+        guard !recent.isEmpty else { catchUpNote = "Nothing was said in the last 5 minutes."; return }
         catchUpBusy = true
         let sys = LiveHelp.catchUpSystem(language: NotesLanguage.rule(config.notesLanguage))
         DispatchQueue.global().async {
@@ -282,29 +296,32 @@ final class AppModel: ObservableObject {
                 case .success(let t):
                     self.catchUp = t.split(separator: "\n").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "-•* ").union(.whitespaces)) }.filter { !$0.isEmpty }
                     self.recorder?.liveLog("CATCH-UP: " + self.catchUp.joined(separator: " / "))
-                case .failure(let e): self.catchUp = ["AI error: \(e)"]
+                case .failure(let e): self.catchUpError = "\(e)"
                 }
             }
         }
     }
 
-    /// "Ask anything" about the meeting so far.
+    /// "Ask anything" about the meeting so far. The answer follows the notes language; without AI, matching lines
+    /// and a quiet `askNote` that says how they were found.
     func askLive() {
         let q = askText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty, !askBusy else { return }
+        askQuestion = q; askText = ""; askAnswer = nil; askNote = nil; askError = nil
         guard let p = AI.provider(config, forPrompter: true) else {
-            let hits = Retrieval.best(q, in: finalLines.map { ($0.who == "me" ? "You: " : "Them: ") + $0.text }, k: 3)
-            askAnswer = hits.isEmpty ? "No line in this meeting matches that. (No AI: Hush searches the transcript by words.)"
-                                     : hits.joined(separator: "\n") + "\n(Matching lines, no AI.)"
+            let hits = Retrieval.best(q, in: finalLines.map { ($0.who == "me" ? "You: " : $0.who == "room" ? "Room: " : "Them: ") + $0.text }, k: 3)
+            askAnswer = hits.isEmpty ? "No line mentions that yet." : hits.joined(separator: "\n")
+            askNote = "Without AI, Hush searches the transcript by words."
             return
         }
-        askBusy = true; askAnswer = nil
+        askBusy = true
         let t = liveTranscript()
+        let sys = LiveHelp.askSystem(language: NotesLanguage.rule(config.notesLanguage))
         DispatchQueue.global().async {
-            let r = Result { try p.complete(system: LiveHelp.askSystem, user: "Transcript so far:\n\(t.suffix(12000))\n\nQuestion: \(q)", fast: true) }
+            let r = Result { try p.complete(system: sys, user: "Transcript so far:\n\(t.suffix(12000))\n\nQuestion: \(q)", fast: true) }
             DispatchQueue.main.async {
                 self.askBusy = false
-                switch r { case .success(let a): self.askAnswer = a; case .failure(let e): self.askAnswer = "AI error: \(e)" }
+                switch r { case .success(let a): self.askAnswer = a; case .failure(let e): self.askError = "\(e)" }
             }
         }
     }
