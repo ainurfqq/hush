@@ -143,7 +143,8 @@ public enum AITestResult: Equatable {
 
     /// What went wrong and what to do, instead of the raw error (which goes to hush.log).
     public static func failed(_ name: String, error: String) -> AITestResult {
-        let e = error.lowercased()
+        // The Codex error always ends with a fixed sign-in hint; match only what codex itself said.
+        let e = (error.range(of: ". If it says").map { String(error[..<$0.lowerBound]) } ?? error).lowercased()
         func has(_ words: String...) -> Bool { words.contains { e.contains($0) } }
         let s: String
         if has("api key", "api_key", "http 401", "http 403") && name == "Gemini" {

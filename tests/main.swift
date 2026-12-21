@@ -724,7 +724,9 @@ test("First run: check cards, speech files, hidden check, AI test words, Ollama 
     expect(AITestResult.works("Gemini", seconds: 1.42) == .works("It works. Gemini answered in 1.4 s."), "works text")
     expect(AITestResult.failed("Gemini", error: "AI provider error: HTTP 400: API key not valid. Please pass a valid API key.").text
            == "It didn’t work: the key was refused. Check it in AI Studio and paste it again.", "Gemini key refused")
-    expect(AITestResult.failed("ChatGPT", error: "codex failed: not logged in. If it says you are not logged in, run: codex login").text?.contains("not signed in") == true, "Codex sign-in")
+    expect(AITestResult.failed("ChatGPT", error: "AI provider error: codex exit 1: Error: not logged in. If it says you are not logged in, run: codex login").text?.contains("not signed in") == true, "Codex sign-in")
+    expect(AITestResult.failed("ChatGPT", error: "AI provider error: codex exit 1: stream error: timed out. If it says you are not logged in, run: codex login").text?.contains("not signed in") == false,
+           "Codex: the fixed sign-in hint alone does not mean signed out")
     expect(AITestResult.failed("Ollama", error: "HTTP 404: model not found").text?.contains("step 3") == true, "Ollama model missing")
     expect(AITestResult.failed("Gemini", error: "weird").text?.contains("weird") == false && !AITestResult.failed("Gemini", error: "x").passed, "no raw error")
 
