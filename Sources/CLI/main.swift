@@ -42,7 +42,7 @@ func summarize(_ m: inout Meeting) {
     let p = AI.provider()
     FileHandle.standardError.write(Data("  summarizing with \(p?.name ?? "local rules")…\n".utf8))
     do {
-        let (s, title) = try Summarizer.summarize(m, provider: p)
+        let (s, title) = try Summarizer.summarize(m, provider: p, notesLanguage: Config.load().notesLanguage)
         m.summary = s
         if let title, m.source == "import" || m.title.hasPrefix("Meeting ") { m.title = title }
         try Store.saveExisting(m)
@@ -122,11 +122,13 @@ case "ask":
     guard let q = args.first else { fail("ask needs a question") }
     let c = Config.load()
     guard let p = AI.provider(c, forPrompter: true) else { fail("no AI provider set (hush config set provider claude-cli)") }
-    let recent = mid.map { Summarizer.transcriptText(resolve($0)) } ?? ""
+    let meeting = mid.map(resolve)
+    let recent = meeting.map { Summarizer.transcriptText($0) } ?? ""
+    let rule = NotesLanguage.rule(c.notesLanguage, spoken: meeting?.segments.compactMap(\.language) ?? [])
     let ctx = c.contextFile.isEmpty ? "" : ((try? String(contentsOfFile: (c.contextFile as NSString).expandingTildeInPath, encoding: .utf8)) ?? "")
     let t0 = Date()
     do {
-        let a = try p.complete(system: Answerer.system(userName: c.userName), user: Answerer.prompt(question: q, recent: recent, context: ctx), fast: true)
+        let a = try p.complete(system: Answerer.system(userName: c.userName, language: rule), user: Answerer.prompt(question: q, recent: recent, context: ctx), fast: true)
         print(a)
         FileHandle.standardError.write(Data(String(format: "  (%@, %.1f s)\n", p.name, Date().timeIntervalSince(t0)).utf8))
     } catch { fail("\(error)") }
