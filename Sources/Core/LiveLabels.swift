@@ -32,9 +32,16 @@ public enum LiveLabels {
     }
 
     /// "Rina and Daniel · notes in Indonesian · stay on this Mac" (call), "Rina, Ayu, Bimo in the room · notes in Indonesian" (room).
-    public static func subtitle(call: Bool, attendees: [String], language: String) -> String {
-        let who = attendees.isEmpty ? (call ? "You and the call" : "Everyone in the room")
-                                    : people(attendees) + (call ? "" : " in the room")
+    /// Calendar attendees leave out the user, so the user's name goes first when it is set and not in the list.
+    public static func subtitle(call: Bool, attendees: [String], userName: String, language: String) -> String {
+        let me = first(userName)
+        let names = attendees.isEmpty || me.isEmpty || attendees.map(first).contains { $0.lowercased() == me.lowercased() } ? attendees : [me] + attendees
+        let who = names.isEmpty ? (call ? "You and the call" : "Everyone in the room")
+                                : people(names) + (call ? "" : " in the room")
         return "\(who) · notes in \(language)" + (call ? " · stay on this Mac" : "")
     }
+
+    /// The time to look up in Calendar for a recording that is running now: a short span around now. (Not start…now:
+    /// at the moment recording starts the clock still holds 0 or the last meeting's length.)
+    public static func calendarSpan(now: Date) -> (from: Date, to: Date) { (now.addingTimeInterval(-60), now.addingTimeInterval(60)) }
 }

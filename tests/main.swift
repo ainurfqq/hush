@@ -628,10 +628,16 @@ test("Live window labels: Calendar names replace You and Them; subtitle names th
     expect(LiveLabels.notesLanguage("en", transcription: "id") == "English", "setting wins")
     expect(LiveLabels.notesLanguage("follow", transcription: "id") == "Indonesian", "follow: transcription language")
     expect(LiveLabels.notesLanguage("follow", transcription: "auto") == "the meeting's language", "follow + auto")
-    let s = LiveLabels.subtitle(call: true, attendees: cal, language: "Indonesian")
-    expect(s == "Rina and Daniel · notes in Indonesian · stay on this Mac", s)
-    let r = LiveLabels.subtitle(call: false, attendees: [], language: "English")
+    let s = LiveLabels.subtitle(call: true, attendees: ["Daniel Hart"], userName: "Rina", language: "Indonesian")
+    expect(s == "Rina and Daniel · notes in Indonesian · stay on this Mac", "user's name goes first: \(s)")
+    let twice = LiveLabels.subtitle(call: true, attendees: cal, userName: "Rina", language: "Indonesian")
+    expect(twice == s, "user already in the list: \(twice)")
+    let r = LiveLabels.subtitle(call: false, attendees: [], userName: "Rina", language: "English")
     expect(r == "Everyone in the room · notes in English", r)
+    // Names when recording starts with the window open: the span around now finds the event that just began.
+    let day = Calendar.current.startOfDay(for: Date())
+    let span = LiveLabels.calendarSpan(now: day.addingTimeInterval(10 * 3600 + 5))
+    expect(CalendarService.bestOverlap(CalendarService.fakeEvents(now: day), start: span.from, end: span.to)?.title == "Campaign kickoff", "just started")
 }
 
 // MARK: settings: notes language, calendar, delete confirmation

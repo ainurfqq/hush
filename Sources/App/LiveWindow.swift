@@ -70,7 +70,7 @@ struct LiveWindow: View {
         VStack(alignment: .leading, spacing: Theme.Space.s4) {
             if model.isRecording {
                 TextField("Meeting title", text: $model.liveTitle).textFieldStyle(.plain).font(Theme.serif(Theme.TextSize.displayL))
-                Text(LiveLabels.subtitle(call: model.recordingMode == .call, attendees: attendees, language: language))
+                Text(LiveLabels.subtitle(call: model.recordingMode == .call, attendees: attendees, userName: model.config.userName, language: language))
                     .font(Theme.ui(Theme.TextSize.bodyS)).foregroundStyle(Theme.ink3)
             } else {
                 Text(nextEvent?.title ?? "Your next meeting").font(Theme.serif(Theme.TextSize.displayL)).lineLimit(1)
@@ -91,7 +91,8 @@ struct LiveWindow: View {
         let c = CalendarService.shared
         guard model.config.calendarNames, c.access == .allowed else { cal.attendees = []; cal.nextEvent = nil; return }
         let now = LibraryQA.now
-        if model.isRecording { cal.attendees = c.attendees(from: now.addingTimeInterval(-model.elapsed), to: now); cal.nextEvent = nil }
+        let span = LiveLabels.calendarSpan(now: now)
+        if model.isRecording { cal.attendees = c.attendees(from: span.from, to: span.to); cal.nextEvent = nil }
         else { cal.attendees = []; cal.nextEvent = c.upcoming(now: now).first }
     }
 
